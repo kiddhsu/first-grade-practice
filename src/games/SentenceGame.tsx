@@ -119,7 +119,7 @@ export function SentenceGame() {
           ← 回選單
         </Link>
       </div>
-      <header className="brand">
+      <header className="brand brand--quiz">
         <h1>句型拼拼</h1>
         <p>
           {index + 1} / {patterns.length}　重組句子　排完一次就定案

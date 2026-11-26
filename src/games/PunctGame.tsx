@@ -93,7 +93,7 @@ export function PunctGame() {
           ← 回選單
         </Link>
       </div>
-      <header className="brand">
+      <header className="brand brand--quiz">
         <h1>標點偵探社</h1>
         <p>
           {index + 1} / {items.length}　每題只能選一次

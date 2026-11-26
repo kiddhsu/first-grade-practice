@@ -92,7 +92,7 @@ export function TwReview() {
           ← 回首頁
         </Link>
       </div>
-      <header className="brand">
+      <header className="brand brand--quiz">
         <h1>今天再練一輪</h1>
         <p>
           {index + 1} / {pool.length}　每題只能選一次

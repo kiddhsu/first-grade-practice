@@ -33,7 +33,15 @@ export function GameResult({
       <div
         className={`panel game-stage result-panel${stageCleared ? ' result-panel--cleared' : ''}`}
       >
-        <div className={`stars result-stars${stageCleared ? ' result-stars--pop' : ''}`}>
+        <p
+          className="brand-kicker"
+          style={{ margin: 0, color: 'var(--brand-deep)' }}
+        >
+          小老師給星星
+        </p>
+        <div
+          className={`stars result-stars${stageCleared ? ' result-stars--pop' : ''}`}
+        >
           {'★'.repeat(stars)}
           {'☆'.repeat(Math.max(0, 3 - stars))}
         </div>

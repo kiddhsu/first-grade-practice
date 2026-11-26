@@ -41,7 +41,7 @@ export function TwHub() {
         )}
       </div>
 
-      <header className="brand">
+      <header className="brand brand--hub">
         <h1>
           第 {lesson.lessonNo} 課　{lesson.title}
         </h1>
@@ -58,7 +58,7 @@ export function TwHub() {
           return (
             <Link
               key={mode.id}
-              className="mode-card"
+              className="mode-card mode-card--tw"
               to={`/tw/${lesson.lessonId}/${mode.path}`}
             >
               <span className="eyebrow">{mode.tag}</span>

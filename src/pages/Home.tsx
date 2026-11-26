@@ -90,7 +90,8 @@ export function Home() {
       </div>
 
       <header className="brand brand--home">
-        <h1>小老師就是妳😊</h1>
+        <p className="brand-kicker">練習簿開啟中</p>
+        <h1>小老師就是妳</h1>
         <p>{HOME_LINE[subject]}</p>
       </header>
 
@@ -99,135 +100,151 @@ export function Home() {
           type="button"
           role="tab"
           aria-selected={subject === 'chinese'}
-          className={`subject-tab${subject === 'chinese' ? ' subject-tab--on' : ''}`}
+          className={`subject-tab subject-tab--zh${subject === 'chinese' ? ' subject-tab--on' : ''}`}
           onClick={() => setSubject('chinese')}
         >
+          <span className="subject-tab__icon" aria-hidden>
+            文
+          </span>
           國語
         </button>
         <button
           type="button"
           role="tab"
           aria-selected={subject === 'math'}
-          className={`subject-tab${subject === 'math' ? ' subject-tab--on' : ''}`}
+          className={`subject-tab subject-tab--math${subject === 'math' ? ' subject-tab--on' : ''}`}
           onClick={() => setSubject('math')}
         >
+          <span className="subject-tab__icon" aria-hidden>
+            數
+          </span>
           數學
         </button>
         <button
           type="button"
           role="tab"
           aria-selected={subject === 'taiwanese'}
-          className={`subject-tab${subject === 'taiwanese' ? ' subject-tab--on' : ''}`}
+          className={`subject-tab subject-tab--tw${subject === 'taiwanese' ? ' subject-tab--on' : ''}`}
           onClick={() => setSubject('taiwanese')}
         >
+          <span className="subject-tab__icon" aria-hidden>
+            臺
+          </span>
           閩南語
         </button>
       </div>
 
-      <div
-        className={`home-actions${subject === 'taiwanese' ? ' home-actions--split' : ''}`}
-      >
-        <Link className="review-cta" to={REVIEW_PATH[subject]}>
-          今天再練一輪
-        </Link>
-        {subject === 'taiwanese' && (
-          <a
-            className="tw-listen-cta"
-            href="https://listen.jen-pin.com.tw/edge-agua-mxvq"
-            target="_blank"
-            rel="noreferrer"
-          >
-            聽真平課文音檔
-          </a>
+      <div className="home-deck" key={subject}>
+        <div
+          className={`home-actions${subject === 'taiwanese' ? ' home-actions--split' : ''}`}
+        >
+          <Link className="review-cta" to={REVIEW_PATH[subject]}>
+            小老師出任務：再練一輪
+          </Link>
+          {subject === 'taiwanese' && (
+            <a
+              className="tw-listen-cta"
+              href="https://listen.jen-pin.com.tw/edge-agua-mxvq"
+              target="_blank"
+              rel="noreferrer"
+            >
+              聽真平課文音檔
+            </a>
+          )}
+        </div>
+
+        {subject === 'chinese' ? (
+          <>
+            <p className="section-label">國語一年級上學期</p>
+            <section className="grid-cards">
+              {lessons.map((lesson) => (
+                <LessonCardLink
+                  key={lesson.lessonId}
+                  to={`/lesson/${lesson.lessonId}`}
+                  unlocked={chineseUnlock[lesson.lessonId]}
+                  tone="zh"
+                  eyebrow={`第 ${lesson.lessonId} 關 · 出發`}
+                  title={lesson.title}
+                >
+                  <ModeProgress lessonId={lesson.lessonId} />
+                </LessonCardLink>
+              ))}
+            </section>
+          </>
+        ) : subject === 'math' ? (
+          <>
+            <p className="section-label">數學一年級上學期</p>
+            <section className="grid-cards">
+              {mathUp.map((unit) => (
+                <LessonCardLink
+                  key={unit.unitId}
+                  to={`/math/${unit.unitId}`}
+                  unlocked={mathUnlock[unit.unitId]}
+                  tone="math"
+                  eyebrow={`第 ${unit.unitNo} 單元 · 出發`}
+                  title={unit.title}
+                  blurb={unit.blurb}
+                >
+                  <MathUnitProgress unitId={unit.unitId} />
+                </LessonCardLink>
+              ))}
+            </section>
+
+            <p className="section-label">數學一年級下學期</p>
+            <section className="grid-cards">
+              {mathDown.map((unit) => (
+                <LessonCardLink
+                  key={unit.unitId}
+                  to={`/math/${unit.unitId}`}
+                  unlocked={mathUnlock[unit.unitId]}
+                  tone="math"
+                  eyebrow={`第 ${unit.unitNo} 單元 · 出發`}
+                  title={unit.title}
+                  blurb={unit.blurb}
+                >
+                  <MathUnitProgress unitId={unit.unitId} />
+                </LessonCardLink>
+              ))}
+            </section>
+          </>
+        ) : (
+          <>
+            <p className="section-label">閩南語一年級上學期</p>
+            <section className="grid-cards">
+              {twUp.map((lesson) => (
+                <LessonCardLink
+                  key={lesson.lessonId}
+                  to={`/tw/${lesson.lessonId}`}
+                  unlocked={twUnlock[lesson.lessonId]}
+                  tone="tw"
+                  eyebrow={`${lesson.semester}第 ${lesson.lessonNo} 課 · 出發`}
+                  title={lesson.title}
+                  blurb={lesson.blurb}
+                >
+                  <TwLessonProgress lessonId={lesson.lessonId} />
+                </LessonCardLink>
+              ))}
+            </section>
+
+            <p className="section-label">閩南語一年級下學期</p>
+            <section className="grid-cards">
+              {twDown.map((lesson) => (
+                <LessonCardLink
+                  key={lesson.lessonId}
+                  to={`/tw/${lesson.lessonId}`}
+                  unlocked={twUnlock[lesson.lessonId]}
+                  tone="tw"
+                  eyebrow={`${lesson.semester}第 ${lesson.lessonNo} 課 · 出發`}
+                  title={lesson.title}
+                  blurb={lesson.blurb}
+                >
+                  <TwLessonProgress lessonId={lesson.lessonId} />
+                </LessonCardLink>
+              ))}
+            </section>
+          </>
         )}
       </div>
-
-      {subject === 'chinese' ? (
-        <>
-          <p className="section-label">國語一年級上學期</p>
-          <section className="grid-cards">
-            {lessons.map((lesson) => (
-              <LessonCardLink
-                key={lesson.lessonId}
-                to={`/lesson/${lesson.lessonId}`}
-                unlocked={chineseUnlock[lesson.lessonId]}
-                eyebrow={`第 ${lesson.lessonId} 關 · 出發`}
-                title={lesson.title}
-              >
-                <ModeProgress lessonId={lesson.lessonId} />
-              </LessonCardLink>
-            ))}
-          </section>
-        </>
-      ) : subject === 'math' ? (
-        <>
-          <p className="section-label">數學一年級上學期</p>
-          <section className="grid-cards">
-            {mathUp.map((unit) => (
-              <LessonCardLink
-                key={unit.unitId}
-                to={`/math/${unit.unitId}`}
-                unlocked={mathUnlock[unit.unitId]}
-                eyebrow={`第 ${unit.unitNo} 單元 · 出發`}
-                title={unit.title}
-                blurb={unit.blurb}
-              >
-                <MathUnitProgress unitId={unit.unitId} />
-              </LessonCardLink>
-            ))}
-          </section>
-
-          <p className="section-label">數學一年級下學期</p>
-          <section className="grid-cards">
-            {mathDown.map((unit) => (
-              <LessonCardLink
-                key={unit.unitId}
-                to={`/math/${unit.unitId}`}
-                unlocked={mathUnlock[unit.unitId]}
-                eyebrow={`第 ${unit.unitNo} 單元 · 出發`}
-                title={unit.title}
-                blurb={unit.blurb}
-              >
-                <MathUnitProgress unitId={unit.unitId} />
-              </LessonCardLink>
-            ))}
-          </section>
-        </>
-      ) : (
-        <>
-          <p className="section-label">閩南語一年級上學期</p>
-          <section className="grid-cards">
-            {twUp.map((lesson) => (
-              <LessonCardLink
-                key={lesson.lessonId}
-                to={`/tw/${lesson.lessonId}`}
-                unlocked={twUnlock[lesson.lessonId]}
-                eyebrow={`${lesson.semester}第 ${lesson.lessonNo} 課 · 出發`}
-                title={lesson.title}
-                blurb={lesson.blurb}
-              >
-                <TwLessonProgress lessonId={lesson.lessonId} />
-              </LessonCardLink>
-            ))}
-          </section>
-
-          <p className="section-label">閩南語一年級下學期</p>
-          <section className="grid-cards">
-            {twDown.map((lesson) => (
-              <LessonCardLink
-                key={lesson.lessonId}
-                to={`/tw/${lesson.lessonId}`}
-                unlocked={twUnlock[lesson.lessonId]}
-                eyebrow={`${lesson.semester}第 ${lesson.lessonNo} 課 · 出發`}
-                title={lesson.title}
-                blurb={lesson.blurb}
-              >
-                <TwLessonProgress lessonId={lesson.lessonId} />
-              </LessonCardLink>
-            ))}
-          </section>
-        </>
-      )}
     </>
   )
 }

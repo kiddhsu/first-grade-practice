@@ -44,7 +44,7 @@ export function ModeHub() {
         )}
       </div>
 
-      <header className="brand">
+      <header className="brand brand--hub">
         <h1>
           第 {lesson.lessonId} 關　{lesson.title}
         </h1>
@@ -62,7 +62,7 @@ export function ModeHub() {
           return (
             <Link
               key={mode}
-              className="mode-card"
+              className="mode-card mode-card--zh"
               to={`/lesson/${id}/${meta.path}`}
             >
               <span className="eyebrow">{meta.tag}</span>

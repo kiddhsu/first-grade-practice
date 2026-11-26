@@ -1,32 +1,46 @@
 :root {
-  /* iOS 扁平 + 兒童友善暖色 */
-  --bg: #eef7ff;
-  --bg-wash: #fff6eb;
-  --bg-elevated: #ffffff;
-  --fill: #ffe8d2;
-  --fill-soft: #f3f8ff;
-  --separator: rgba(70, 90, 120, 0.12);
-  --label: #243447;
-  --label-secondary: #5d7088;
-  --label-tertiary: #93a4b8;
-  --tint: #3aa0ff;
-  --tint-deep: #1e7fe0;
-  --tint-soft: rgba(58, 160, 255, 0.16);
-  --candy: #ff7eb3;
-  --candy-soft: rgba(255, 126, 179, 0.16);
+  /* 小老師品牌：暖紙練習簿＋圓體標題 */
+  --bg: #fff4e8;
+  --bg-wash: #ffe9d2;
+  --bg-elevated: #fffdf9;
+  --fill: #ffe0c4;
+  --fill-soft: #fff7ee;
+  --separator: rgba(46, 40, 56, 0.12);
+  --label: #2a2438;
+  --label-secondary: #6a6178;
+  --label-tertiary: #9a90a4;
+  --brand: #e85d7a;
+  --brand-deep: #c44562;
+  --brand-soft: rgba(232, 93, 122, 0.16);
+  --ink: #2a2438;
+  --chalk: #3d4f6f;
+  --tint: #5b9fd9;
+  --tint-deep: #3a7eb8;
+  --tint-soft: rgba(91, 159, 217, 0.18);
+  --candy: #e85d7a;
+  --candy-soft: rgba(232, 93, 122, 0.16);
   --mint: #3dce9a;
-  --mint-soft: rgba(61, 206, 154, 0.16);
-  --sun: #ffc107;
-  --sun-soft: rgba(255, 193, 7, 0.2);
-  --ok: #34c759;
-  --ok-soft: rgba(52, 199, 89, 0.16);
-  --danger: #ff5a5f;
-  --danger-soft: rgba(255, 90, 95, 0.14);
+  --mint-soft: rgba(61, 206, 154, 0.18);
+  --sun: #f0b429;
+  --sun-soft: rgba(240, 180, 41, 0.22);
+  --ok: #2faf66;
+  --ok-soft: rgba(47, 175, 102, 0.16);
+  --danger: #e25555;
+  --danger-soft: rgba(226, 85, 85, 0.14);
+  /* 三科色帶 */
+  --sub-zh: #e07a5f;
+  --sub-zh-soft: rgba(224, 122, 95, 0.18);
+  --sub-math: #3dce9a;
+  --sub-math-soft: rgba(61, 206, 154, 0.18);
+  --sub-tw: #4aa8b5;
+  --sub-tw-soft: rgba(74, 168, 181, 0.18);
+  --shadow-card: 4px 5px 0 rgba(42, 36, 56, 0.08);
   --radius: 18px;
   --radius-sm: 14px;
   --radius-lg: 24px;
-  --font-display: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-body: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-display: 'Zen Maru Gothic', 'Noto Sans TC', sans-serif;
+  --font-body: 'Noto Sans TC', sans-serif;
+  --ease-pop: cubic-bezier(0.22, 1.2, 0.36, 1);
   color: var(--label);
   font-family: var(--font-body);
   font-synthesis: none;
@@ -49,11 +63,19 @@ body,
 body {
   margin: 0;
   min-width: 320px;
-  background:
-    radial-gradient(circle at 12% 8%, rgba(255, 193, 7, 0.28), transparent 26%),
-    radial-gradient(circle at 88% 6%, rgba(255, 126, 179, 0.22), transparent 24%),
-    radial-gradient(circle at 70% 90%, rgba(61, 206, 154, 0.18), transparent 30%),
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(circle at 10% 6%, rgba(240, 180, 41, 0.28), transparent 28%),
+    radial-gradient(circle at 92% 4%, rgba(232, 93, 122, 0.2), transparent 26%),
+    radial-gradient(circle at 78% 92%, rgba(61, 206, 154, 0.16), transparent 32%),
+    radial-gradient(rgba(42, 36, 56, 0.045) 1.2px, transparent 1.2px),
     linear-gradient(180deg, var(--bg) 0%, var(--bg-wash) 100%);
+  background-size:
+    auto,
+    auto,
+    auto,
+    18px 18px,
+    auto;
   background-attachment: fixed;
   color: var(--label);
 }
@@ -136,11 +158,34 @@ a {
   font-weight: 700;
 }
 
+.profile-screen__brand {
+  display: grid;
+  gap: 8px;
+  justify-items: center;
+  text-align: center;
+  width: min(420px, 100%);
+  padding: 18px 16px 14px;
+  border-radius: var(--radius-lg);
+  background: color-mix(in srgb, var(--bg-elevated) 92%, white);
+  box-shadow: var(--shadow-card);
+}
+
+.profile-screen__brand-name {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.9rem, 7vw, 2.6rem);
+  font-weight: 900;
+  line-height: 1.15;
+  color: var(--ink);
+}
+
 .profile-screen__title {
   margin: 0;
-  font-size: clamp(1.6rem, 6vw, 2.2rem);
+  font-family: var(--font-display);
+  font-size: clamp(1.25rem, 4.8vw, 1.55rem);
   font-weight: 800;
   text-align: center;
+  color: var(--brand-deep);
 }
 
 .profile-screen__hint {
@@ -375,15 +420,75 @@ button.profile-name {
   margin: 0;
   font-family: var(--font-display);
   font-size: clamp(1.55rem, 6.2vw, 2.15rem);
-  font-weight: 800;
-  letter-spacing: 0.02em;
-  line-height: 1.25;
-  color: var(--tint-deep);
+  font-weight: 900;
+  letter-spacing: 0.01em;
+  line-height: 1.2;
+  color: var(--ink);
+}
+
+.brand--home {
+  position: relative;
+  padding: 18px 12px 14px;
+  text-align: center;
+  border-radius: var(--radius-lg);
+  background:
+    linear-gradient(180deg, rgba(255, 253, 249, 0.92), rgba(255, 244, 232, 0.88));
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+}
+
+.brand--home::before,
+.brand--home::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+}
+
+.brand--home::before {
+  top: 10px;
+  left: 14px;
+  width: 28px;
+  height: 10px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--sun) 70%, white);
+  transform: rotate(-18deg);
+  opacity: 0.9;
+}
+
+.brand--home::after {
+  top: 12px;
+  right: 16px;
+  width: 0;
+  height: 0;
+  border-left: 7px solid transparent;
+  border-right: 7px solid transparent;
+  border-bottom: 12px solid color-mix(in srgb, var(--brand) 75%, white);
+  opacity: 0.85;
+}
+
+.brand-kicker {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 0.88rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--brand-deep);
+}
+
+.brand--home h1 {
+  font-size: clamp(1.85rem, 7.2vw, 2.55rem);
+  color: var(--ink);
 }
 
 .brand--home h1,
 .brand--home p {
   text-align: center;
+}
+
+.brand--hub h1,
+.brand--quiz h1 {
+  font-family: var(--font-display);
+  font-size: clamp(1.45rem, 5.6vw, 1.95rem);
 }
 
 .brand p {
@@ -392,10 +497,15 @@ button.profile-name {
   font-weight: 600;
   line-height: 1.5;
   color: var(--label-secondary);
-  background: rgba(255, 255, 255, 0.72);
+  background: color-mix(in srgb, var(--bg-elevated) 88%, white);
   border: none;
   border-radius: var(--radius);
   padding: 12px 14px;
+}
+
+.brand--home p {
+  background: color-mix(in srgb, var(--fill-soft) 80%, white);
+  box-shadow: inset 0 0 0 1px var(--separator);
 }
 
 .top-nav {
@@ -412,27 +522,73 @@ button.profile-name {
 .subject-tabs {
   display: grid;
   grid-template-columns: 1fr 1fr 1fr;
-  gap: 6px;
-  padding: 4px;
-  border-radius: var(--radius);
-  background: rgba(255, 255, 255, 0.55);
+  gap: 8px;
+  padding: 6px;
+  border-radius: var(--radius-lg);
+  background: color-mix(in srgb, var(--bg-elevated) 75%, transparent);
+  box-shadow: var(--shadow-card);
 }
 
 .subject-tab {
-  min-height: 48px;
+  min-height: 56px;
   border: none;
   border-radius: var(--radius-sm);
   background: transparent;
   color: var(--label-secondary);
   font-weight: 800;
-  font-size: 0.98rem;
-  font-family: inherit;
+  font-size: 0.95rem;
+  font-family: var(--font-display);
+  display: grid;
+  gap: 2px;
+  place-items: center;
+  line-height: 1.15;
+  transition:
+    background 0.18s ease,
+    color 0.18s ease,
+    transform 0.12s var(--ease-pop);
+}
+
+.subject-tab__icon {
+  font-size: 1.15rem;
+  line-height: 1;
 }
 
 .subject-tab--on {
   background: #fff;
-  color: var(--tint-deep);
-  box-shadow: 0 1px 0 rgba(36, 52, 71, 0.06);
+  color: var(--ink);
+  box-shadow: 3px 4px 0 rgba(42, 36, 56, 0.08);
+}
+
+.subject-tab--zh.subject-tab--on {
+  color: #a84a32;
+  background: color-mix(in srgb, var(--sub-zh-soft) 55%, white);
+}
+
+.subject-tab--math.subject-tab--on {
+  color: #1f7a56;
+  background: color-mix(in srgb, var(--sub-math-soft) 55%, white);
+}
+
+.subject-tab--tw.subject-tab--on {
+  color: #2a6f78;
+  background: color-mix(in srgb, var(--sub-tw-soft) 55%, white);
+}
+
+.home-deck {
+  display: grid;
+  gap: 12px;
+  animation: home-fade 0.28s ease both;
+}
+
+@keyframes home-fade {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .home-actions {
@@ -459,16 +615,22 @@ button.profile-name {
   align-items: center;
   justify-content: center;
   width: 100%;
-  min-height: 52px;
+  min-height: 54px;
   padding: 12px 18px;
   border-radius: var(--radius);
-  background: var(--sun-soft);
-  color: #7a4d00;
+  background: linear-gradient(
+    145deg,
+    color-mix(in srgb, var(--sun) 55%, white),
+    var(--sun)
+  );
+  color: #6a4100;
   text-decoration: none;
   border: none;
+  font-family: var(--font-display);
   font-size: 1.12rem;
   font-weight: 800;
   letter-spacing: 0.02em;
+  box-shadow: var(--shadow-card);
   transition: opacity 0.15s ease, transform 0.12s ease;
 }
 
@@ -479,7 +641,8 @@ button.profile-name {
 
 .section-label {
   margin: 8px 4px 0;
-  font-size: 0.92rem;
+  font-family: var(--font-display);
+  font-size: 0.95rem;
   font-weight: 800;
   color: var(--label-secondary);
   text-align: center;
@@ -501,16 +664,23 @@ button.profile-name {
 .math-dots {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 10px;
   justify-content: center;
-  font-size: 1.8rem;
+  font-size: 1.9rem;
   margin: 8px 0 16px;
+  padding: 14px;
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--sub-math-soft) 40%, white);
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--sub-math) 25%, white);
 }
 
 .math-bars {
   display: grid;
   gap: 14px;
   margin: 8px 0 16px;
+  padding: 14px;
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--sub-math-soft) 35%, white);
 }
 
 .math-bar-col {
@@ -519,21 +689,23 @@ button.profile-name {
 }
 
 .math-bar {
-  height: 28px;
-  border-radius: 999px;
-  background: var(--tint);
+  height: 30px;
+  border-radius: 10px;
+  background: linear-gradient(180deg, #7ec8f0, var(--tint));
   max-width: 100%;
+  box-shadow: 2px 3px 0 rgba(42, 36, 56, 0.1);
 }
 
 .math-bar--b {
-  background: var(--candy);
+  background: linear-gradient(180deg, #f0a0b8, var(--candy));
 }
 
 .math-shape {
   width: 120px;
   height: 120px;
   margin: 8px auto 16px;
-  background: var(--tint);
+  background: linear-gradient(160deg, #8fd0f5, var(--tint));
+  box-shadow: 4px 5px 0 rgba(42, 36, 56, 0.1);
 }
 
 .math-shape--circle {
@@ -571,7 +743,8 @@ button.profile-name {
   height: 140px;
   border-radius: 50%;
   background: #fff;
-  border: 6px solid var(--tint-deep);
+  border: 5px solid color-mix(in srgb, var(--chalk) 55%, var(--tint));
+  box-shadow: 4px 5px 0 rgba(42, 36, 56, 0.1);
 }
 
 .math-clock__hand {
@@ -642,11 +815,12 @@ button.profile-name {
   min-height: 48px;
   min-width: 48px;
   padding: 0 18px;
-  border-radius: 980px;
+  border-radius: var(--radius);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
+  font-family: var(--font-display);
   font-weight: 700;
   border: none;
   transition: opacity 0.15s ease, transform 0.12s ease, background 0.15s ease;
@@ -654,7 +828,8 @@ button.profile-name {
 
 .chip {
   background: #fff;
-  color: var(--tint-deep);
+  color: var(--brand-deep);
+  box-shadow: 3px 4px 0 rgba(42, 36, 56, 0.08);
 }
 
 .chip:active {
@@ -662,8 +837,9 @@ button.profile-name {
 }
 
 .btn-primary {
-  background: var(--tint);
+  background: linear-gradient(145deg, var(--brand), var(--brand-deep));
   color: #fff;
+  box-shadow: var(--shadow-card);
 }
 
 .btn-primary:active {
@@ -694,6 +870,7 @@ button.profile-name {
   border: none;
   border-radius: var(--radius-lg);
   padding: 18px;
+  box-shadow: var(--shadow-card);
 }
 
 .grid-cards {
@@ -705,34 +882,66 @@ button.profile-name {
 .mode-card {
   width: 100%;
   text-align: left;
-  padding: 18px;
+  padding: 18px 18px 18px 20px;
   border-radius: var(--radius-lg);
   border: none;
   background: var(--bg-elevated);
   color: var(--label);
   display: grid;
   gap: 10px;
+  box-shadow: var(--shadow-card);
+  position: relative;
+  overflow: hidden;
   transition: opacity 0.12s ease, transform 0.12s ease;
 }
 
-.lesson-card:nth-child(5n + 1),
-.mode-card:nth-child(5n + 1) {
+.lesson-card::before,
+.mode-card::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 7px;
+  background: var(--subject-accent, var(--brand));
+}
+
+.lesson-card--zh,
+.mode-card--zh {
+  --subject-accent: var(--sub-zh);
+  background: color-mix(in srgb, var(--sub-zh-soft) 35%, white);
+}
+
+.lesson-card--math,
+.mode-card--math {
+  --subject-accent: var(--sub-math);
+  background: color-mix(in srgb, var(--sub-math-soft) 35%, white);
+}
+
+.lesson-card--tw,
+.mode-card--tw {
+  --subject-accent: var(--sub-tw);
+  background: color-mix(in srgb, var(--sub-tw-soft) 35%, white);
+}
+
+.lesson-card:nth-child(5n + 1):not([class*='lesson-card--']),
+.mode-card:nth-child(5n + 1):not([class*='mode-card--']) {
   background: #fff;
 }
-.lesson-card:nth-child(5n + 2),
-.mode-card:nth-child(5n + 2) {
+.lesson-card:nth-child(5n + 2):not([class*='lesson-card--']),
+.mode-card:nth-child(5n + 2):not([class*='mode-card--']) {
   background: #fff8ef;
 }
-.lesson-card:nth-child(5n + 3),
-.mode-card:nth-child(5n + 3) {
+.lesson-card:nth-child(5n + 3):not([class*='lesson-card--']),
+.mode-card:nth-child(5n + 3):not([class*='mode-card--']) {
   background: #f3fbff;
 }
-.lesson-card:nth-child(5n + 4),
-.mode-card:nth-child(5n + 4) {
+.lesson-card:nth-child(5n + 4):not([class*='lesson-card--']),
+.mode-card:nth-child(5n + 4):not([class*='mode-card--']) {
   background: #fff3f8;
 }
-.lesson-card:nth-child(5n + 5),
-.mode-card:nth-child(5n + 5) {
+.lesson-card:nth-child(5n + 5):not([class*='lesson-card--']),
+.mode-card:nth-child(5n + 5):not([class*='mode-card--']) {
   background: #f2fff8;
 }
 
@@ -743,15 +952,16 @@ button.profile-name {
 }
 
 .lesson-card--locked {
-  opacity: 0.55;
-  filter: grayscale(0.35);
+  opacity: 0.5;
+  filter: grayscale(0.45);
   cursor: not-allowed;
   pointer-events: none;
+  box-shadow: none;
 }
 
 .lesson-card--locked .eyebrow {
   color: var(--label-secondary);
-  background: rgba(36, 52, 71, 0.08);
+  background: rgba(42, 36, 56, 0.08);
 }
 
 .lesson-card--locked .lock-hint {
@@ -759,7 +969,7 @@ button.profile-name {
 }
 
 .lesson-card--locked:active {
-  opacity: 0.55;
+  opacity: 0.5;
   transform: none;
 }
 
@@ -769,8 +979,8 @@ button.profile-name {
   width: fit-content;
   font-size: 0.78rem;
   font-weight: 700;
-  color: var(--tint-deep);
-  background: var(--tint-soft);
+  color: var(--brand-deep);
+  background: var(--brand-soft);
   border: none;
   border-radius: 999px;
   padding: 4px 10px;
@@ -795,6 +1005,7 @@ button.profile-name {
 
 .lesson-card strong,
 .mode-card strong {
+  font-family: var(--font-display);
   font-size: 1.28rem;
   font-weight: 800;
   letter-spacing: 0.01em;
@@ -824,7 +1035,7 @@ button.profile-name {
 .progress-fill {
   height: 100%;
   border-radius: inherit;
-  background: linear-gradient(90deg, var(--tint), var(--mint));
+  background: linear-gradient(90deg, var(--brand), var(--sun));
   transition: width 0.35s ease;
 }
 
@@ -869,7 +1080,25 @@ button.profile-name {
 
 .game-stage {
   display: grid;
-  gap: 14px;
+  gap: 16px;
+  background:
+    linear-gradient(180deg, #fffdf8 0%, #fff7ee 100%);
+  box-shadow: var(--shadow-card);
+  border: 2px solid color-mix(in srgb, var(--fill) 55%, white);
+}
+
+.game-stage .prompt {
+  margin: 0;
+  padding: 16px 14px;
+  border-radius: var(--radius);
+  background:
+    linear-gradient(180deg, #3f536f 0%, #33465e 100%);
+  color: #fff8ef;
+  font-family: var(--font-display);
+  font-size: clamp(1.2rem, 4.4vw, 1.4rem);
+  font-weight: 800;
+  line-height: 1.4;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
 }
 
 .prompt {
@@ -880,16 +1109,18 @@ button.profile-name {
 }
 
 .zhuyin {
-  font-size: 1.4rem;
+  font-family: var(--font-display);
+  font-size: 1.5rem;
   font-weight: 800;
-  color: var(--tint-deep);
+  color: var(--chalk);
   letter-spacing: 0.1em;
   text-align: center;
 }
 
 .big-char {
+  font-family: var(--font-display);
   font-size: 3.5rem;
-  font-weight: 800;
+  font-weight: 900;
   line-height: 1;
   text-align: center;
   color: var(--label);
@@ -907,21 +1138,27 @@ button.profile-name {
 
 .choice {
   position: relative;
-  min-height: 76px;
+  min-height: 80px;
   border-radius: var(--radius);
   border: none;
-  background: var(--fill-soft);
+  background: #fff;
+  font-family: var(--font-display);
   font-size: 1.85rem;
   font-weight: 800;
   color: var(--label);
   overflow: hidden;
   padding: 10px 8px;
-  transition: background 0.15s ease, transform 0.12s ease;
+  box-shadow: 3px 4px 0 rgba(42, 36, 56, 0.1);
+  transition:
+    background 0.15s ease,
+    transform 0.12s var(--ease-pop),
+    box-shadow 0.12s ease;
 }
 
 .choice:active:not(:disabled) {
-  transform: scale(0.97);
-  background: #e7f1ff;
+  transform: scale(0.97) translateY(1px);
+  box-shadow: 2px 2px 0 rgba(42, 36, 56, 0.1);
+  background: var(--fill-soft);
 }
 
 .choice:disabled {
@@ -964,9 +1201,10 @@ button.profile-name {
 }
 
 .choice--correct {
-  background: var(--ok-soft);
+  background: color-mix(in srgb, var(--ok-soft) 70%, white);
   color: #1f7a35;
-  animation: choice-correct 0.55s ease both;
+  box-shadow: 3px 4px 0 rgba(47, 175, 102, 0.28);
+  animation: choice-correct 0.55s var(--ease-pop) both;
 }
 
 .choice--correct::after {
@@ -974,8 +1212,9 @@ button.profile-name {
 }
 
 .choice--wrong {
-  background: var(--danger-soft);
+  background: color-mix(in srgb, var(--danger-soft) 70%, white);
   color: #c62828;
+  box-shadow: 3px 4px 0 rgba(226, 85, 85, 0.22);
   animation: choice-wrong 0.5s ease both;
 }
 
@@ -1061,7 +1300,10 @@ button.profile-name {
   .choice--wrong,
   .choice__burst,
   .feedback.ok,
-  .feedback.bad {
+  .feedback.bad,
+  .home-deck,
+  .result-panel,
+  .result-stars {
     animation: none;
   }
 }
@@ -1220,6 +1462,13 @@ button.profile-name {
   position: relative;
   text-align: center;
   z-index: 2;
+  animation: result-in 0.45s var(--ease-pop) both;
+}
+
+.result-panel .prompt {
+  background: color-mix(in srgb, var(--brand-soft) 40%, white);
+  color: var(--ink);
+  box-shadow: none;
 }
 
 .result-panel--cleared {
@@ -1231,7 +1480,30 @@ button.profile-name {
 }
 
 .result-stars {
-  font-size: 2.2rem;
+  font-size: 2.4rem;
+  animation: result-stars 0.55s var(--ease-pop) both;
+}
+
+@keyframes result-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes result-stars {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
 }
 
 .result-stars--pop {
@@ -1356,10 +1628,11 @@ button.profile-name {
   aspect-ratio: 1;
   margin: 8px auto 0;
   border-radius: var(--radius-lg);
-  background: #fff;
+  background: color-mix(in srgb, var(--sub-tw-soft) 45%, white);
   font-size: clamp(4.2rem, 20vw, 5.8rem);
   line-height: 1;
-  box-shadow: 0 1px 0 rgba(36, 52, 71, 0.06);
+  box-shadow: var(--shadow-card);
+  border: 2px solid color-mix(in srgb, var(--sub-tw) 30%, white);
 }
 
 .tw-picture + .tw-highlight {

@@ -181,7 +181,7 @@ export function StrokeGame() {
           ← 模式
         </Link>
       </div>
-      <header className="brand">
+      <header className="brand brand--quiz">
         <h1>筆順田字格</h1>
         <p>
           {index + 1} / {queue.length || 1}　用手指寫一寫

@@ -144,7 +144,7 @@ export function RecognizeGame() {
           ← 回選單
         </Link>
       </div>
-      <header className="brand">
+      <header className="brand brand--quiz">
         <h1>耳朵點名</h1>
         <p>
           {index + 1} / {rounds.length}　每題只能選一次

@@ -123,14 +123,17 @@ export function ProfileSelect() {
         </div>
       )}
 
-      <h1 className="profile-screen__title">誰要來練習？</h1>
-      <p className="profile-screen__hint">
-        {cloudEnabled
-          ? user
-            ? '選一個使用者開始；進度會同步到雲端。'
-            : '登入 Google 後，換裝置也能接著玩。'
-          : '先在這台選使用者練習。設定 Firebase 後即可跨裝置同步。'}
-      </p>
+      <header className="profile-screen__brand">
+        <p className="profile-screen__brand-name">小老師就是妳</p>
+        <h1 className="profile-screen__title">誰要來練習？</h1>
+        <p className="profile-screen__hint">
+          {cloudEnabled
+            ? user
+              ? '選一個使用者開始；進度會同步到雲端。'
+              : '登入 Google 後，換裝置也能接著玩。'
+            : '先在這台選使用者練習。設定 Firebase 後即可跨裝置同步。'}
+        </p>
+      </header>
 
       {cloudEnabled && !user && (
         <div className="profile-screen__auth">

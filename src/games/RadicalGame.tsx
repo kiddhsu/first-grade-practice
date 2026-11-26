@@ -139,7 +139,7 @@ export function RadicalGame() {
           ← 回選單
         </Link>
       </div>
-      <header className="brand">
+      <header className="brand brand--quiz">
         <h1>部首揪團</h1>
         <p>
           {index + 1} / {rounds.length}　每題只能選一次

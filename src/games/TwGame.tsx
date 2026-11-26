@@ -116,7 +116,7 @@ export function TwGame() {
           ← 回選單
         </Link>
       </div>
-      <header className="brand">
+      <header className="brand brand--quiz">
         <h1>{mode.title}</h1>
         <p>
           {index + 1} / {questions.length}　每題只能選一次

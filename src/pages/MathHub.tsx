@@ -41,7 +41,7 @@ export function MathHub() {
         )}
       </div>
 
-      <header className="brand">
+      <header className="brand brand--hub">
         <h1>
           第 {unit.unitNo} 單元　{unit.title}
         </h1>
@@ -58,7 +58,7 @@ export function MathHub() {
           return (
             <Link
               key={mode.id}
-              className="mode-card"
+              className="mode-card mode-card--math"
               to={`/math/${unit.unitId}/${mode.path}`}
             >
               <span className="eyebrow">{mode.tag}</span>

@@ -1,12 +1,15 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 
+type SubjectTone = 'zh' | 'math' | 'tw'
+
 type Props = {
   to: string
   unlocked: boolean
   eyebrow: string
   title: string
   blurb?: string
+  tone?: SubjectTone
   children?: ReactNode
 }
 
@@ -17,12 +20,15 @@ export function LessonCardLink({
   eyebrow,
   title,
   blurb,
+  tone = 'zh',
   children,
 }: Props) {
+  const toneClass = `lesson-card--${tone}`
+
   if (!unlocked) {
     return (
       <div
-        className="lesson-card lesson-card--locked"
+        className={`lesson-card lesson-card--locked ${toneClass}`}
         aria-disabled="true"
         title="先玩完上一關的全部玩法再來挑戰"
       >
@@ -37,7 +43,7 @@ export function LessonCardLink({
   }
 
   return (
-    <Link className="lesson-card" to={to}>
+    <Link className={`lesson-card ${toneClass}`} to={to}>
       <span className="eyebrow">{eyebrow}</span>
       <strong>{title}</strong>
       {blurb ? <p className="card-blurb">{blurb}</p> : null}
