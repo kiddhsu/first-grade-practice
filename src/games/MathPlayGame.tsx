@@ -35,6 +35,8 @@ export function MathPlayGame() {
   const [si, setSi] = useState(0)
   const [phase, setPhase] = useState<Phase>('answer')
   const [doneStars, setDoneStars] = useState<number | null>(null)
+  /** 按「再玩一輪」就加一，重新出題 */
+  const [nonce, setNonce] = useState(0)
   const correct = useRef(0)
   const total = useRef(0)
   const timerRef = useRef<number | null>(null)
@@ -48,7 +50,7 @@ export function MathPlayGame() {
     setDoneStars(null)
     correct.current = 0
     total.current = 0
-  }, [unit?.unitId, unit?.kind, mode?.id])
+  }, [unit?.unitId, unit?.kind, mode?.id, nonce])
 
   useEffect(
     () => () => {
@@ -86,6 +88,7 @@ export function MathPlayGame() {
               : '沒關係，再試一次就好。'
         }
         onBack={() => navigate(`/math/${unit.unitId}`)}
+        onRetry={() => setNonce((n) => n + 1)}
         onNextMode={nextModePath ? () => navigate(nextModePath) : undefined}
         stageCleared={stageCleared}
         onNextStage={nextStagePath ? () => navigate(nextStagePath) : undefined}

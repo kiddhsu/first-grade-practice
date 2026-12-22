@@ -3,13 +3,10 @@ import { RestPrompt } from './components/RestPrompt'
 import { ScrollToTop } from './components/ScrollToTop'
 import { AuthProfileProvider, useAuthProfile } from './context/AuthProfileContext'
 import { ExamGame } from './games/ExamGame'
-import { MathGameRoute } from './games/MathGameRoute'
-import { PunctGame } from './games/PunctGame'
-import { RadicalGame } from './games/RadicalGame'
-import { RecognizeGame } from './games/RecognizeGame'
-import { SentenceGame } from './games/SentenceGame'
+import { MathPlayGame } from './games/MathPlayGame'
+import { ChinesePlayGame } from './games/ChinesePlayGame'
 import { StrokeGame } from './games/StrokeGame'
-import { TwGame } from './games/TwGame'
+import { TwPlayGame } from './games/TwPlayGame'
 import { ExamHub } from './pages/ExamHub'
 import { Home } from './pages/Home'
 import { MathHub } from './pages/MathHub'
@@ -47,14 +44,14 @@ function AppRoutes() {
         <Route path="/tw-review" element={<TwReview />} />
         <Route path="/lesson/:lessonId" element={<ModeHub />} />
         <Route path="/lesson/:lessonId/stroke" element={<StrokeGame />} />
-        <Route path="/lesson/:lessonId/recognize" element={<RecognizeGame />} />
-        <Route path="/lesson/:lessonId/radical" element={<RadicalGame />} />
-        <Route path="/lesson/:lessonId/punct" element={<PunctGame />} />
-        <Route path="/lesson/:lessonId/sentence" element={<SentenceGame />} />
+        <Route path="/lesson/:lessonId/recognize" element={<ChinesePlayGame mode="recognize" />} />
+        <Route path="/lesson/:lessonId/radical" element={<ChinesePlayGame mode="radical" />} />
+        <Route path="/lesson/:lessonId/punct" element={<ChinesePlayGame mode="punct" />} />
+        <Route path="/lesson/:lessonId/sentence" element={<ChinesePlayGame mode="sentence" />} />
         <Route path="/math/:unitId" element={<MathHub />} />
-        <Route path="/math/:unitId/:modeId" element={<MathGameRoute />} />
+        <Route path="/math/:unitId/:modeId" element={<MathPlayGame />} />
         <Route path="/tw/:lessonId" element={<TwHub />} />
-        <Route path="/tw/:lessonId/:modeId" element={<TwGame />} />
+        <Route path="/tw/:lessonId/:modeId" element={<TwPlayGame />} />
         <Route path="/exam" element={<ExamHub />} />
         <Route path="/exam/stage/:level" element={<ExamGame />} />
         <Route path="/exam/q/:no" element={<ExamGame />} />

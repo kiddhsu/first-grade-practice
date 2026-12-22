@@ -11,6 +11,8 @@ type Props = {
   stageCleared?: boolean
   /** 全部完成後可進的下一關 */
   onNextStage?: () => void
+  /** 再出一輪新題目 */
+  onRetry?: () => void
   /** 成績下方的額外內容（如「這輪我學會了」） */
   children?: ReactNode
 }
@@ -22,6 +24,7 @@ export function GameResult({
   onNextMode,
   stageCleared = false,
   onNextStage,
+  onRetry,
   children,
 }: Props) {
   const showNextMode = !stageCleared && stars >= 2 && Boolean(onNextMode)
@@ -61,6 +64,11 @@ export function GameResult({
         )}
         {children}
         <div className="actions">
+          {onRetry && (
+            <button type="button" className="btn btn-ghost" onClick={onRetry}>
+              再玩一輪
+            </button>
+          )}
           {(showNextMode || showNextStage) && (
             <button type="button" className="btn btn-ghost" onClick={onBack}>
               回選單

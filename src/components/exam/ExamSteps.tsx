@@ -45,12 +45,31 @@ export function examAnswerText(step: ExamStep): string {
         : `劃掉 ${step.take} 個，剩下 ${step.total - step.take} 個`
     case 'tapOne':
       return step.labels?.[step.answer] ?? step.items[step.answer]
+    case 'punctPlace':
+      return `${step.text.slice(0, step.at)}${step.mark}${step.text.slice(step.at)}`
+    case 'match':
+      return step.left
+        .map((l, i) => `${l} → ${step.rightLabels?.[step.pairs[i]] ?? step.right[step.pairs[i]]}`)
+        .join('\n')
     case 'align':
       return pickBar(step.bars, step.ask).label
     case 'sortBins':
       return step.bins
         .map((b, i) => `${b}：${step.items.filter((it) => it.bin === i).map((it) => it.name).join('、') || '沒有'}`)
         .join('\n')
+    case 'payCoins': {
+      // 從錢包裡由大到小拿，寫出具體要拿哪些錢
+      let left = step.amount
+      const used: Record<number, number> = {}
+      for (const c of [...step.coins].sort((x, y) => y - x)) {
+        if (c <= left) {
+          left -= c
+          used[c] = (used[c] ?? 0) + 1
+        }
+      }
+      const parts = [10, 5, 1].filter((c) => used[c]).map((c) => `${used[c]} 個 ${c} 元`)
+      return left === 0 ? `${parts.join('、')}，剛好 ${step.amount} 元` : `拿出剛好 ${step.amount} 元`
+    }
     case 'setClock':
       return `短針指著 ${step.hour}${step.minute === 30 ? `（會走到 ${step.hour} 和 ${(step.hour % 12) + 1} 中間）` : ''}，長針指著 ${step.minute === 30 ? 6 : 12}`
   }
@@ -65,11 +84,13 @@ function pickBar(bars: ExamBar[], ask: 'long' | 'short') {
 function BarRows({
   bars,
   grid,
+  ruler,
   offsets,
   onTap,
 }: {
   bars: ExamBar[]
   grid?: boolean
+  ruler?: boolean
   offsets?: number[]
   onTap?: (i: number) => void
 }) {
@@ -97,6 +118,78 @@ function BarRows({
           </div>
         )
       })}
+      {ruler && (
+        <div className="play-bars__row" aria-hidden>
+          <span className="play-bars__label">尺</span>
+          <div className="play-ruler" style={{ width: `calc(var(--cell) * ${cells})` }}>
+            {Array.from({ length: cells + 1 }, (_, k) => (
+              <span key={k} className="play-ruler__tick" style={{ left: `calc(var(--cell) * ${k})` }}>
+                {k}
+              </span>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}
+
+/** 十格板：一板 10 格（兩排各 5 格），a 個紅點、再 b 個藍點，最後 crossed 個打 ✕ */
+function TenFrames({ a, b, crossed }: { a: number; b: number; crossed: number }) {
+  const filled = a + b
+  const boards = Math.max(1, Math.ceil(filled / 10))
+  return (
+    <div className="play-frames" aria-label={`十格板：${a}${b ? ` 和 ${b}` : ''}`}>
+      {Array.from({ length: boards }, (_, f) => (
+        <div key={f} className="play-frame">
+          {Array.from({ length: 10 }, (_, c) => {
+            const i = f * 10 + c
+            const kind = i < a ? 'a' : i < filled ? 'b' : ''
+            const x = kind && i >= filled - crossed
+            return (
+              <span key={c} className="play-frame__cell">
+                {kind && <span className={`play-frame__dot play-frame__dot--${kind}${x ? ' play-crossed' : ''}`} />}
+              </span>
+            )
+          })}
+        </div>
+      ))}
+    </div>
+  )
+}
+
+const WEEK = ['日', '一', '二', '三', '四', '五', '六']
+
+/** 月曆：一個月的日期格子，marks 圈起來 */
+function MonthCalendar({
+  month,
+  startDay,
+  days,
+  marks = [],
+}: {
+  month: number
+  startDay: number
+  days: number
+  marks?: number[]
+}) {
+  return (
+    <div className="play-cal">
+      <div className="play-cal__title">{month} 月</div>
+      <div className="play-cal__grid">
+        {WEEK.map((w) => (
+          <span key={w} className="play-cal__head">
+            {w}
+          </span>
+        ))}
+        {Array.from({ length: startDay }, (_, i) => (
+          <span key={`e${i}`} />
+        ))}
+        {Array.from({ length: days }, (_, i) => (
+          <span key={i} className={`play-cal__day${marks.includes(i + 1) ? ' play-cal__day--mark' : ''}`}>
+            {i + 1}
+          </span>
+        ))}
+      </div>
     </div>
   )
 }
@@ -129,7 +222,24 @@ export function ExamVisualView({ visual }: { visual: ExamVisual }) {
     return <StarRows count={visual.count} />
   }
   if (visual.type === 'bars') {
-    return <BarRows bars={visual.bars} grid={visual.grid} />
+    return <BarRows bars={visual.bars} grid={visual.grid} ruler={visual.ruler} />
+  }
+  if (visual.type === 'tenFrame') {
+    return <TenFrames a={visual.a} b={visual.b ?? 0} crossed={visual.crossed ?? 0} />
+  }
+  if (visual.type === 'coins') {
+    return (
+      <div className="math-coins" aria-label="硬幣">
+        {visual.coins.map((c, i) => (
+          <span key={i} className={`coin coin--${c}`}>
+            {c}
+          </span>
+        ))}
+      </div>
+    )
+  }
+  if (visual.type === 'calendar') {
+    return <MonthCalendar {...visual} />
   }
   if (visual.type === 'row') {
     return (
@@ -511,6 +621,11 @@ function OrderStep({ step, done, result, onAnswer }: StepProps<'order'>) {
   }
   return (
     <div className="exam-input">
+      {step.preview && (
+        <p className="play-preview" aria-live="polite">
+          {seq.join('') || '點下面的語詞，排出句子'}
+        </p>
+      )}
       <div className="exam-order">
         {step.items.map((item) => {
           const n = seq.indexOf(item)
@@ -831,6 +946,124 @@ function SortBinsStep({ step, done, onAnswer }: StepProps<'sortBins'>) {
   )
 }
 
+function MatchStep({ step, done, onAnswer }: StepProps<'match'>) {
+  const [sel, setSel] = useState<number | null>(null)
+  const [matched, setMatched] = useState<number[]>([])
+  const [slips, setSlips] = useState(0)
+  const [shake, setShake] = useState<number | null>(null)
+  const pickRight = (r: number) => {
+    if (done || sel === null) return
+    if (step.pairs[sel] !== r) {
+      setSlips((s) => s + 1)
+      setShake(r)
+      window.setTimeout(() => setShake(null), 450)
+      return
+    }
+    const next = [...matched, sel]
+    setMatched(next)
+    setSel(null)
+    if (next.length === step.left.length) {
+      onAnswer(slips === 0, slips === 0 ? '全部一次連對' : `連錯 ${slips} 次`)
+    }
+  }
+  const rightDone = (r: number) => matched.some((l) => step.pairs[l] === r)
+  return (
+    <div className="exam-input">
+      <div className="play-match">
+        <div className="play-match__col">
+          {step.left.map((t, i) => (
+            <button
+              key={t}
+              type="button"
+              className={`play-match__card${sel === i ? ' play-match__card--sel' : ''}${matched.includes(i) ? ' play-match__card--done' : ''}`}
+              disabled={done || matched.includes(i)}
+              onClick={() => setSel(i)}
+            >
+              {t}
+            </button>
+          ))}
+        </div>
+        <div className="play-match__col">
+          {step.right.map((t, r) => (
+            <button
+              key={t}
+              type="button"
+              className={`play-match__card play-match__card--pic${rightDone(r) ? ' play-match__card--done' : ''}${shake === r ? ' play-sort__bin--shake' : ''}`}
+              disabled={done || rightDone(r)}
+              aria-label={step.rightLabels?.[r] ?? t}
+              onClick={() => pickRight(r)}
+            >
+              <ExamToken token={t} size={40} />
+            </button>
+          ))}
+        </div>
+      </div>
+      <p className="exam-mini-msg">
+        {slips ? `連錯 ${slips} 次，再想想看` : sel === null ? '先點左邊的語詞' : '再點右邊配對的圖'}
+      </p>
+    </div>
+  )
+}
+
+function PunctPlaceStep({ step, done, result, onAnswer }: StepProps<'punctPlace'>) {
+  const [mark, setMark] = useState<string | null>(null)
+  const [at, setAt] = useState<number | null>(null)
+  const chars = [...step.text]
+  const gap = (i: number) => {
+    const placed = at === i && mark
+    const cls = [
+      'play-punct__gap',
+      placed ? 'play-punct__gap--on' : '',
+      placed && result ? `play-punct__gap--${result}` : '',
+      result === 'wrong' && i === step.at ? 'play-punct__gap--answer' : '',
+    ]
+      .filter(Boolean)
+      .join(' ')
+    return (
+      <button
+        key={`g${i}`}
+        type="button"
+        className={cls}
+        disabled={done || !mark}
+        aria-label={i === chars.length ? '放在句子最後' : `放在「${chars[i - 1]}」後面`}
+        onClick={() => {
+          if (!mark) return
+          setAt(i)
+          onAnswer(i === step.at && mark === step.mark, `${step.text.slice(0, i)}${mark}${step.text.slice(i)}`)
+        }}
+      >
+        {placed ? mark : result === 'wrong' && i === step.at ? step.mark : ''}
+      </button>
+    )
+  }
+  return (
+    <div className="exam-input">
+      <div className="play-punct__marks" role="group" aria-label="先選一個標點">
+        {step.marks.map((m) => (
+          <button
+            key={m}
+            type="button"
+            className={`play-punct__mark${mark === m ? ' play-punct__mark--on' : ''}`}
+            disabled={done}
+            onClick={() => setMark(m)}
+          >
+            {m}
+          </button>
+        ))}
+      </div>
+      <div className="play-punct__line">
+        {chars.map((c, i) => (
+          <span key={i} className="play-punct__unit">
+            <span className="play-punct__char">{c}</span>
+            {gap(i + 1)}
+          </span>
+        ))}
+      </div>
+      <p className="exam-mini-msg">{mark ? `點一下字和字中間的空格，把「${mark}」放進去` : '先選一個標點'}</p>
+    </div>
+  )
+}
+
 function SetClockStep({ step, done, result, onAnswer }: StepProps<'setClock'>) {
   const [hand, setHand] = useState<'short' | 'long'>('short')
   const [hour, setHour] = useState(12)
@@ -920,10 +1153,16 @@ export function ExamStepView(props: {
       return <SetClockStep {...p} step={step} />
     case 'tapOne':
       return <TapOneStep {...p} step={step} />
+    case 'punctPlace':
+      return <PunctPlaceStep {...p} step={step} />
+    case 'match':
+      return <MatchStep {...p} step={step} />
     case 'align':
       return <AlignStep {...p} step={step} />
     case 'sortBins':
       return <SortBinsStep {...p} step={step} />
+    case 'payCoins':
+      return <PayCoinsStep {...p} step={step} />
   }
 }
 
@@ -935,4 +1174,51 @@ export function sameEquation(x: string, y: string) {
     return `${pair[0]}${op}${pair[1]}=${c}`
   }
   return norm(x) === norm(y)
+}
+
+/** 拿錢：點錢包裡的硬幣放進盤子，湊出剛好的錢；點盤子裡的可以拿回來 */
+function PayCoinsStep({ step, done, result, onAnswer }: StepProps<'payCoins'>) {
+  const [tray, setTray] = useState<number[]>([])
+  const sum = tray.reduce((n, i) => n + step.coins[i], 0)
+  const coin = (i: number, onClick: () => void) => (
+    <button
+      key={i}
+      type="button"
+      className={`coin coin--${step.coins[i]}`}
+      disabled={done}
+      aria-label={`${step.coins[i]} 元`}
+      onClick={onClick}
+    >
+      {step.coins[i]}
+    </button>
+  )
+  return (
+    <div className="exam-input">
+      <p className="play-pay__label">錢包</p>
+      <div className="math-coins play-pay__purse">
+        {step.coins.map((_, i) => (tray.includes(i) ? null : coin(i, () => setTray((t) => [...t, i]))))}
+      </div>
+      <p className="play-pay__label">付錢的盤子</p>
+      <div className={`math-coins play-pay__tray${result ? ` play-pay__tray--${result}` : ''}`}>
+        {tray.length === 0 ? (
+          <span className="muted">點錢包裡的錢放進來</span>
+        ) : (
+          tray.map((i) => coin(i, () => setTray((t) => t.filter((x) => x !== i))))
+        )}
+      </div>
+      {result === 'wrong' && (
+        <p className="exam-mini-msg" aria-live="polite">
+          你拿了 {sum} 元，要剛好 {step.amount} 元
+        </p>
+      )}
+      <button
+        type="button"
+        className="btn btn-primary exam-submit"
+        disabled={done || tray.length === 0}
+        onClick={() => onAnswer(sum === step.amount, `拿了 ${sum} 元`)}
+      >
+        付好了
+      </button>
+    </div>
+  )
 }

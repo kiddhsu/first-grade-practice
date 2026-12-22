@@ -1,18 +1,22 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
 import HanziWriter from 'hanzi-writer'
+import { ChoiceGrid } from '../components/ChoiceGrid'
 import { GameResult } from '../components/GameResult'
 import { getLesson } from '../content/grade1-vol1'
-import { addStars, getLessonProgress, markWrong } from '../lib/progress'
+import { addStars, getLessonProgress, markWrong, starsFromCorrect } from '../lib/progress'
 import { getNextChineseModePath } from '../lib/modeNav'
-import { pickN, speak } from '../lib/speech'
+import { pickN, shuffle, speak } from '../lib/speech'
 import {
   getNextChineseLessonPath,
   isChineseLessonUnlocked,
   isStageCleared,
 } from '../lib/unlock'
 
-type Phase = 'loading' | 'demo' | 'write' | 'done-char'
+type Phase = 'loading' | 'demo' | 'write' | 'word'
+
+/** 每個字最多 2 分：一筆都沒寫錯 1 分、組詞答對 1 分 */
+const POINTS_PER_CHAR = 2
 
 export function StrokeGame() {
   const { lessonId = '1' } = useParams()
@@ -31,6 +35,10 @@ export function StrokeGame() {
   const [phase, setPhase] = useState<Phase>('loading')
   const [status, setStatus] = useState('準備中…')
   const [fallback, setFallback] = useState(false)
+  /** 寫完後的組詞題 */
+  const [word, setWord] = useState<{ answer: string; choices: string[] } | null>(null)
+  const [wordResult, setWordResult] = useState<'ok' | 'wrong' | null>(null)
+  const writePoint = useRef(0)
 
   useEffect(() => {
     if (!lesson) return
@@ -45,12 +53,13 @@ export function StrokeGame() {
   const entry = lesson?.writingChars.find((c) => c.char === current)
 
   const advance = (gained: number) => {
+    setWord(null)
+    setWordResult(null)
     setScore((s) => {
       const next = s + gained
       window.setTimeout(() => {
         if (index + 1 >= queue.length) {
-          const stars = Math.max(1, Math.min(3, 1 + Math.floor(next / 2)))
-          addStars(id, 'stroke', stars)
+          addStars(id, 'stroke', starsFromCorrect(next, queue.length * POINTS_PER_CHAR))
           setDone(true)
         } else {
           setIndex((i) => i + 1)
@@ -58,6 +67,26 @@ export function StrokeGame() {
       }, 700)
       return next
     })
+  }
+
+  /** 寫完字：出一題「這個字可以組成哪個詞」 */
+  const askWord = (char: string, wrote: number) => {
+    writePoint.current = wrote
+    const e = lesson?.writingChars.find((c) => c.char === char)
+    const answer = e ? pickN(e.words, 1)[0] : undefined
+    const others = pickN(
+      [...new Set((lesson?.writingChars ?? []).filter((c) => c.char !== char).flatMap((c) => c.words))].filter(
+        (w) => !w.includes(char),
+      ),
+      3,
+    )
+    if (!answer || others.length < 3) {
+      advance(wrote + 1)
+      return
+    }
+    setPhase('word')
+    setStatus(`寫完了！「${char}」可以組成哪一個詞語？`)
+    setWord({ answer, choices: shuffle([answer, ...others]) })
   }
 
   const startQuiz = (writer: HanziWriter, char: string, gen: number) => {
@@ -79,9 +108,7 @@ export function StrokeGame() {
       },
       onComplete: (result) => {
         if (gen !== genRef.current) return
-        setPhase('done-char')
-        setStatus('寫完了！')
-        advance(result.totalMistakes === 0 ? 1 : 0)
+        askWord(char, result.totalMistakes === 0 ? 1 : 0)
       },
     })
   }
@@ -157,7 +184,7 @@ export function StrokeGame() {
   }
 
   if (done) {
-    const stars = Math.max(1, Math.min(3, 1 + Math.floor(score / 2)))
+    const stars = starsFromCorrect(score, queue.length * POINTS_PER_CHAR)
     const progress = getLessonProgress(id)
     const stageCleared = isStageCleared(progress.modesDone, progress.modeTotal)
     const nextModePath = getNextChineseModePath(id, 'stroke')
@@ -165,7 +192,7 @@ export function StrokeGame() {
     return (
       <GameResult
         stars={stars}
-        message={`寫對 ${score} 個字，失誤 ${mistakes} 次`}
+        message={`得到 ${score} / ${queue.length * POINTS_PER_CHAR} 分，筆順失誤 ${mistakes} 次`}
         onBack={() => navigate(`/lesson/${id}`)}
         onNextMode={nextModePath ? () => navigate(nextModePath) : undefined}
         stageCleared={stageCleared}
@@ -178,7 +205,7 @@ export function StrokeGame() {
     <>
       <div className="top-nav">
         <Link className="chip" to={`/lesson/${id}`}>
-          ← 模式
+          ← 回選單
         </Link>
       </div>
       <header className="brand brand--quiz">
@@ -201,7 +228,7 @@ export function StrokeGame() {
             請用手指在空中書空，或看注音記住這個字。
           </p>
         )}
-        <div className="actions">
+        <div className="actions" hidden={phase === 'word'}>
           {phase === 'demo' && (
             <button
               type="button"
@@ -238,13 +265,41 @@ export function StrokeGame() {
             <button
               type="button"
               className="btn btn-primary"
-              onClick={() => advance(1)}
+              onClick={() => current && askWord(current, 1)}
             >
               看過了，下一個
             </button>
           )}
         </div>
         <div className={`feedback ${phase === 'write' ? 'ok' : ''}`}>{status}</div>
+        {phase === 'word' && word && current && (
+          <div className="stroke-word">
+            <ChoiceGrid
+              choices={word.choices}
+              roundKey={`${index}-${current}`}
+              locked={wordResult !== null}
+              isCorrect={(c) => c === word.answer}
+              onPick={(_c, ok) => {
+                setWordResult(ok ? 'ok' : 'wrong')
+                if (ok) {
+                  speak(word.answer, 0.75)
+                  setStatus('答對了！')
+                  advance(writePoint.current + 1)
+                } else {
+                  markWrong(current)
+                  setStatus(`正確答案是「${word.answer}」`)
+                }
+              }}
+            />
+            {wordResult === 'wrong' && (
+              <div className="actions">
+                <button type="button" className="btn btn-primary" onClick={() => advance(writePoint.current)}>
+                  看懂了，下一個字
+                </button>
+              </div>
+            )}
+          </div>
+        )}
       </div>
     </>
   )

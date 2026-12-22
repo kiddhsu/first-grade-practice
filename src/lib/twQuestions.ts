@@ -49,18 +49,26 @@ function makeSpeak(lessonId: number, vocab: TwVocab[], item: TwVocab): TwQuestio
 }
 
 function makeChallenge(lessonId: number, vocab: TwVocab[], item: TwVocab): TwQuestion {
+  // 圖示表達不清楚的抽象詞，改出「國語怎麼說」
+  if (item.noPic) return makeSpeak(lessonId, vocab, item)
   const choices = shuffle([item.tw, ...distractors(vocab, item, 'tw')])
   return {
     id: `tw-pic-${lessonId}-${item.tw}`,
     prompt: '這張圖要用哪個臺語詞？',
     picture: item.emoji,
-    /** 國語提示，避免圖示太像認不出 */
-    highlight: item.zh,
-    hint: '看圖和國語，選臺語',
+    hint: '看圖，選臺語',
     tianzi: false,
     choices,
     answer: item.tw,
   }
+}
+
+/** 新版玩法答錯時，記進錯題本的複習題（看圖，或國語怎麼說） */
+export function twReviewQuestion(lessonId: number, tw: string): TwQuestion | null {
+  const lesson = getTwLesson(lessonId)
+  const item = lesson?.vocab.find((v) => v.tw === tw)
+  if (!lesson || !item) return null
+  return makeChallenge(lessonId, lesson.vocab, item)
 }
 
 export function buildTwRound(

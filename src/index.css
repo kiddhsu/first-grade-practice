@@ -3228,7 +3228,7 @@ text.exam-clock__q {
 
 /* 格子長條（比長短） */
 .play-bars {
-  --cell: min(26px, calc((100vw - 150px) / var(--cells)));
+  --cell: min(26px, calc((100vw - 190px) / var(--cells)));
   display: grid;
   gap: 8px;
   padding: 10px;
@@ -3325,4 +3325,268 @@ text.exam-clock__q {
   0%, 100% { transform: translateX(0); }
   25% { transform: translateX(-6px); }
   75% { transform: translateX(6px); }
+}
+
+/* 國語：排句子的即時預覽 */
+.play-preview {
+  margin: 0;
+  min-height: 2.4em;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  background: #fff;
+  border: 2px dashed var(--exam-soft);
+  font-size: 1.3rem;
+  font-weight: 700;
+  text-align: center;
+  letter-spacing: 0.06em;
+}
+
+/* 國語：放標點 */
+.play-punct__marks {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+}
+
+.play-punct__mark {
+  width: 56px;
+  height: 56px;
+  border: 3px solid var(--exam-soft);
+  border-radius: 14px;
+  background: #fff;
+  font-size: 1.8rem;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.play-punct__mark--on {
+  border-color: var(--exam);
+  background: var(--exam);
+  color: #fff;
+}
+
+.play-punct__line {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  row-gap: 8px;
+  padding: 12px 8px;
+  border-radius: var(--radius);
+  background: #fff;
+  box-shadow: 2px 3px 0 rgba(42, 36, 56, 0.08);
+}
+
+.play-punct__unit {
+  display: inline-flex;
+  align-items: center;
+}
+
+.play-punct__char {
+  font-size: 1.7rem;
+  font-weight: 700;
+}
+
+.play-punct__gap {
+  width: 28px;
+  height: 40px;
+  margin: 0 1px;
+  padding: 0;
+  border: 2px dashed rgba(91, 159, 217, 0.45);
+  border-radius: 8px;
+  background: transparent;
+  font-size: 1.5rem;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.play-punct__gap:disabled {
+  cursor: default;
+}
+
+.play-punct__gap--on {
+  border-style: solid;
+  border-color: var(--exam);
+}
+
+.play-punct__gap--ok {
+  border-color: var(--ok);
+  background: var(--mint-soft);
+}
+
+.play-punct__gap--wrong {
+  border-color: var(--danger);
+  background: var(--danger-soft);
+}
+
+.play-punct__gap--answer {
+  border-color: var(--ok);
+  color: var(--ok);
+}
+
+.stroke-word {
+  display: grid;
+  gap: 10px;
+}
+
+/* 連連看 */
+.play-match {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.play-match__col {
+  display: grid;
+  gap: 8px;
+}
+
+.play-match__card {
+  min-height: 56px;
+  border: 3px solid var(--exam-soft);
+  border-radius: 14px;
+  background: #fff;
+  font-size: 1.3rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.play-match__card--pic {
+  font-size: 1.9rem;
+}
+
+.play-match__card--sel {
+  border-color: var(--exam);
+  background: var(--exam);
+  color: #fff;
+}
+
+.play-match__card--done {
+  border-color: var(--ok);
+  background: var(--mint-soft);
+  color: inherit;
+  opacity: 0.75;
+}
+
+/* ───────── 數學一下：尺、十格板、月曆、拿錢 ───────── */
+.play-ruler {
+  position: relative;
+  height: 22px;
+  border-top: 2px solid var(--label);
+}
+.play-ruler__tick {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  padding-top: 4px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--label-secondary);
+}
+.play-ruler__tick::before {
+  content: '';
+  position: absolute;
+  top: -2px;
+  left: 50%;
+  width: 2px;
+  height: 6px;
+  background: var(--label);
+}
+.play-frames {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin: 4px 0 8px;
+}
+.play-frame {
+  display: grid;
+  grid-template-columns: repeat(5, 34px);
+  grid-auto-rows: 34px;
+  border: 2px solid var(--label);
+  border-radius: 6px;
+  background: #fff;
+}
+.play-frame__cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(42, 36, 56, 0.18);
+}
+.play-frame__dot {
+  position: relative;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+}
+.play-frame__dot--a {
+  background: #e25555;
+}
+.play-frame__dot--b {
+  background: #5b9fd9;
+}
+.play-cal {
+  width: 100%;
+  max-width: 320px;
+  box-sizing: border-box;
+  margin: 4px auto 8px;
+  padding: 8px;
+  border-radius: var(--radius);
+  background: #fff;
+  box-shadow: 2px 3px 0 rgba(42, 36, 56, 0.08);
+}
+.play-cal__title {
+  text-align: center;
+  font-weight: 800;
+  margin-bottom: 4px;
+}
+.play-cal__grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+  text-align: center;
+}
+.play-cal__head {
+  font-weight: 800;
+  font-size: 0.8rem;
+  color: var(--label-secondary);
+}
+.play-cal__head:first-child {
+  color: #e25555;
+}
+.play-cal__day {
+  padding: 4px 0;
+  font-size: 0.9rem;
+  border-radius: 50%;
+}
+.play-cal__day--mark {
+  outline: 2px solid #e25555;
+  outline-offset: -2px;
+  font-weight: 800;
+}
+.coin--50 {
+  background: #f6d36b;
+  color: #6b4a00;
+  box-shadow: inset 0 0 0 3px #d9a400;
+}
+button.coin {
+  border: 0;
+  cursor: pointer;
+}
+.play-pay__label {
+  margin: 4px 0 0;
+  font-weight: 800;
+  font-size: 0.9rem;
+}
+.play-pay__tray {
+  min-height: 64px;
+  align-items: center;
+  padding: 6px;
+  border: 2px dashed rgba(42, 36, 56, 0.25);
+  border-radius: var(--radius);
+}
+.play-pay__tray--ok {
+  border-color: var(--ok);
+}
+.play-pay__tray--wrong {
+  border-color: var(--danger);
 }

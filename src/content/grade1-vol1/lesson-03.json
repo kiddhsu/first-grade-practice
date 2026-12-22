@@ -4,7 +4,7 @@
   "writingChars": [
     { "char": "秋", "zhuyin": "ㄑㄧㄡ", "radical": "禾", "words": ["秋天", "秋千", "中秋"] },
     { "char": "千", "zhuyin": "ㄑㄧㄢ", "radical": "十", "words": ["秋千", "千萬", "千歲"] },
-    { "char": "和", "zhuyin": "ㄏㄜˊ", "radical": "口", "words": ["和平", "和你", "和好"] },
+    { "char": "和", "zhuyin": "ㄏㄜˊ", "radical": "口", "words": ["和平", "和好", "你和我"] },
     { "char": "玩", "zhuyin": "ㄨㄢˊ", "radical": "玉", "words": ["玩耍", "好玩", "玩具"] },
     { "char": "陪", "zhuyin": "ㄆㄟˊ", "radical": "阜", "words": ["陪伴", "陪玩", "陪我"] },
     { "char": "高", "zhuyin": "ㄍㄠ", "radical": "高", "words": ["高山", "高興", "高低"] },
@@ -12,16 +12,16 @@
     { "char": "到", "zhuyin": "ㄉㄠˋ", "radical": "刀", "words": ["到達", "到了", "來到"] },
     { "char": "大", "zhuyin": "ㄉㄚˋ", "radical": "大", "words": ["大海", "大小", "大家"] },
     { "char": "海", "zhuyin": "ㄏㄞˇ", "radical": "水", "words": ["海邊", "大海", "海水"] },
-    { "char": "朋", "zhuyin": "ㄆㄥˊ", "radical": "月", "words": ["朋友", "好朋", "親朋"] },
+    { "char": "朋", "zhuyin": "ㄆㄥˊ", "radical": "月", "words": ["朋友", "好朋友", "朋友們"] },
     { "char": "友", "zhuyin": "ㄧㄡˇ", "radical": "又", "words": ["朋友", "好友", "友情"] },
     { "char": "們", "zhuyin": "ㄇㄣˊ", "radical": "人", "words": ["我們", "你們", "朋友們"] },
     { "char": "起", "zhuyin": "ㄑㄧˇ", "radical": "走", "words": ["一起", "起來", "起立"] }
   ],
   "readingChars": [
-    { "char": "盪", "zhuyin": "ㄉㄤˋ", "radical": "水", "words": ["盪秋千", "動盪"] },
-    { "char": "飛", "zhuyin": "ㄈㄟ", "radical": "飛", "words": ["飛高", "飛機", "起飛"] },
+    { "char": "盪", "zhuyin": "ㄉㄤˋ", "radical": "水", "words": ["盪秋千", "盪來盪去"] },
+    { "char": "飛", "zhuyin": "ㄈㄟ", "radical": "飛", "words": ["飛機", "起飛", "飛鳥"] },
     { "char": "天", "zhuyin": "ㄊㄧㄢ", "radical": "大", "words": ["天空", "明天", "天氣"] },
-    { "char": "樂", "zhuyin": "ㄌㄜˋ", "radical": "木", "words": ["快樂", "樂園", "樂一樂"] },
+    { "char": "樂", "zhuyin": "ㄌㄜˋ", "radical": "木", "words": ["快樂", "樂園", "音樂"] },
     { "char": "園", "zhuyin": "ㄩㄢˊ", "radical": "囗", "words": ["公園", "樂園", "花園"] }
   ],
   "sentencePatterns": [
@@ -30,21 +30,24 @@
       "prompt": "把語詞排成完整的句子。",
       "hint": "句型：……一起……。",
       "tokens": ["朋友們", "一起", "玩秋千", "。"],
-      "answer": ["朋友們", "一起", "玩秋千", "。"]
+      "answer": ["朋友們", "一起", "玩秋千", "。"],
+      "remix": { "ask": "（　）一起玩秋千。", "choices": ["我們", "秋千", "高山"], "answer": "我們" }
     },
     {
       "id": "l3-s2",
       "prompt": "把語詞排成完整的句子。",
       "hint": "句型：到……和……。",
       "tokens": ["到", "高山", "和", "大海", "。"],
-      "answer": ["到", "高山", "和", "大海", "。"]
+      "answer": ["到", "高山", "和", "大海", "。"],
+      "remix": { "ask": "到（　）和大海。", "choices": ["公園", "好玩", "一起"], "answer": "公園" }
     },
     {
       "id": "l3-s3",
       "prompt": "把語詞排成完整的問句。",
       "hint": "句型：誰來……？",
       "tokens": ["誰來", "陪我玩", "？"],
-      "answer": ["誰來", "陪我玩", "？"]
+      "answer": ["誰來", "陪我玩", "？"],
+      "remix": { "ask": "誰來陪我（　）？", "choices": ["盪秋千", "高山", "朋友"], "answer": "盪秋千" }
     }
   ],
   "punctuationItems": [

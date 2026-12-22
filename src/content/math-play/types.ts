@@ -5,6 +5,10 @@ export type PlayItem = {
   id: string
   /** 題型家族（如「劃掉算剩幾個」），錯題重練時出同一類的新題 */
   family?: string
+  /** 國語：答錯時記進錯字本的字 */
+  wrongChar?: string
+  /** 閩南語：答錯時記進錯題本的語詞 */
+  wrongTw?: { lessonId: number; tw: string }
   intro?: string
   steps: ExamStep[]
 }

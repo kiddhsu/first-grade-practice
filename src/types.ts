@@ -12,6 +12,8 @@ export type SentencePattern = {
   hint?: string
   tokens: string[]
   answer: string[]
+  /** 照樣造句：換一個詞，句型不變 */
+  remix?: { ask: string; choices: string[]; answer: string }
 }
 
 export type PunctItem = {

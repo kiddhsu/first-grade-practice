@@ -25,7 +25,13 @@ export type ExamVisual =
   | { type: 'cards'; values: number[]; crossed: number[] }
   /** 幾堆圖示並排（如左邊 3 顆、右邊 4 顆） */
   /** 格子上的長條（比長短、數格子）；offset 是起點往右空幾格 */
-  | { type: 'bars'; bars: ExamBar[]; grid?: boolean }
+  | { type: 'bars'; bars: ExamBar[]; grid?: boolean; ruler?: boolean }
+  /** 十格板：先放 a 個（紅），再放 b 個（藍），最後 crossed 個打 ✕ */
+  | { type: 'tenFrame'; a: number; b?: number; crossed?: number }
+  /** 月曆：startDay＝1 號是星期幾（0＝日），marks＝圈起來的日期 */
+  | { type: 'calendar'; month: number; startDay: number; days: number; marks?: number[] }
+  /** 一堆硬幣（1、5、10 元） */
+  | { type: 'coins'; coins: number[] }
   /** 排成一排的隊伍（左邊是前面） */
   | { type: 'row'; items: string[] }
   /** 一堆形狀（token 見 ExamShapeToken） */
@@ -39,7 +45,11 @@ export type ExamVisual =
 export type ExamBar = { label: string; color: string; length: number; offset?: number }
 
 /** 小題共用欄位：context 是接續小題要重新看到的題目情境 */
-type StepBase = { context?: string }
+type StepBase = {
+  context?: string
+  /** 出題時念給孩子聽的內容（有「再聽一次」按鈕） */
+  speak?: string
+}
 
 export type ExamStep = StepBase &
   (
@@ -87,6 +97,8 @@ export type ExamStep = StepBase &
       items: string[]
       /** 正確先後順序 */
       answerOrder: string[]
+      /** 排的時候即時顯示組好的句子（句型拼拼） */
+      preview?: boolean
       visual?: ExamVisual
     }
   | {
@@ -131,12 +143,38 @@ export type ExamStep = StepBase &
       bars: ExamBar[]
       ask: 'long' | 'short'
     }
+  /** 連連看：左邊點一個，再點右邊配對的；pairs[i]＝左邊第 i 個配右邊第幾個 */
+  | {
+      kind: 'match'
+      prompt: string
+      left: string[]
+      right: string[]
+      pairs: number[]
+      /** 答案說明用：右邊每一個的文字說法 */
+      rightLabels?: string[]
+    }
   /** 一個一個放進對的分類箱 */
   | {
       kind: 'sortBins'
       prompt: string
       bins: string[]
       items: { token: string; name: string; bin: number }[]
+    }
+  /** 先選標點，再點句子裡要放的位置；at＝放在第幾個字後面 */
+  | {
+      kind: 'punctPlace'
+      prompt: string
+      text: string
+      at: number
+      mark: string
+      marks: string[]
+    }
+  /** 拿錢：點硬幣放進盤子，湊出剛好的錢 */
+  | {
+      kind: 'payCoins'
+      prompt: string
+      amount: number
+      coins: number[]
     }
   /** 自己撥短針和長針，撥出指定時間 */
   | {

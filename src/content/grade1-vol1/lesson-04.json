@@ -3,16 +3,16 @@
   "title": "大個子，小個子",
   "writingChars": [
     { "char": "子", "zhuyin": "˙ㄗ", "radical": "子", "words": ["個子", "孩子", "桌子"] },
-    { "char": "小", "zhuyin": "ㄒㄧㄠˇ", "radical": "小", "words": ["小人", "小心", "大小"] },
+    { "char": "小", "zhuyin": "ㄒㄧㄠˇ", "radical": "小", "words": ["小孩", "小心", "大小"] },
     { "char": "課", "zhuyin": "ㄎㄜˋ", "radical": "言", "words": ["上課", "下課", "課本"] },
     { "char": "兩", "zhuyin": "ㄌㄧㄤˇ", "radical": "一", "words": ["兩個", "兩邊", "兩人"] },
     { "char": "人", "zhuyin": "ㄖㄣˊ", "radical": "人", "words": ["大人", "好人", "人們"] },
     { "char": "拉", "zhuyin": "ㄌㄚ", "radical": "手", "words": ["拉手", "拉開", "拉繩"] },
     { "char": "看", "zhuyin": "ㄎㄢˋ", "radical": "目", "words": ["看見", "好看", "看書"] },
     { "char": "找", "zhuyin": "ㄓㄠˇ", "radical": "手", "words": ["找到", "找人", "尋找"] },
-    { "char": "隻", "zhuyin": "ㄓ", "radical": "隹", "words": ["一隻", "兩隻", "隻數"] },
+    { "char": "隻", "zhuyin": "ㄓ", "radical": "隹", "words": ["一隻", "兩隻", "幾隻"] },
     { "char": "青", "zhuyin": "ㄑㄧㄥ", "radical": "青", "words": ["青蛙", "青草", "青山"] },
-    { "char": "蛙", "zhuyin": "ㄨㄚ", "radical": "虫", "words": ["青蛙", "蛙鳴"] },
+    { "char": "蛙", "zhuyin": "ㄨㄚ", "radical": "虫", "words": ["青蛙", "牛蛙"] },
     { "char": "開", "zhuyin": "ㄎㄞ", "radical": "門", "words": ["開心", "打開", "開門"] },
     { "char": "心", "zhuyin": "ㄒㄧㄣ", "radical": "心", "words": ["開心", "小心", "心情"] }
   ],
@@ -20,7 +20,7 @@
     { "char": "跳", "zhuyin": "ㄊㄧㄠˋ", "radical": "足", "words": ["跳躍", "跳高", "跳繩"] },
     { "char": "見", "zhuyin": "ㄐㄧㄢˋ", "radical": "見", "words": ["看見", "見面", "再見"] },
     { "char": "繩", "zhuyin": "ㄕㄥˊ", "radical": "糸", "words": ["繩子", "跳繩", "拉繩"] },
-    { "char": "高", "zhuyin": "ㄍㄠ", "radical": "高", "words": ["高個子", "高興", "高低"] },
+    { "char": "幾", "zhuyin": "ㄐㄧˇ", "radical": "幺", "words": ["幾個", "幾隻", "幾天"] },
     { "char": "興", "zhuyin": "ㄒㄧㄥˋ", "radical": "臼", "words": ["高興", "興趣", "興起"] }
   ],
   "sentencePatterns": [
@@ -29,21 +29,24 @@
       "prompt": "把語詞排成完整的句子。",
       "hint": "句型：大個子，小……。",
       "tokens": ["大個子", "，", "小個子", "。"],
-      "answer": ["大個子", "，", "小個子", "。"]
+      "answer": ["大個子", "，", "小個子", "。"],
+      "remix": { "ask": "照樣說相反的：上面，（　）面。", "choices": ["下", "左", "開"], "answer": "下" }
     },
     {
       "id": "l4-s2",
       "prompt": "把語詞排成完整的句子。",
       "hint": "句型：我們找到……了。",
       "tokens": ["我們", "找到", "青蛙了", "。"],
-      "answer": ["我們", "找到", "青蛙了", "。"]
+      "answer": ["我們", "找到", "青蛙了", "。"],
+      "remix": { "ask": "我們找到（　）了。", "choices": ["小花", "好看", "開心"], "answer": "小花" }
     },
     {
       "id": "l4-s3",
       "prompt": "把語詞排成完整的問句。",
       "hint": "句型：你看見幾隻……？",
       "tokens": ["你", "看見", "幾隻青蛙", "？"],
-      "answer": ["你", "看見", "幾隻青蛙", "？"]
+      "answer": ["你", "看見", "幾隻青蛙", "？"],
+      "remix": { "ask": "你看見幾隻（　）？", "choices": ["小鳥", "小花", "大海"], "answer": "小鳥" }
     }
   ],
   "punctuationItems": [

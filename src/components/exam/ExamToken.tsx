@@ -9,7 +9,7 @@ export function ExamToken({ token, size = 44 }: { token: string; size?: number }
     <svg className="exam-token exam-token--shape" viewBox="0 0 40 40" width={size} height={size} aria-hidden>
       {kind === 'circle' && <circle cx="20" cy="20" r="16" fill={color} />}
       {kind === 'triangle' && <polygon points="20,4 37,35 3,35" fill={color} />}
-      {kind === 'square' && <rect x="6" y="6" width="28" height="28" rx="2" fill={color} />}
+      {kind === 'square' && <rect x="4" y="4" width="32" height="32" rx="2" fill={color} />}
       {kind === 'rect' && <rect x="1" y="11" width="38" height="18" rx="2" fill={color} />}
     </svg>
   )

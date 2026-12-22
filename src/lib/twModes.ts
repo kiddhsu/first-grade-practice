@@ -12,18 +12,18 @@ export type TwModeMeta = {
 export const TW_MODE_META: Record<TwModeId, Omit<TwModeMeta, 'id' | 'path'>> = {
   meaning: {
     tag: '意思',
-    title: '什麼意思',
-    subtitle: '看臺語，選國語意思',
+    title: '看圖連連看',
+    subtitle: '臺語和圖連一連、點出對的圖',
   },
   speak: {
     tag: '講法',
-    title: '怎麼說',
-    subtitle: '看國語，選臺語講法',
+    title: '生活怎麼說',
+    subtitle: '遇到這種情況，臺語要說什麼',
   },
   challenge: {
-    tag: '挑戰',
-    title: '看圖選詞',
-    subtitle: '看圖和國語，選臺語詞',
+    tag: '小遊戲',
+    title: '主題小遊戲',
+    subtitle: '分類箱、照順序排、看圖說臺語',
   },
 }
 

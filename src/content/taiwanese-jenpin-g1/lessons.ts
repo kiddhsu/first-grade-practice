@@ -8,6 +8,8 @@ export type TwVocab = {
   roman: string
   /** 看圖選詞用圖示 */
   emoji: string
+  /** 圖示表達不清楚（抽象詞），不出「看圖」題 */
+  noPic?: boolean
 }
 
 export type TwLesson = {
@@ -49,9 +51,9 @@ export const twLessons: TwLesson[] = [
     vocab: [
       { tw: '𠢕早', zh: '早安', roman: 'gáu-tsá', emoji: '🌅' },
       { tw: '多謝', zh: '謝謝', roman: 'to-siā', emoji: '🙏' },
-      { tw: '歹勢', zh: '不好意思', roman: 'pháinn-sè', emoji: '😅' },
+      { tw: '歹勢', zh: '不好意思', roman: 'pháinn-sè', emoji: '😅', noPic: true },
       { tw: '失禮', zh: '對不起', roman: 'sit-lé', emoji: '🙇' },
-      { tw: '免客氣', zh: '不客氣', roman: 'bián-kheh-khì', emoji: '😊' },
+      { tw: '免客氣', zh: '不客氣', roman: 'bián-kheh-khì', emoji: '😊', noPic: true },
       { tw: '老師', zh: '老師', roman: 'lāu-su', emoji: '🧑‍🏫' },
       { tw: '同學', zh: '同學', roman: 'tông-o̍h', emoji: '👫' },
       { tw: '再會', zh: '再見', roman: 'tsài-huē', emoji: '👋' },
@@ -70,7 +72,7 @@ export const twLessons: TwLesson[] = [
       { tw: '鉸刀', zh: '剪刀', roman: 'ka-to', emoji: '✂️' },
       { tw: '蠟筆', zh: '蠟筆', roman: 'la̍h-pit', emoji: '🖍️' },
       { tw: '彩色筆', zh: '彩色筆', roman: 'tshái-sik-pit', emoji: '🖊️' },
-      { tw: '橡皮擦', zh: '橡皮擦', roman: 'si̍t-jí-tshat', emoji: '🧼' },
+      { tw: '拊仔', zh: '橡皮擦', roman: 'hú-á', emoji: '🧽' },
       { tw: '簿仔', zh: '簿子', roman: 'phōo-á', emoji: '📓' },
       { tw: '書包', zh: '書包', roman: 'tsu-pau', emoji: '🎒' },
     ],
@@ -102,7 +104,7 @@ export const twLessons: TwLesson[] = [
     theme: '數字',
     vocab: [
       { tw: '一', zh: '一', roman: 'it', emoji: '1️⃣' },
-      { tw: '兩', zh: '二', roman: 'nn̄g', emoji: '2️⃣' },
+      { tw: '二', zh: '二', roman: 'jī', emoji: '2️⃣' },
       { tw: '三', zh: '三', roman: 'sann', emoji: '3️⃣' },
       { tw: '四', zh: '四', roman: 'sì', emoji: '4️⃣' },
       { tw: '五', zh: '五', roman: 'gōo', emoji: '5️⃣' },
@@ -124,7 +126,7 @@ export const twLessons: TwLesson[] = [
       { tw: '學校', zh: '學校', roman: 'ha̍k-hāu', emoji: '🏫' },
       { tw: '圖書館', zh: '圖書館', roman: 'tôo-su-kuán', emoji: '📚' },
       { tw: '冊', zh: '書', roman: 'tsheh', emoji: '📖' },
-      { tw: '讀', zh: '讀', roman: 'tha̍k', emoji: '👀' },
+      { tw: '讀', zh: '讀', roman: 'tha̍k', emoji: '👀', noPic: true },
       { tw: '老師', zh: '老師', roman: 'lāu-su', emoji: '🧑‍🏫' },
       { tw: '同學', zh: '同學', roman: 'tông-o̍h', emoji: '👫' },
       { tw: '教室', zh: '教室', roman: 'kàu-sik', emoji: '🚪' },
@@ -146,7 +148,7 @@ export const twLessons: TwLesson[] = [
       { tw: '烏', zh: '黑色', roman: 'oo', emoji: '⚫' },
       { tw: '鳥鼠', zh: '老鼠', roman: 'niáu-tshí', emoji: '🐭' },
       { tw: '食', zh: '吃', roman: 'tsia̍h', emoji: '🍽️' },
-      { tw: '菝仔', zh: '葡萄', roman: 'pua̍t-á', emoji: '🍇' },
+      { tw: '菝仔', zh: '芭樂', roman: 'pua̍t-á', emoji: '🍈', noPic: true },
     ],
   },
   {
@@ -157,7 +159,7 @@ export const twLessons: TwLesson[] = [
     blurb: '校園裡美麗的地方',
     theme: '校園',
     vocab: [
-      { tw: '美麗', zh: '美麗', roman: 'bí-lē', emoji: '✨' },
+      { tw: '美麗', zh: '美麗', roman: 'bí-lē', emoji: '✨', noPic: true },
       { tw: '花', zh: '花', roman: 'hue', emoji: '🌸' },
       { tw: '樹', zh: '樹', roman: 'tshiū', emoji: '🌳' },
       { tw: '學校', zh: '學校', roman: 'ha̍k-hāu', emoji: '🏫' },
@@ -179,9 +181,9 @@ export const twLessons: TwLesson[] = [
       { tw: '耳仔', zh: '耳朵', roman: 'hīnn-á', emoji: '👂' },
       { tw: '鼻仔', zh: '鼻子', roman: 'phīnn-á', emoji: '👃' },
       { tw: '喙', zh: '嘴巴', roman: 'tshuì', emoji: '👄' },
-      { tw: '看', zh: '看', roman: 'khuànn', emoji: '👀' },
-      { tw: '聽', zh: '聽', roman: 'thiann', emoji: '🎧' },
-      { tw: '保護', zh: '保護', roman: 'pó-hōo', emoji: '🛡️' },
+      { tw: '看', zh: '看', roman: 'khuànn', emoji: '👀', noPic: true },
+      { tw: '聽', zh: '聽', roman: 'thiann', emoji: '🎧', noPic: true },
+      { tw: '保護', zh: '保護', roman: 'pó-hōo', emoji: '🛡️', noPic: true },
       { tw: '光', zh: '光', roman: 'kng', emoji: '💡' },
     ],
   },
@@ -193,14 +195,14 @@ export const twLessons: TwLesson[] = [
     blurb: '身體各部位說清楚',
     theme: '身體',
     vocab: [
-      { tw: '頭', zh: '頭', roman: 'thâu', emoji: '🗣️' },
+      { tw: '頭', zh: '頭', roman: 'thâu', emoji: '🙂' },
       { tw: '手', zh: '手', roman: 'tshiú', emoji: '✋' },
       { tw: '跤', zh: '腳', roman: 'kha', emoji: '🦶' },
       { tw: '身軀', zh: '身體', roman: 'sin-khu', emoji: '🧍' },
       { tw: '腹肚', zh: '肚子', roman: 'pak-tóo', emoji: '🤰' },
       { tw: '肩胛', zh: '肩膀', roman: 'keng-kah', emoji: '💪' },
-      { tw: '骨力', zh: '勤勞', roman: 'kut-la̍t', emoji: '🏃' },
-      { tw: '勇健', zh: '健康', roman: 'ióng-kiānn', emoji: '❤️' },
+      { tw: '骨力', zh: '勤勞', roman: 'kut-la̍t', emoji: '🏃', noPic: true },
+      { tw: '勇健', zh: '健康', roman: 'ióng-kiānn', emoji: '❤️', noPic: true },
     ],
   },
 ]
