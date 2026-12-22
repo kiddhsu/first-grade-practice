@@ -10,7 +10,8 @@ import {
   examCountdownLabel,
   isExamEventOpen,
 } from '../content/exam-g1-math-final/event'
-import { getExamOverall } from '../lib/examProgress'
+import { ExamBadge } from '../components/exam/ExamBadge'
+import { getExamOverall, hasExamBadge } from '../lib/examProgress'
 import { lessons } from '../content/grade1-vol1'
 import { mathUnits } from '../content/math-hanlin-g1/units'
 import { twLessons } from '../content/taiwanese-jenpin-g1/lessons'
@@ -260,8 +261,9 @@ export function Home() {
 /** 期間限定：期末考衝刺入口（活動期間才出現） */
 function ExamBanner() {
   const { done, total } = getExamOverall()
+  const badge = hasExamBadge()
   return (
-    <Link className="exam-banner" to="/exam">
+    <Link className={`exam-banner${badge ? ' exam-banner--badge' : ''}`} to="/exam">
       <span className="exam-banner__ribbon">
         {EXAM_EVENT.kicker}・{examCountdownLabel()}
       </span>
@@ -269,9 +271,15 @@ function ExamBanner() {
       <span className="exam-banner__sub">
         {EXAM_EVENT.subtitle}・已練 {done} / {total} 題
       </span>
-      <span className="exam-banner__go" aria-hidden>
-        →
-      </span>
+      {badge ? (
+        <span className="exam-banner__go exam-banner__go--badge">
+          <ExamBadge earned size="sm" />
+        </span>
+      ) : (
+        <span className="exam-banner__go" aria-hidden>
+          →
+        </span>
+      )}
     </Link>
   )
 }

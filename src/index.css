@@ -1853,8 +1853,25 @@ button.profile-name {
   align-items: center;
 }
 
-.exam-stage-card__go {
-  width: 100%;
+.exam-stage-card__btns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.exam-stage-card__btns .btn {
+  padding: 0 8px;
+}
+
+.exam-stage-card__mock {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 800;
+  color: var(--label-secondary);
+}
+
+.exam-stage-card__mock.is-pass {
+  color: #1f7a35;
 }
 
 .exam-stage-card__hint {
@@ -2610,4 +2627,326 @@ text.exam-clock__q {
 
 .exam-tip .btn {
   width: 100%;
+}
+
+/* 期末考勇者徽章 */
+.exam-badge {
+  --badge-size: 56px;
+  position: relative;
+  display: inline-block;
+  flex: none;
+  width: var(--badge-size);
+  height: calc(var(--badge-size) * 1.2);
+}
+
+.exam-badge--sm { --badge-size: 30px; }
+.exam-badge--lg { --badge-size: 96px; }
+
+.exam-badge__ribbon {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 46%;
+  height: 46%;
+  transform: translateX(-50%);
+  background: linear-gradient(90deg, #9a93ad 0 50%, #b5afc5 50% 100%);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%);
+}
+
+.exam-badge__medal {
+  position: absolute;
+  inset: 0 0 auto;
+  height: var(--badge-size);
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 35% 30%, #e4e0ec, #a8a1b8);
+  border: calc(var(--badge-size) * 0.07) solid #8d869f;
+  box-shadow: 2px 3px 0 rgba(42, 36, 56, 0.15);
+}
+
+.exam-badge__char {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: calc(var(--badge-size) * 0.46);
+  line-height: 1;
+  color: #ffffff;
+  opacity: 0.85;
+}
+
+.exam-badge--on .exam-badge__ribbon {
+  background: linear-gradient(90deg, var(--exam) 0 50%, var(--candy) 50% 100%);
+}
+
+.exam-badge--on .exam-badge__medal {
+  background: radial-gradient(circle at 35% 30%, #fff3c4, var(--exam-gold) 60%, #c98a00);
+  border-color: #b07400;
+  animation: badge-shine 2.4s ease-in-out infinite;
+}
+
+.exam-badge--on .exam-badge__char {
+  color: #7a4300;
+  opacity: 1;
+}
+
+@keyframes badge-shine {
+  0%, 100% { box-shadow: 2px 3px 0 rgba(42, 36, 56, 0.15), 0 0 0 0 rgba(240, 180, 41, 0); }
+  50% { box-shadow: 2px 3px 0 rgba(42, 36, 56, 0.15), 0 0 0 6px rgba(240, 180, 41, 0.35); }
+}
+
+.exam-hero__badge {
+  width: 100%;
+  margin-top: 8px;
+  padding: 10px 12px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  border-radius: var(--radius-sm);
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.exam-hero__badge strong {
+  font-family: var(--font-display);
+}
+
+.exam-hero__badge p {
+  margin: 2px 0 0;
+  font-size: 0.85rem;
+  opacity: 0.9;
+}
+
+.exam-hero__badge--on {
+  background: rgba(240, 180, 41, 0.25);
+}
+
+.exam-banner__go--badge {
+  background: none;
+  width: auto;
+  height: auto;
+}
+
+/* 模擬考 */
+.exam-picked {
+  color: var(--exam);
+}
+
+.choice--picked {
+  background: color-mix(in srgb, var(--exam-soft) 70%, white);
+  color: var(--exam-deep);
+  box-shadow: 3px 4px 0 rgba(75, 63, 168, 0.25);
+}
+
+.exam-report {
+  justify-items: center;
+  text-align: center;
+}
+
+.exam-report .exam-kicker {
+  margin: 0;
+  font-weight: 800;
+  color: var(--exam);
+}
+
+.exam-report__score {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 4rem;
+  font-weight: 900;
+  line-height: 1;
+  color: var(--exam-deep);
+  animation: result-congrats-pop 0.6s var(--ease-pop) both;
+}
+
+.exam-report__score small {
+  font-size: 1.3rem;
+  margin-left: 4px;
+}
+
+.exam-report__score--pass {
+  color: #1f7a35;
+}
+
+.exam-report__best {
+  margin: 0;
+  font-weight: 700;
+}
+
+.exam-report__badge {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 12px;
+  width: 100%;
+  border-radius: var(--radius-sm);
+  background: var(--sun-soft);
+  font-weight: 900;
+  font-family: var(--font-display);
+  color: #7a4300;
+}
+
+.exam-report__badge p {
+  margin: 0;
+}
+
+.exam-report__sheet {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 6px;
+}
+
+.exam-report__sheet li {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 6px;
+  border-radius: var(--radius-sm);
+  font-weight: 800;
+  background: color-mix(in srgb, var(--ok-soft) 70%, white);
+}
+
+.exam-report__sheet li.is-wrong {
+  background: color-mix(in srgb, var(--danger-soft) 70%, white);
+}
+
+.exam-report__sheet .muted {
+  font-size: 0.8rem;
+}
+
+.exam-report__mark {
+  font-weight: 900;
+}
+
+.is-ok .exam-report__mark,
+.exam-review .exam-report__mark {
+  color: #1f7a35;
+}
+
+.is-wrong .exam-report__mark,
+.exam-review--wrong .exam-report__mark {
+  color: #c62828;
+}
+
+.exam-report__actions {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.exam-review-title {
+  margin-top: 4px;
+}
+
+.exam-review-allok {
+  margin: 0;
+  text-align: center;
+  font-weight: 800;
+}
+
+.exam-review {
+  display: grid;
+  gap: 10px;
+  padding: 14px 16px;
+  border-radius: var(--radius-lg);
+  background: var(--bg-elevated);
+  box-shadow: var(--shadow-card);
+}
+
+.exam-review--wrong {
+  border: 2px solid color-mix(in srgb, var(--danger) 35%, white);
+}
+
+.exam-review[open] {
+  padding-bottom: 16px;
+}
+
+.exam-review summary {
+  cursor: pointer;
+  font-family: var(--font-display);
+  font-weight: 900;
+  line-height: 1.4;
+}
+
+.exam-review[open] > * + * {
+  margin-top: 10px;
+}
+
+.exam-review__steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 8px;
+}
+
+.exam-review__steps li {
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: #fff;
+}
+
+.exam-review__steps p {
+  margin: 0;
+  line-height: 1.5;
+}
+
+.exam-review__prompt {
+  font-weight: 700;
+  white-space: pre-line;
+}
+
+.exam-review__given span {
+  color: #c62828;
+  font-weight: 800;
+  white-space: pre-line;
+}
+
+.exam-review__right span {
+  color: #1f7a35;
+  font-weight: 800;
+  white-space: pre-line;
+}
+
+.exam-review__redo {
+  width: 100%;
+}
+
+/* 接續小題的題目情境 */
+.exam-context::before {
+  content: '題目';
+  display: inline-block;
+  margin-right: 8px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--exam);
+  color: #fff;
+  font-size: 0.78rem;
+  vertical-align: 2px;
+}
+
+.exam-review__context {
+  color: var(--label-secondary);
+  font-size: 0.92rem;
+}
+
+.exam-clocks {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.exam-clocks .exam-clock figcaption {
+  font-size: 0.85rem;
+  text-align: center;
+  line-height: 1.35;
+}
+
+.exam-clock figcaption {
+  white-space: pre-line;
 }

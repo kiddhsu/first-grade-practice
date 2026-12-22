@@ -70,3 +70,55 @@ export function isExamAllPlayed() {
   const { done, total } = getExamOverall()
   return done >= total
 }
+
+/* ───────── 模擬考與徽章 ───────── */
+
+/** 拿徽章的門檻：三關模擬考都要達到這個分數 */
+export const EXAM_BADGE_SCORE = 90
+
+export function examMockKey(level: number) {
+  return `${prefix}:mock${level}`
+}
+
+/** 小題答對比例換成 100 分制 */
+export function mockScore(correct: number, total: number) {
+  if (total <= 0) return 0
+  return Math.round((correct / total) * 100)
+}
+
+/** 記錄模擬考成績，只保留最高分；回傳 { best, isNewBest } */
+export function saveExamMock(level: number, score: number) {
+  const state = loadProgress()
+  const key = examMockKey(level)
+  const prev = Object.prototype.hasOwnProperty.call(state.stars, key)
+    ? state.stars[key]
+    : null
+  const best = prev == null ? score : Math.max(prev, score)
+  state.stars[key] = best
+  saveProgress(state)
+  return { best, isNewBest: prev == null || score > prev }
+}
+
+export function getExamMockBest(level: number): number | null {
+  const state = loadProgress()
+  const key = examMockKey(level)
+  return Object.prototype.hasOwnProperty.call(state.stars, key)
+    ? state.stars[key]
+    : null
+}
+
+/** 三關模擬考都達標就拿到徽章 */
+export function hasExamBadge() {
+  return EXAM_STAGES.every((s) => {
+    const best = getExamMockBest(s.level)
+    return best != null && best >= EXAM_BADGE_SCORE
+  })
+}
+
+export function examBadgeProgress() {
+  const passed = EXAM_STAGES.filter((s) => {
+    const best = getExamMockBest(s.level)
+    return best != null && best >= EXAM_BADGE_SCORE
+  }).length
+  return { passed, total: EXAM_STAGES.length }
+}

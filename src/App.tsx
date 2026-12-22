@@ -58,6 +58,7 @@ function AppRoutes() {
         <Route path="/exam" element={<ExamHub />} />
         <Route path="/exam/stage/:level" element={<ExamGame />} />
         <Route path="/exam/q/:no" element={<ExamGame />} />
+        <Route path="/exam/mock/:level" element={<ExamGame mock />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </>

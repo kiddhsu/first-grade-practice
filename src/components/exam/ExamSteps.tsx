@@ -7,9 +7,12 @@ type StepProps<K extends ExamStep['kind']> = {
   step: Extract<ExamStep, { kind: K }>
   /** 已作答（鎖住輸入） */
   done: boolean
-  /** 作答結果，用來揭曉正解 */
+  /** 作答結果，用來揭曉正解（模擬考一律 null） */
   result: 'ok' | 'wrong' | null
-  onAnswer: (ok: boolean) => void
+  /** false：模擬考，不揭曉對錯 */
+  reveal: boolean
+  /** ok：是否答對；given：孩子的作答內容（檢討用） */
+  onAnswer: (ok: boolean, given: string) => void
 }
 
 const OP_LABEL = { '+': '＋', '-': '－' } as const
@@ -22,7 +25,9 @@ export function examAnswerText(step: ExamStep): string {
     case 'number':
       return `${step.answer}${step.unit ? ` ${step.unit}` : ''}`
     case 'equation':
-      return `${step.a} ${OP_LABEL[step.op]} ${step.b} ＝ ${step.c}`
+      return [{ a: step.a, b: step.b, c: step.c }, ...(step.alts ?? [])]
+        .map((e) => `${e.a} ${OP_LABEL[step.op]} ${e.b} ＝ ${e.c}`)
+        .join('　或　') + (step.notSameAs != null ? '（要和買法一不一樣）' : '')
     case 'multi':
       return step.answers.join('、')
     case 'order':
@@ -49,6 +54,15 @@ export function ExamVisualView({ visual }: { visual: ExamVisual }) {
         highlight={visual.highlight}
         caption={visual.caption}
       />
+    )
+  }
+  if (visual.type === 'clocks') {
+    return (
+      <div className="exam-clocks">
+        {visual.items.map((c) => (
+          <ExamClock key={c.caption} hour={c.hour} minute={c.minute} caption={c.caption} size={120} />
+        ))}
+      </div>
     )
   }
   if (visual.type === 'stars') {
@@ -92,6 +106,24 @@ export function ExamVisualView({ visual }: { visual: ExamVisual }) {
             ))}
           </tbody>
         </table>
+      </div>
+    )
+  }
+  if (visual.type === 'groups') {
+    return (
+      <div className="play-groups">
+        {visual.groups.map((g, i) => (
+          <div key={i} className="play-groups__pile">
+            <div className="play-groups__items" aria-label={`${g.count} 個`}>
+              {g.count === 0 ? (
+                <span className="play-groups__empty">空空的</span>
+              ) : (
+                Array.from({ length: g.count }, (_, k) => <span key={k}>{g.emoji}</span>)
+              )}
+            </div>
+            {g.label && <span className="play-groups__label">{g.label}</span>}
+          </div>
+        ))}
       </div>
     )
   }
@@ -181,7 +213,7 @@ function Keypad({
 
 /* ───────────── 各題型 ───────────── */
 
-function ChoiceStep({ step, done, onAnswer }: StepProps<'choice'>) {
+function ChoiceStep({ step, done, reveal, onAnswer }: StepProps<'choice'>) {
   const long = step.choices.some((c) => [...c].length > 4)
   return (
     <div className={`exam-choices${long ? ' exam-choices--long' : ''}`}>
@@ -189,7 +221,8 @@ function ChoiceStep({ step, done, onAnswer }: StepProps<'choice'>) {
         choices={step.choices}
         roundKey={step.prompt}
         locked={done}
-        onPick={(_c, ok) => onAnswer(ok)}
+        reveal={reveal}
+        onPick={(c, ok) => onAnswer(ok, c)}
         isCorrect={(c) => c === step.answer}
       />
     </div>
@@ -202,7 +235,7 @@ function NumberStep({ step, done, result, onAnswer }: StepProps<'number'>) {
     if (k === '⌫') return setValue((v) => v.slice(0, -1))
     if (k === '確定') {
       if (!value) return
-      onAnswer(Number(value) === step.answer)
+      onAnswer(Number(value) === step.answer, `${Number(value)}${step.unit ? ` ${step.unit}` : ''}`)
       return
     }
     setValue((v) => (v.length >= 2 ? v : v === '0' ? k : v + k))
@@ -248,15 +281,16 @@ function EquationStep({ step, done, result, onAnswer }: StepProps<'equation'>) {
       const nb = Number(b)
       const nc = Number(c)
       const sym = OP_LABEL[step.op]
-      const exact = na === step.a && op === sym && nb === step.b && nc === step.c
-      const swapped =
-        Boolean(step.commutative) &&
-        step.op === '+' &&
-        na === step.b &&
+      const targets = [{ a: step.a, b: step.b, c: step.c }, ...(step.alts ?? [])]
+      const ok =
         op === sym &&
-        nb === step.a &&
-        nc === step.c
-      onAnswer(exact || swapped)
+        targets.some(
+          (t) =>
+            nc === t.c &&
+            ((na === t.a && nb === t.b) ||
+              (Boolean(step.commutative) && step.op === '+' && na === t.b && nb === t.a)),
+        )
+      onAnswer(ok, `${a} ${op} ${b} ＝ ${c}`)
       return
     }
     if (k === '⌫') {
@@ -338,14 +372,14 @@ function MultiStep({ step, done, result, onAnswer }: StepProps<'multi'>) {
     if (!picked.length) return
     const ok =
       picked.length === step.answers.length && step.answers.every((a) => picked.includes(a))
-    onAnswer(ok)
+    onAnswer(ok, picked.join('、'))
   }
   return (
     <div className="exam-input">
       <div className="exam-multi">
         {step.choices.map((c) => {
           const on = picked.includes(c)
-          const isAns = step.answers.includes(c)
+          const isAns = step.answers.includes(c) && result !== null
           const cls = [
             'exam-pick',
             on ? 'exam-pick--on' : '',
@@ -378,7 +412,10 @@ function OrderStep({ step, done, result, onAnswer }: StepProps<'order'>) {
   }
   const submit = () => {
     if (seq.length !== step.items.length) return
-    onAnswer(seq.every((s, i) => s === step.answerOrder[i]))
+    onAnswer(
+      seq.every((s, i) => s === step.answerOrder[i]),
+      seq.map((s, i) => `${i + 1}. ${s}`).join('\n'),
+    )
   }
   return (
     <div className="exam-input">
@@ -452,7 +489,12 @@ function DrawStep({ step, done, result, onAnswer }: StepProps<'draw'>) {
         type="button"
         className="btn btn-primary exam-submit"
         disabled={done || counts.every((c) => c === 0)}
-        onClick={() => onAnswer(step.groups.every((g, i) => g.count === counts[i]))}
+        onClick={() =>
+          onAnswer(
+            step.groups.every((g, i) => g.count === counts[i]),
+            step.groups.map((g, i) => `${g.label}畫 ${counts[i]} 個 ○`).join('，'),
+          )
+        }
       >
         畫好了
       </button>
@@ -460,7 +502,7 @@ function DrawStep({ step, done, result, onAnswer }: StepProps<'draw'>) {
   )
 }
 
-function GroupTenStep({ step, done, onAnswer }: StepProps<'groupTen'>) {
+function GroupTenStep({ step, done, reveal, onAnswer }: StepProps<'groupTen'>) {
   const full = Math.floor(step.count / 10)
   const [circled, setCircled] = useState<number[]>([])
   const [slip, setSlip] = useState(false)
@@ -472,15 +514,19 @@ function GroupTenStep({ step, done, onAnswer }: StepProps<'groupTen'>) {
     const rowSize = Math.min(10, step.count - r * 10)
     if (rowSize < 10) {
       setSlip(true)
-      setShakeRow(r)
-      setMsg(`這一排只有 ${rowSize} 個，不到 10 個不能圈喔！`)
-      window.setTimeout(() => setShakeRow(null), 500)
+      if (reveal) {
+        setShakeRow(r)
+        setMsg(`這一排只有 ${rowSize} 個，不到 10 個不能圈喔！`)
+        window.setTimeout(() => setShakeRow(null), 500)
+      }
       return
     }
     setMsg('')
     const next = circled.includes(r) ? circled.filter((x) => x !== r) : [...circled, r]
     setCircled(next)
-    if (next.length === full) onAnswer(!slip)
+    if (next.length === full) {
+      onAnswer(!slip, slip ? '圈到不滿 10 個的那一排' : `圈出 ${full} 排`)
+    }
   }
 
   return (
@@ -508,7 +554,7 @@ function ClockTapStep({ step, done, result, onAnswer }: StepProps<'clockTap'>) {
         disabled={done}
         onTapNumber={(n) => {
           setPicked(n)
-          onAnswer(n === step.answer)
+          onAnswer(n === step.answer, `長針指著 ${n}`)
         }}
       />
       <p className="exam-mini-msg">{picked == null ? '點一下數字，長針就會指過去' : `長針指著 ${picked}`}</p>
@@ -520,25 +566,37 @@ export function ExamStepView(props: {
   step: ExamStep
   done: boolean
   result: 'ok' | 'wrong' | null
-  onAnswer: (ok: boolean) => void
+  reveal?: boolean
+  onAnswer: (ok: boolean, given: string) => void
 }) {
+  const p = { ...props, reveal: props.reveal ?? true }
   const { step } = props
   switch (step.kind) {
     case 'choice':
-      return <ChoiceStep {...props} step={step} />
+      return <ChoiceStep {...p} step={step} />
     case 'number':
-      return <NumberStep {...props} step={step} />
+      return <NumberStep {...p} step={step} />
     case 'equation':
-      return <EquationStep {...props} step={step} />
+      return <EquationStep {...p} step={step} />
     case 'multi':
-      return <MultiStep {...props} step={step} />
+      return <MultiStep {...p} step={step} />
     case 'order':
-      return <OrderStep {...props} step={step} />
+      return <OrderStep {...p} step={step} />
     case 'draw':
-      return <DrawStep {...props} step={step} />
+      return <DrawStep {...p} step={step} />
     case 'groupTen':
-      return <GroupTenStep {...props} step={step} />
+      return <GroupTenStep {...p} step={step} />
     case 'clockTap':
-      return <ClockTapStep {...props} step={step} />
+      return <ClockTapStep {...p} step={step} />
   }
+}
+
+/** 兩條算式是否相同（加法前後對調視為相同），given 格式如「2 ＋ 8 ＝ 10」 */
+export function sameEquation(x: string, y: string) {
+  const norm = (g: string) => {
+    const [a, op, b, , c] = g.split(' ')
+    const pair = op === '＋' ? [a, b].sort() : [a, b]
+    return `${pair[0]}${op}${pair[1]}=${c}`
+  }
+  return norm(x) === norm(y)
 }

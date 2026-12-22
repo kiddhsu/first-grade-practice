@@ -20,9 +20,17 @@ export type ExamVisual =
       caption?: string
     }
   | { type: 'table'; head: string[]; rows: string[][] }
+  /** 多個鐘面並排（如時刻表） */
+  | { type: 'clocks'; items: { hour: number; minute: number; caption: string }[] }
   | { type: 'cards'; values: number[]; crossed: number[] }
+  /** 幾堆圖示並排（如左邊 3 顆、右邊 4 顆） */
+  | { type: 'groups'; groups: { emoji: string; count: number; label?: string }[] }
 
-export type ExamStep =
+/** 小題共用欄位：context 是接續小題要重新看到的題目情境 */
+type StepBase = { context?: string }
+
+export type ExamStep = StepBase &
+  (
   | {
       kind: 'choice'
       prompt: string
@@ -47,6 +55,10 @@ export type ExamStep =
       c: number
       /** 加法交換位置也算對 */
       commutative?: boolean
+      /** 其他也算對的算式（如「任選一種買法」） */
+      alts?: { a: number; b: number; c: number }[]
+      /** 不能和同一題第幾個小題（0 起算）寫一樣的算式（加法前後對調也算一樣） */
+      notSameAs?: number
       visual?: ExamVisual
     }
   | {
@@ -82,6 +94,7 @@ export type ExamStep =
       minute: number
       answer: number
     }
+  )
 
 export type ExamQuestion = {
   no: number
@@ -91,6 +104,8 @@ export type ExamQuestion = {
   /** 題幹（整題共用） */
   intro?: string
   steps: ExamStep[]
+  /** 模擬考專用小題：避免後面的小題透露前面的答案 */
+  mockSteps?: ExamStep[]
   tip: {
     /** 小孩視角：這題學會了什麼 */
     learn: string[]
@@ -187,7 +202,7 @@ export const examQuestions: ExamQuestion[] = [
         c: 6,
         commutative: true,
       },
-      { kind: 'number', prompt: '答：共有幾顆水餃？', answer: 6, unit: '顆' },
+      { kind: 'number', prompt: '答：共有幾顆水餃？', answer: 6, unit: '顆', context: '左邊盤子有 0 顆水餃，右邊盤子有 6 顆水餃，合起來。' },
       { kind: 'number', prompt: '(2) 算算看：① 5 ＋ 5 ＝ ？', answer: 10 },
       { kind: 'number', prompt: '(2) 算算看：② 7 ＋ 0 ＝ ？', answer: 7 },
       { kind: 'number', prompt: '(2) 算算看：③ 1 ＋ 8 ＝ ？', answer: 9 },
@@ -215,7 +230,7 @@ export const examQuestions: ExamQuestion[] = [
         b: 5,
         c: 3,
       },
-      { kind: 'number', prompt: '答：還有幾位乘客？', answer: 3, unit: '位' },
+      { kind: 'number', prompt: '答：還有幾位乘客？', answer: 3, unit: '位', context: '公車上原有 8 位乘客，到站後下車 5 位。' },
       {
         kind: 'equation',
         prompt: '(2) 麵包店烤了 9 個菠蘿麵包，「一個都沒賣出去」，還剩下幾個？寫出算式。',
@@ -224,7 +239,7 @@ export const examQuestions: ExamQuestion[] = [
         b: 0,
         c: 9,
       },
-      { kind: 'number', prompt: '答：還剩下幾個菠蘿麵包？', answer: 9, unit: '個' },
+      { kind: 'number', prompt: '答：還剩下幾個菠蘿麵包？', answer: 9, unit: '個', context: '麵包店烤了 9 個菠蘿麵包，一個都沒賣出去。' },
       { kind: 'number', prompt: '(3) 算算看：6 － 6 ＝ ？', answer: 0 },
     ],
     tip: {
@@ -396,7 +411,7 @@ export const examQuestions: ExamQuestion[] = [
         b: 4,
         c: 8,
       },
-      { kind: 'number', prompt: '答：一共買了幾顆小餐包？', answer: 8, unit: '顆' },
+      { kind: 'number', prompt: '答：一共買了幾顆小餐包？', answer: 8, unit: '顆', context: '一袋小餐包有 4 顆，媽媽買了 2 袋。' },
       {
         kind: 'equation',
         prompt: '(2) 原本有 10 顆網球，早上練習撿了 3 顆進袋子，下午又撿了 6 顆進袋子，今天一共撿了幾顆網球進袋子？寫出算式。',
@@ -406,7 +421,7 @@ export const examQuestions: ExamQuestion[] = [
         c: 9,
         commutative: true,
       },
-      { kind: 'number', prompt: '答：一共撿了幾顆網球？', answer: 9, unit: '顆' },
+      { kind: 'number', prompt: '答：一共撿了幾顆網球？', answer: 9, unit: '顆', context: '原本有 10 顆網球，早上撿了 3 顆進袋子，下午又撿了 6 顆進袋子。' },
     ],
     tip: {
       learn: [
@@ -462,7 +477,7 @@ export const examQuestions: ExamQuestion[] = [
         b: 4,
         c: 5,
       },
-      { kind: 'number', prompt: '答：還剩下幾瓶鮮奶？', answer: 5, unit: '瓶' },
+      { kind: 'number', prompt: '答：還剩下幾瓶鮮奶？', answer: 5, unit: '瓶', context: '老師買了 9 瓶鮮奶，分給 4 位值日生每人喝 1 瓶。' },
       {
         kind: 'equation',
         prompt: '(2) 筆筒裡有 8 枝藍筆和 3 枝紅筆，紅筆比藍筆「少幾枝」？寫出算式。',
@@ -471,7 +486,7 @@ export const examQuestions: ExamQuestion[] = [
         b: 3,
         c: 5,
       },
-      { kind: 'number', prompt: '答：紅筆少幾枝？', answer: 5, unit: '枝' },
+      { kind: 'number', prompt: '答：紅筆少幾枝？', answer: 5, unit: '枝', context: '筆筒裡有 8 枝藍筆和 3 枝紅筆，紅筆比藍筆少幾枝？' },
     ],
     tip: {
       learn: [
@@ -515,7 +530,7 @@ export const examQuestions: ExamQuestion[] = [
         answer: 23,
         unit: '枝',
       },
-      { kind: 'number', prompt: '(2) 弟弟再拿走 1 枝，剩下幾枝？', answer: 22, unit: '枝' },
+      { kind: 'number', prompt: '(2) 弟弟再拿走 1 枝，剩下幾枝？', answer: 22, unit: '枝', context: '筆袋裡原來有 24 枝彩色筆，姐姐先拿走 1 枝。' },
     ],
     tip: {
       learn: [
@@ -535,7 +550,7 @@ export const examQuestions: ExamQuestion[] = [
     steps: [
       { kind: 'number', prompt: '(1) 小安排在第 25 個，他的前面共有幾個人？', answer: 24, unit: '個人' },
       { kind: 'number', prompt: '(2) 小彤的前面排了 26 個人，小彤排在第幾個？', answer: 27 },
-      { kind: 'number', prompt: '(2) 排在小彤「後一個」的人是第幾個？', answer: 28 },
+      { kind: 'number', prompt: '(2) 排在小彤「後一個」的人是第幾個？', answer: 28, context: '有 30 個人排隊買車輪餅，小彤的前面排了 26 個人。' },
     ],
     tip: {
       learn: [
@@ -666,7 +681,7 @@ export const examQuestions: ExamQuestion[] = [
         c: 3,
         visual: SCORE_TABLE,
       },
-      { kind: 'number', prompt: '答：小傑得到幾分？', answer: 3, unit: '分', visual: SCORE_TABLE },
+      { kind: 'number', prompt: '答：小傑得到幾分？', answer: 3, unit: '分', visual: SCORE_TABLE, context: '小傑說：「我比小晴少 3 分。」' },
       {
         kind: 'equation',
         prompt: '(3) 五個人裡面，最高分和最低分相差幾分？寫出算式。',
@@ -676,7 +691,7 @@ export const examQuestions: ExamQuestion[] = [
         c: 8,
         visual: SCORE_TABLE_FILLED,
       },
-      { kind: 'number', prompt: '答：相差幾分？', answer: 8, unit: '分', visual: SCORE_TABLE_FILLED },
+      { kind: 'number', prompt: '答：相差幾分？', answer: 8, unit: '分', visual: SCORE_TABLE_FILLED, context: '五個人裡面，最高分和最低分相差幾分？' },
     ],
     tip: {
       learn: [
@@ -703,7 +718,7 @@ export const examQuestions: ExamQuestion[] = [
         c: 9,
         commutative: true,
       },
-      { kind: 'number', prompt: '答：一共烤了幾片餅乾？', answer: 9, unit: '片' },
+      { kind: 'number', prompt: '答：一共烤了幾片餅乾？', answer: 9, unit: '片', context: '烘焙課烤了 5 片巧克力餅乾和 4 片奶油餅乾。' },
       {
         kind: 'equation',
         prompt: '(2) 弟弟吃掉了 3 片「巧克力餅乾」，還剩下幾片巧克力餅乾？寫出算式。',
@@ -712,7 +727,7 @@ export const examQuestions: ExamQuestion[] = [
         b: 3,
         c: 2,
       },
-      { kind: 'number', prompt: '答：還剩下幾片巧克力餅乾？', answer: 2, unit: '片' },
+      { kind: 'number', prompt: '答：還剩下幾片巧克力餅乾？', answer: 2, unit: '片', context: '烘焙課烤了 5 片巧克力餅乾，弟弟吃掉了 3 片巧克力餅乾。' },
       {
         kind: 'number',
         prompt: '(3) 接著妹妹吃了一些奶油餅乾，媽媽寫出算式 4 － 1 ＝ 3，說：「還剩下 3 片奶油餅乾。」妹妹吃了幾片奶油餅乾？',
@@ -782,10 +797,10 @@ export const examQuestions: ExamQuestion[] = [
     intro: '園遊會攤位限量販售 25 份草莓鬆餅，每個人排隊限買 1 份。',
     steps: [
       { kind: 'number', prompt: '(1) 小恩排隊時，他的「前面有 22 個人」，小恩排在第幾個？', answer: 23 },
-      { kind: 'choice', prompt: '(1) 小恩買得到鬆餅嗎？', choices: ['買得到', '買不到'], answer: '買得到' },
+      { kind: 'choice', prompt: '(1) 小恩買得到鬆餅嗎？', choices: ['買得到', '買不到'], answer: '買得到', context: '鬆餅限量 25 份，每人限買 1 份。小恩的前面有 22 個人。' },
       { kind: 'number', prompt: '(2) 小恩後面依序排了小文、小樂，再後面是小豪。小豪排在第幾個？', answer: 26 },
-      { kind: 'choice', prompt: '(2) 小豪買得到鬆餅嗎？', choices: ['買得到', '買不到'], answer: '買不到' },
-      { kind: 'number', prompt: '(3) 老闆最少還要再多做幾份鬆餅，小豪才買得到？', answer: 1, unit: '份' },
+      { kind: 'choice', prompt: '(2) 小豪買得到鬆餅嗎？', choices: ['買得到', '買不到'], answer: '買不到', context: '鬆餅限量 25 份。小恩後面依序排了小文、小樂，再後面是小豪。' },
+      { kind: 'number', prompt: '(3) 老闆最少還要再多做幾份鬆餅，小豪才買得到？', answer: 1, unit: '份', context: '鬆餅限量 25 份，每人限買 1 份。小恩前面有 22 個人，小恩後面依序是小文、小樂、小豪。' },
     ],
     tip: {
       learn: [
@@ -901,7 +916,7 @@ export const examQuestions: ExamQuestion[] = [
         answer: 6,
       },
       { kind: 'number', prompt: '(3) 爸爸晚半小時來接（下午 5 點），那時候短針指著幾？', answer: 5 },
-      { kind: 'number', prompt: '(3) 下午 5 點，長針指著幾？', answer: 12 },
+      { kind: 'number', prompt: '(3) 下午 5 點，長針指著幾？', answer: 12, context: '爸爸晚半小時來接，是下午 5 點。' },
     ],
     tip: {
       learn: [
@@ -913,6 +928,137 @@ export const examQuestions: ExamQuestion[] = [
     },
   },
 ]
+
+/* ───────── 模擬考專用小題 ─────────
+ * 練習模式邊做邊公布答案，後面的小題帶出前面的正解沒關係；
+ * 模擬考不公布對錯，所以這幾題改成「不帶答案」或「合併成同一步」。
+ */
+const ALL_CARDS = ['17', '20', '23', '26', '29']
+const NO_CROSS: ExamVisual = { type: 'cards', values: DOOR_CARDS, crossed: [] }
+const ZOO_CLOCKS: ExamVisual = {
+  type: 'clocks',
+  items: [
+    { hour: 12, minute: 0, caption: '中午（ ）點\n野餐吃便當' },
+    { hour: 9, minute: 30, caption: '上午（ ）點半\n入園看企鵝' },
+    { hour: 2, minute: 30, caption: '下午（ ）點半\n搭遊覽車回校' },
+    { hour: 10, minute: 30, caption: '上午（ ）點半\n看長頸鹿' },
+  ],
+}
+const SEQ = '18 — ① — 20 — ② — 22 — ③'
+
+const MOCK_STEPS: Record<number, (steps: ExamStep[]) => ExamStep[]> = {
+  // 數列：三格都維持空白，不把前一格的答案填進去
+  5: (s) => [
+    { kind: 'number', prompt: `(1) 按照數的順序填填看：\n${SEQ}\n① 是多少？`, answer: 19 },
+    { kind: 'number', prompt: `(1) 按照數的順序填填看：\n${SEQ}\n② 是多少？`, answer: 21 },
+    { kind: 'number', prompt: `(1) 按照數的順序填填看：\n${SEQ}\n③ 是多少？`, answer: 23 },
+    ...s.slice(3),
+  ],
+  // 選算式＋算答案合成一步：自己寫出整條算式
+  10: () => [
+    {
+      kind: 'equation',
+      prompt: '(1) 哥哥原來有 7 塊海苔，「吃掉了」3 塊，哥哥還剩下幾塊海苔？寫出算式。',
+      a: 7,
+      op: '-',
+      b: 3,
+      c: 4,
+    },
+    {
+      kind: 'equation',
+      prompt: '(2) 妹妹原來有 7 塊海苔，「又買了」3 塊，妹妹現在一共有幾塊海苔？寫出算式。',
+      a: 7,
+      op: '+',
+      b: 3,
+      c: 10,
+      commutative: true,
+    },
+  ],
+  // 不說出是哪兩樣點心：兩種買法各寫一條算式，順序不限，但兩條不能一樣
+  15: (s) => [
+    s[0],
+    s[1],
+    {
+      kind: 'equation',
+      prompt: '(2) 買法一：小柔剛好花完 10 元，寫出算式。',
+      a: 2,
+      op: '+',
+      b: 8,
+      c: 10,
+      commutative: true,
+      alts: [{ a: 3, b: 7, c: 10 }],
+      visual: SNACK_TABLE,
+    },
+    {
+      kind: 'equation',
+      prompt: '(2) 買法二：寫出「另一種」剛好花完 10 元的算式。',
+      a: 2,
+      op: '+',
+      b: 8,
+      c: 10,
+      commutative: true,
+      alts: [{ a: 3, b: 7, c: 10 }],
+      notSameAs: 2,
+      visual: SNACK_TABLE,
+    },
+  ],
+  // 表格一直維持「？分」
+  16: (s) => s.map((x, i) => (i >= 3 ? { ...x, visual: SCORE_TABLE } : x)),
+  // 數字卡不預先劃掉，每一步都看全部五張
+  18: (s) => [
+    { ...s[0], visual: NO_CROSS },
+    {
+      kind: 'choice',
+      prompt: '提示二：門牌號碼比 28 小。哪一張要劃掉？',
+      choices: ALL_CARDS,
+      answer: '29',
+      visual: NO_CROSS,
+    },
+    {
+      kind: 'multi',
+      prompt: '提示三：門牌號碼比 23 大。哪些不合？（全部選出來）',
+      choices: ALL_CARDS,
+      answers: ['17', '20', '23'],
+      visual: NO_CROSS,
+    },
+    { ...s[3], visual: NO_CROSS },
+  ],
+  // 排順序只寫活動，時刻要自己看鐘面；延伸問答也不寫出時刻
+  20: (s) => [
+    ...s.slice(0, 4),
+    {
+      kind: 'order',
+      prompt: '看四個鐘面，依時間先後，依序點 1、2、3、4。',
+      items: ['野餐吃便當', '入園看企鵝', '搭遊覽車回校', '看長頸鹿'],
+      answerOrder: ['入園看企鵝', '看長頸鹿', '野餐吃便當', '搭遊覽車回校'],
+      visual: ZOO_CLOCKS,
+    },
+    {
+      kind: 'number',
+      prompt: '【延伸問答】從「入園看企鵝」到「看長頸鹿」，一共經過了幾小時？',
+      answer: 1,
+      unit: '小時',
+      visual: ZOO_CLOCKS,
+    },
+  ],
+  // 鐘面空格不自動補上前面的答案
+  21: (s) =>
+    s.map((x, i) =>
+      i < 4
+        ? { ...x, visual: { ...SCHOOL_CLOCK, missing: [12, 3, 6, 9], highlight: [12, 3, 6, 9][i] } }
+        : x,
+    ),
+}
+
+for (const q of examQuestions) {
+  const make = MOCK_STEPS[q.no]
+  if (make) q.mockSteps = make(q.steps)
+}
+
+/** 依模式取得小題（模擬考優先用 mockSteps） */
+export function stepsFor(q: ExamQuestion, mock: boolean) {
+  return mock && q.mockSteps ? q.mockSteps : q.steps
+}
 
 export function getExamStage(level: number) {
   return EXAM_STAGES.find((s) => s.level === level)

@@ -9,6 +9,8 @@ type Props = {
   oneShot?: boolean
   onPick: (choice: string, ok: boolean) => void
   isCorrect: (choice: string) => boolean
+  /** false：選了只標示「已選」，不揭曉對錯（模擬考用） */
+  reveal?: boolean
 }
 
 type Flash = {
@@ -45,6 +47,7 @@ export function ChoiceGrid({
   oneShot = true,
   onPick,
   isCorrect,
+  reveal = true,
 }: Props) {
   const [flash, setFlash] = useState<Flash | null>(null)
   const [busy, setBusy] = useState(false)
@@ -70,6 +73,25 @@ export function ChoiceGrid({
     <div className="choice-grid">
       {choices.map((c) => {
         const isPicked = flash?.picked === c
+        if (!reveal) {
+          return (
+            <button
+              key={`${roundKey}-${c}`}
+              type="button"
+              className={`choice${isPicked ? ' choice--picked' : ''}`}
+              disabled={locked || busy}
+              onClick={() => {
+                if (locked || busy || busyRef.current) return
+                busyRef.current = true
+                setFlash({ picked: c, kind: 'correct', bump: Date.now() })
+                setBusy(true)
+                onPick(c, isCorrect(c))
+              }}
+            >
+              {renderChoiceLabel(c)}
+            </button>
+          )
+        }
         const showAsCorrect =
           (isPicked && flash.kind === 'correct') ||
           (flash !== null && flash.kind === 'wrong' && c === correctChoice)
