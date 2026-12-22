@@ -3033,3 +3033,296 @@ text.exam-clock__q {
 .exam-clock figcaption {
   white-space: pre-line;
 }
+
+/* 新版玩法：劃掉（減法） */
+.play-crossed {
+  position: relative;
+  display: inline-block;
+}
+
+.play-crossed::after {
+  content: '✕';
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--danger);
+  font-size: 1.3em;
+  font-weight: 900;
+}
+
+.play-take {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px;
+  border-radius: var(--radius);
+  background: #fff;
+  box-shadow: 2px 3px 0 rgba(42, 36, 56, 0.08);
+}
+
+.play-take__item {
+  position: relative;
+  width: 52px;
+  height: 52px;
+  border: 2px solid transparent;
+  border-radius: 12px;
+  background: var(--sun-soft);
+  font-size: 1.8rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.play-take__item--crossed {
+  border-color: var(--danger);
+  background: #fff;
+}
+
+.play-take__item--crossed::after {
+  content: '✕';
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--danger);
+  font-size: 2.2rem;
+  font-weight: 900;
+}
+
+/* 新版玩法：撥指針 */
+.play-hands {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.play-hands__btn {
+  min-height: 48px;
+  border: 2px solid var(--exam-soft);
+  border-radius: 12px;
+  background: #fff;
+  font-weight: 800;
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+.play-hands__btn--on {
+  border-color: var(--exam);
+  background: var(--exam);
+  color: #fff;
+}
+
+.play-again {
+  width: 100%;
+  margin: 0;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--sun-soft);
+  font-size: 0.92rem;
+  font-weight: 800;
+  text-align: center;
+}
+
+/* 新版玩法：點一個數一個 */
+.play-take__item--counted {
+  border-color: var(--exam);
+  background: #fff;
+}
+
+.play-take__no {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: var(--exam);
+  color: #fff;
+  font-size: 0.8rem;
+  font-weight: 900;
+  line-height: 22px;
+}
+
+/* 形狀、隊伍 */
+.exam-token {
+  display: inline-grid;
+  place-items: center;
+  line-height: 1;
+}
+
+.play-shapes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px;
+  border-radius: var(--radius);
+  background: #fff;
+  box-shadow: 2px 3px 0 rgba(42, 36, 56, 0.08);
+}
+
+.play-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 8px;
+  border-radius: var(--radius);
+  background: #fff;
+  box-shadow: 2px 3px 0 rgba(42, 36, 56, 0.08);
+}
+
+.play-row__items {
+  flex: 1;
+  display: flex;
+  justify-content: space-between;
+  font-size: 1.9rem;
+}
+
+.play-row__end {
+  writing-mode: vertical-rl;
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: var(--label-secondary);
+}
+
+/* 點出一個 */
+.play-tap {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.play-tap__item {
+  min-width: 56px;
+  min-height: 56px;
+  padding: 4px;
+  border: 3px solid transparent;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 2px 3px 0 rgba(42, 36, 56, 0.08);
+  font-size: 1.9rem;
+  cursor: pointer;
+}
+
+.play-tap__item--picked {
+  border-color: var(--exam);
+}
+
+.play-tap__item--ok {
+  border-color: var(--ok);
+  background: var(--mint-soft);
+}
+
+.play-tap__item--wrong {
+  border-color: var(--danger);
+  background: var(--danger-soft);
+}
+
+.play-tap__item--answer {
+  border-color: var(--ok);
+  border-style: dashed;
+}
+
+/* 格子長條（比長短） */
+.play-bars {
+  --cell: min(26px, calc((100vw - 150px) / var(--cells)));
+  display: grid;
+  gap: 8px;
+  padding: 10px;
+  border-radius: var(--radius);
+  background: #fff;
+  box-shadow: 2px 3px 0 rgba(42, 36, 56, 0.08);
+}
+
+.play-bars__row {
+  display: grid;
+  grid-template-columns: 4.5em 1fr;
+  align-items: center;
+  gap: 6px;
+}
+
+.play-bars__label {
+  font-weight: 800;
+  font-size: 0.95rem;
+}
+
+.play-bars__track {
+  display: block;
+  width: calc(var(--cell) * var(--cells));
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-left: 3px solid var(--label);
+  background: transparent;
+  text-align: left;
+}
+
+.play-bars--grid .play-bars__track {
+  background-image: repeating-linear-gradient(
+    90deg,
+    transparent 0 calc(var(--cell) - 1px),
+    rgba(91, 159, 217, 0.35) calc(var(--cell) - 1px) var(--cell)
+  );
+  border-top: 1px solid rgba(91, 159, 217, 0.35);
+  border-bottom: 1px solid rgba(91, 159, 217, 0.35);
+}
+
+.play-bars__track--tap {
+  cursor: pointer;
+}
+
+.play-bars__bar {
+  display: block;
+  height: 100%;
+  border-radius: 6px;
+  transition: margin-left 0.35s ease;
+}
+
+/* 分類箱 */
+.play-sort__now {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  min-height: 92px;
+  font-size: 3rem;
+}
+
+.play-sort__bins {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+  gap: 8px;
+}
+
+.play-sort__bin {
+  display: grid;
+  gap: 6px;
+  min-height: 96px;
+  padding: 10px 6px;
+  border: 3px dashed var(--exam-soft);
+  border-radius: 14px;
+  background: #fff;
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+.play-sort__bin--shake {
+  border-color: var(--danger);
+  animation: play-shake 0.4s ease;
+}
+
+.play-sort__in {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 2px;
+  font-size: 1.1rem;
+}
+
+@keyframes play-shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-6px); }
+  75% { transform: translateX(6px); }
+}

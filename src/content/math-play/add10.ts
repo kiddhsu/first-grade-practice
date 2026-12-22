@@ -5,22 +5,8 @@
  */
 import type { MathModeId } from '../../lib/mathModes'
 import { pickN, shuffle } from '../../lib/speech'
-import type { PlayItem, PlayRound } from './types'
-
-const FRUITS = [
-  { emoji: '🍎', name: '蘋果', unit: '顆' },
-  { emoji: '🍊', name: '橘子', unit: '顆' },
-  { emoji: '🍓', name: '草莓', unit: '顆' },
-  { emoji: '🐟', name: '小魚', unit: '條' },
-  { emoji: '🐥', name: '小雞', unit: '隻' },
-  { emoji: '🎈', name: '氣球', unit: '個' },
-  { emoji: '🍬', name: '糖果', unit: '顆' },
-  { emoji: '🌸', name: '小花', unit: '朵' },
-]
-
-function rand(min: number, max: number) {
-  return Math.floor(Math.random() * (max - min + 1)) + min
-}
+import { FRUITS, rand, tagFamilies, unique } from './shared'
+import type { MathPlayUnit, PlayItem, PlayRound } from './types'
 
 /** 和在 2～10 之間的一組加數 */
 function pair(min = 1) {
@@ -177,20 +163,6 @@ function storyItem(s: Story): PlayItem {
 
 /* ───────── 組一輪 ───────── */
 
-function unique(make: () => PlayItem, n: number) {
-  const out: PlayItem[] = []
-  const seen = new Set<string>()
-  let guard = 0
-  while (out.length < n && guard < 60) {
-    guard += 1
-    const it = make()
-    if (seen.has(it.id)) continue
-    seen.add(it.id)
-    out.push(it)
-  }
-  return out
-}
-
 const LEARN: Record<MathModeId, string[]> = {
   visual: ['兩堆合起來，就是用加法', '畫 ○ 一個一個數，就不會數錯', '合起來以後，數量會變多'],
   number: [
@@ -205,14 +177,25 @@ const LEARN: Record<MathModeId, string[]> = {
   ],
 }
 
-export function buildAdd10Round(mode: MathModeId): PlayRound {
+const F = tagFamilies({
+  draw: drawItem,
+  pic: pictureItem,
+  eq: equationItem,
+  miss: missingItem,
+  ten: makeTenItem,
+  story: () => storyItem(pickN(STORIES, 1)[0]),
+})
+
+function round(mode: MathModeId): PlayRound {
   let items: PlayItem[]
   if (mode === 'visual') {
-    items = shuffle([...unique(drawItem, 3), ...unique(pictureItem, 3)])
+    items = shuffle([...unique(F.draw, 3), ...unique(F.pic, 3)])
   } else if (mode === 'number') {
-    items = shuffle([...unique(equationItem, 3), ...unique(missingItem, 2), makeTenItem()])
+    items = shuffle([...unique(F.eq, 3), ...unique(F.miss, 2), F.ten()])
   } else {
-    items = pickN(STORIES, 6).map(storyItem)
+    items = pickN(STORIES, 6).map((s) => ({ ...storyItem(s), family: 'story' }))
   }
   return { items, learn: LEARN[mode] }
 }
+
+export const add10Play: MathPlayUnit = { round, families: F }

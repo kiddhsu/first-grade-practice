@@ -10,7 +10,12 @@ import { buildMathPlayRound } from '../content/math-play'
 import type { PlayRound } from '../content/math-play/types'
 import { getMathUnit } from '../content/math-hanlin-g1/units'
 import { getMathMode } from '../lib/mathModes'
-import { addMathStars, getMathUnitProgress, starsFromCorrect } from '../lib/mathProgress'
+import {
+  addMathStars,
+  getMathUnitProgress,
+  markMathWrong,
+  starsFromCorrect,
+} from '../lib/mathProgress'
 import { getNextMathModePath } from '../lib/modeNav'
 import { touchSession } from '../lib/progress'
 import { getNextMathUnitPath, isMathUnitUnlocked, isStageCleared } from '../lib/unlock'
@@ -127,6 +132,18 @@ export function MathPlayGame() {
       timerRef.current = window.setTimeout(next, 900)
     } else {
       setPhase('wrong')
+      // 記進錯題本：記的是「哪一類題目」，小老師出任務時會出同一類的新題
+      if (item.family) {
+        markMathWrong({
+          id: `play:${unit.kind}:${item.family}`,
+          kind: unit.kind,
+          mode: mode.id,
+          prompt: item.intro ?? step.prompt.split('\n')[0],
+          answer: examAnswerText(step),
+          choices: [],
+          play: { family: item.family, itemId: item.id },
+        })
+      }
     }
   }
 

@@ -24,7 +24,19 @@ export type ExamVisual =
   | { type: 'clocks'; items: { hour: number; minute: number; caption: string }[] }
   | { type: 'cards'; values: number[]; crossed: number[] }
   /** 幾堆圖示並排（如左邊 3 顆、右邊 4 顆） */
-  | { type: 'groups'; groups: { emoji: string; count: number; label?: string }[] }
+  /** 格子上的長條（比長短、數格子）；offset 是起點往右空幾格 */
+  | { type: 'bars'; bars: ExamBar[]; grid?: boolean }
+  /** 排成一排的隊伍（左邊是前面） */
+  | { type: 'row'; items: string[] }
+  /** 一堆形狀（token 見 ExamShapeToken） */
+  | { type: 'shapeSet'; items: string[] }
+  /** crossed：這一堆最後幾個畫上 ✕（被拿走的） */
+  | {
+      type: 'groups'
+      groups: { emoji: string; count: number; label?: string; crossed?: number }[]
+    }
+
+export type ExamBar = { label: string; color: string; length: number; offset?: number }
 
 /** 小題共用欄位：context 是接續小題要重新看到的題目情境 */
 type StepBase = { context?: string }
@@ -93,6 +105,45 @@ export type ExamStep = StepBase &
       hour: number
       minute: number
       answer: number
+    }
+  /** 點一點：cross＝把拿走的劃掉（減法）；count＝點一個數一個、點出幾個 */
+  | {
+      kind: 'takeAway'
+      prompt: string
+      emoji: string
+      total: number
+      take: number
+      mark?: 'cross' | 'count'
+    }
+  /** 從一排裡點出一個（第幾個、哪一個形狀）；labels 是答案的文字說法 */
+  | {
+      kind: 'tapOne'
+      prompt: string
+      items: string[]
+      answer: number
+      labels?: string[]
+      visual?: ExamVisual
+    }
+  /** 先把長條一條一條推到起點對齊，再選最長／最短 */
+  | {
+      kind: 'align'
+      prompt: string
+      bars: ExamBar[]
+      ask: 'long' | 'short'
+    }
+  /** 一個一個放進對的分類箱 */
+  | {
+      kind: 'sortBins'
+      prompt: string
+      bins: string[]
+      items: { token: string; name: string; bin: number }[]
+    }
+  /** 自己撥短針和長針，撥出指定時間 */
+  | {
+      kind: 'setClock'
+      prompt: string
+      hour: number
+      minute: number
     }
   )
 

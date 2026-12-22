@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { ChoiceGrid } from '../ChoiceGrid'
-import type { ExamStep, ExamVisual } from '../../content/exam-g1-math-final/questions'
+import type { ExamBar, ExamStep, ExamVisual } from '../../content/exam-g1-math-final/questions'
 import { ExamClock } from './ExamClock'
+import { ExamToken } from './ExamToken'
 
 type StepProps<K extends ExamStep['kind']> = {
   step: Extract<ExamStep, { kind: K }>
@@ -38,7 +39,66 @@ export function examAnswerText(step: ExamStep): string {
       return `圈出 ${Math.floor(step.count / 10)} 排（每排 10 個）`
     case 'clockTap':
       return `長針指著 ${step.answer}`
+    case 'takeAway':
+      return step.mark === 'count'
+        ? `點 ${step.take} 個`
+        : `劃掉 ${step.take} 個，剩下 ${step.total - step.take} 個`
+    case 'tapOne':
+      return step.labels?.[step.answer] ?? step.items[step.answer]
+    case 'align':
+      return pickBar(step.bars, step.ask).label
+    case 'sortBins':
+      return step.bins
+        .map((b, i) => `${b}：${step.items.filter((it) => it.bin === i).map((it) => it.name).join('、') || '沒有'}`)
+        .join('\n')
+    case 'setClock':
+      return `短針指著 ${step.hour}${step.minute === 30 ? `（會走到 ${step.hour} 和 ${(step.hour % 12) + 1} 中間）` : ''}，長針指著 ${step.minute === 30 ? 6 : 12}`
   }
+}
+
+/** 最長／最短的那一條 */
+function pickBar(bars: ExamBar[], ask: 'long' | 'short') {
+  return [...bars].sort((x, y) => (ask === 'long' ? y.length - x.length : x.length - y.length))[0]
+}
+
+/** 格子上的長條：每格一樣寬，offset 是起點往右空幾格 */
+function BarRows({
+  bars,
+  grid,
+  offsets,
+  onTap,
+}: {
+  bars: ExamBar[]
+  grid?: boolean
+  offsets?: number[]
+  onTap?: (i: number) => void
+}) {
+  const cells = Math.max(...bars.map((b, i) => (offsets?.[i] ?? b.offset ?? 0) + b.length))
+  return (
+    <div className={`play-bars${grid ? ' play-bars--grid' : ''}`} style={{ ['--cells' as string]: cells }}>
+      {bars.map((b, i) => {
+        const off = offsets?.[i] ?? b.offset ?? 0
+        const bar = (
+          <span
+            className="play-bars__bar"
+            style={{ background: b.color, marginLeft: `calc(var(--cell) * ${off})`, width: `calc(var(--cell) * ${b.length})` }}
+          />
+        )
+        return (
+          <div key={b.label} className="play-bars__row">
+            <span className="play-bars__label">{b.label}</span>
+            {onTap ? (
+              <button type="button" className="play-bars__track play-bars__track--tap" onClick={() => onTap(i)}>
+                {bar}
+              </button>
+            ) : (
+              <div className="play-bars__track">{bar}</div>
+            )}
+          </div>
+        )
+      })}
+    </div>
+  )
 }
 
 /* ───────────── 圖示 ───────────── */
@@ -67,6 +127,31 @@ export function ExamVisualView({ visual }: { visual: ExamVisual }) {
   }
   if (visual.type === 'stars') {
     return <StarRows count={visual.count} />
+  }
+  if (visual.type === 'bars') {
+    return <BarRows bars={visual.bars} grid={visual.grid} />
+  }
+  if (visual.type === 'row') {
+    return (
+      <div className="play-row">
+        <span className="play-row__end">前面</span>
+        <div className="play-row__items">
+          {visual.items.map((t, i) => (
+            <ExamToken key={i} token={t} size={36} />
+          ))}
+        </div>
+        <span className="play-row__end">後面</span>
+      </div>
+    )
+  }
+  if (visual.type === 'shapeSet') {
+    return (
+      <div className="play-shapes" aria-hidden>
+        {visual.items.map((t, i) => (
+          <ExamToken key={i} token={t} size={40} />
+        ))}
+      </div>
+    )
   }
   if (visual.type === 'shapes') {
     return (
@@ -118,7 +203,14 @@ export function ExamVisualView({ visual }: { visual: ExamVisual }) {
               {g.count === 0 ? (
                 <span className="play-groups__empty">空空的</span>
               ) : (
-                Array.from({ length: g.count }, (_, k) => <span key={k}>{g.emoji}</span>)
+                Array.from({ length: g.count }, (_, k) => (
+                  <span
+                    key={k}
+                    className={k >= g.count - (g.crossed ?? 0) ? 'play-crossed' : undefined}
+                  >
+                    {g.emoji}
+                  </span>
+                ))
               )}
             </div>
             {g.label && <span className="play-groups__label">{g.label}</span>}
@@ -562,6 +654,240 @@ function ClockTapStep({ step, done, result, onAnswer }: StepProps<'clockTap'>) {
   )
 }
 
+function TakeAwayStep({ step, done, result, onAnswer }: StepProps<'takeAway'>) {
+  const [crossed, setCrossed] = useState<number[]>([])
+  const count = step.mark === 'count'
+  const verb = count ? '點了' : '劃掉'
+  const toggle = (i: number) =>
+    setCrossed((cs) => (cs.includes(i) ? cs.filter((x) => x !== i) : [...cs, i]))
+  return (
+    <div className="exam-input">
+      <div className="play-take" aria-label={`一共 ${step.total} 個，${verb} ${crossed.length} 個`}>
+        {Array.from({ length: step.total }, (_, i) => {
+          const on = crossed.includes(i)
+          return (
+            <button
+              key={i}
+              type="button"
+              className={`play-take__item${on ? (count ? ' play-take__item--counted' : ' play-take__item--crossed') : ''}`}
+              disabled={done}
+              aria-pressed={on}
+              onClick={() => toggle(i)}
+            >
+              {step.emoji}
+              {count && on && <span className="play-take__no">{crossed.indexOf(i) + 1}</span>}
+            </button>
+          )
+        })}
+      </div>
+      <p className="exam-mini-msg" aria-live="polite">
+        {result === 'wrong'
+          ? `要${count ? '點' : '劃掉'} ${step.take} 個，你${verb} ${crossed.length} 個`
+          : `已經${verb} ${crossed.length} 個（再點一次可以取消）`}
+      </p>
+      <button
+        type="button"
+        className="btn btn-primary exam-submit"
+        disabled={done || crossed.length === 0}
+        onClick={() => onAnswer(crossed.length === step.take, `${verb} ${crossed.length} 個`)}
+      >
+        {count ? '點好了' : '劃好了'}
+      </button>
+    </div>
+  )
+}
+
+function TapOneStep({ step, done, result, onAnswer }: StepProps<'tapOne'>) {
+  const [picked, setPicked] = useState<number | null>(null)
+  return (
+    <div className="exam-input">
+      <div className="play-tap">
+        {step.items.map((t, i) => {
+          const cls = [
+            'play-tap__item',
+            picked === i && result ? `play-tap__item--${result}` : picked === i ? 'play-tap__item--picked' : '',
+            result === 'wrong' && i === step.answer ? 'play-tap__item--answer' : '',
+          ]
+            .filter(Boolean)
+            .join(' ')
+          return (
+            <button
+              key={i}
+              type="button"
+              className={cls}
+              disabled={done}
+              aria-label={step.labels?.[i] ?? t}
+              onClick={() => {
+                setPicked(i)
+                onAnswer(i === step.answer, step.labels?.[i] ?? t)
+              }}
+            >
+              <ExamToken token={t} size={40} />
+            </button>
+          )
+        })}
+      </div>
+    </div>
+  )
+}
+
+function AlignStep({ step, done, result, onAnswer }: StepProps<'align'>) {
+  const [offsets, setOffsets] = useState(() => step.bars.map((b) => b.offset ?? 0))
+  const [picked, setPicked] = useState<string | null>(null)
+  const aligned = offsets.every((o) => o === 0)
+  const answer = pickBar(step.bars, step.ask).label
+  return (
+    <div className="exam-input">
+      <BarRows
+        bars={step.bars}
+        grid
+        offsets={offsets}
+        onTap={done ? undefined : (i) => setOffsets((os) => os.map((o, j) => (j === i ? 0 : o)))}
+      />
+      <p className="exam-mini-msg" aria-live="polite">
+        {aligned ? `都對齊起點了！哪一條最${step.ask === 'long' ? '長' : '短'}？` : '先點每一條，把它推到最左邊的起點'}
+      </p>
+      {aligned && (
+        <div className="play-tap">
+          {step.bars.map((b) => (
+            <button
+              key={b.label}
+              type="button"
+              className={[
+                'play-hands__btn',
+                picked === b.label && result ? `play-tap__item--${result}` : '',
+                result === 'wrong' && b.label === answer ? 'play-tap__item--answer' : '',
+              ]
+                .filter(Boolean)
+                .join(' ')}
+              disabled={done}
+              onClick={() => {
+                setPicked(b.label)
+                onAnswer(b.label === answer, b.label)
+              }}
+            >
+              {b.label}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}
+
+function SortBinsStep({ step, done, onAnswer }: StepProps<'sortBins'>) {
+  const [index, setIndex] = useState(0)
+  const [slips, setSlips] = useState(0)
+  const [shake, setShake] = useState<number | null>(null)
+  const current = step.items[index]
+  const put = (bin: number) => {
+    if (done || !current) return
+    if (bin !== current.bin) {
+      setSlips((s) => s + 1)
+      setShake(bin)
+      window.setTimeout(() => setShake(null), 450)
+      return
+    }
+    const next = index + 1
+    setIndex(next)
+    if (next >= step.items.length) {
+      onAnswer(slips === 0, slips === 0 ? '全部一次放對' : `放錯 ${slips} 次`)
+    }
+  }
+  return (
+    <div className="exam-input">
+      <div className="play-sort__now" aria-live="polite">
+        {current ? (
+          <>
+            <ExamToken token={current.token} size={64} />
+            <span className="muted">
+              第 {index + 1} / {step.items.length} 個
+            </span>
+          </>
+        ) : (
+          <span className="muted">全部放好了</span>
+        )}
+      </div>
+      <div className="play-sort__bins">
+        {step.bins.map((b, i) => (
+          <button
+            key={b}
+            type="button"
+            className={`play-sort__bin${shake === i ? ' play-sort__bin--shake' : ''}`}
+            disabled={done || !current}
+            onClick={() => put(i)}
+          >
+            <strong>{b}</strong>
+            <span className="play-sort__in">
+              {step.items.slice(0, index).map((it, k) =>
+                it.bin === i ? <ExamToken key={k} token={it.token} size={22} /> : null,
+              )}
+            </span>
+          </button>
+        ))}
+      </div>
+      <p className="exam-mini-msg">{slips ? `放錯 ${slips} 次，再想想看` : '點一下要放進去的箱子'}</p>
+    </div>
+  )
+}
+
+function SetClockStep({ step, done, result, onAnswer }: StepProps<'setClock'>) {
+  const [hand, setHand] = useState<'short' | 'long'>('short')
+  const [hour, setHour] = useState(12)
+  const [minute, setMinute] = useState(0)
+  const longAt = minute === 0 ? 12 : minute / 5
+  return (
+    <div className="exam-input">
+      <div className="play-hands" role="group" aria-label="選要撥哪一根針">
+        <button
+          type="button"
+          className={`play-hands__btn${hand === 'short' ? ' play-hands__btn--on' : ''}`}
+          disabled={done}
+          onClick={() => setHand('short')}
+        >
+          撥短針（粗短）
+        </button>
+        <button
+          type="button"
+          className={`play-hands__btn${hand === 'long' ? ' play-hands__btn--on' : ''}`}
+          disabled={done}
+          onClick={() => setHand('long')}
+        >
+          撥長針（細長）
+        </button>
+      </div>
+      <ExamClock
+        hour={hour}
+        minute={minute}
+        size={220}
+        disabled={done}
+        onTapNumber={(n) => {
+          if (hand === 'short') setHour(n)
+          else setMinute(n === 12 ? 0 : n * 5)
+        }}
+      />
+      <p className="exam-mini-msg" aria-live="polite">
+        {result === 'wrong'
+          ? `你撥的是：短針指著 ${hour}，長針指著 ${longAt}`
+          : `點數字，${hand === 'short' ? '短針' : '長針'}就會指過去`}
+      </p>
+      <button
+        type="button"
+        className="btn btn-primary exam-submit"
+        disabled={done}
+        onClick={() =>
+          onAnswer(
+            hour === step.hour && minute === step.minute,
+            `短針指著 ${hour}，長針指著 ${longAt}`,
+          )
+        }
+      >
+        撥好了
+      </button>
+    </div>
+  )
+}
+
 export function ExamStepView(props: {
   step: ExamStep
   done: boolean
@@ -588,6 +914,16 @@ export function ExamStepView(props: {
       return <GroupTenStep {...p} step={step} />
     case 'clockTap':
       return <ClockTapStep {...p} step={step} />
+    case 'takeAway':
+      return <TakeAwayStep {...p} step={step} />
+    case 'setClock':
+      return <SetClockStep {...p} step={step} />
+    case 'tapOne':
+      return <TapOneStep {...p} step={step} />
+    case 'align':
+      return <AlignStep {...p} step={step} />
+    case 'sortBins':
+      return <SortBinsStep {...p} step={step} />
   }
 }
 

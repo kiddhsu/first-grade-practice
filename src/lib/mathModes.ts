@@ -17,29 +17,29 @@ const MODE_COPY: Record<
   Record<MathModeId, Pick<MathModeMeta, 'tag' | 'title' | 'subtitle'>>
 > = {
   count10: {
-    visual: { tag: '看圖', title: '點點樂', subtitle: '點一點，數出有幾個' },
-    number: { tag: '對應', title: '數字對對碰', subtitle: '看數字，選一樣多的圖' },
-    challenge: { tag: '挑戰', title: '漏掉誰', subtitle: '找出缺少的數字' },
+    visual: { tag: '動手做', title: '點一個數一個', subtitle: '邊點邊數，點出要的數量' },
+    number: { tag: '填一填', title: '數一數寫數字', subtitle: '看圖寫數、0、數字接龍' },
+    challenge: { tag: '生活小題', title: '生活中的數', subtitle: '手指、蠟燭、停車場' },
   },
   compare: {
-    visual: { tag: '觀察', title: '比一比', subtitle: '哪一條比較長或比較短' },
-    number: { tag: '判斷', title: '誰比較大', subtitle: '兩個數，誰比較大' },
-    challenge: { tag: '挑戰', title: '三條排隊', subtitle: '找出最長的那一條' },
+    visual: { tag: '動手做', title: '對齊比一比', subtitle: '先推到起點，再找最長最短' },
+    number: { tag: '數格子', title: '幾格長', subtitle: '數格子比長短、長幾格' },
+    challenge: { tag: '生活小題', title: '量一量', subtitle: '跳繩、迴紋針、誰最高' },
   },
   order: {
-    visual: { tag: '排隊', title: '第幾個', subtitle: '從左邊數第幾個' },
-    number: { tag: '順序', title: '下一個', subtitle: '下一個數字是誰' },
-    challenge: { tag: '挑戰', title: '比多少', subtitle: '哪個比較多' },
+    visual: { tag: '動手做', title: '點出第幾個', subtitle: '從左數、從右數，還有比多少' },
+    number: { tag: '填一填', title: '排第幾', subtitle: '排第幾、前面有幾個、前一個後一個' },
+    challenge: { tag: '生活小題', title: '排隊小故事', subtitle: '別忘了算自己' },
   },
   split: {
-    visual: { tag: '分解', title: '分分看', subtitle: '合起來是多少的一部分' },
-    number: { tag: '合成', title: '合起來', subtitle: '兩邊加起來等於幾' },
-    challenge: { tag: '挑戰', title: '找 0', subtitle: '有 0 的分合練習' },
+    visual: { tag: '動手做', title: '分到兩盤', subtitle: '畫 ○ 分一分、猜盒子裡藏幾個' },
+    number: { tag: '填一填', title: '分與合', subtitle: '□ 和 □ 合成幾、找出所有分法' },
+    challenge: { tag: '生活小題', title: '分東西', subtitle: '糖果、彈珠、坐車去郊遊' },
   },
   shape: {
-    visual: { tag: '形狀', title: '形狀找找看', subtitle: '看看是什麼形狀' },
-    number: { tag: '名稱', title: '形狀點名', subtitle: '聽名稱找對的形' },
-    challenge: { tag: '挑戰', title: '形狀捉迷藏', subtitle: '哪一個不是這個形' },
+    visual: { tag: '動手做', title: '形狀分類箱', subtitle: '放進對的箱子、點出形狀' },
+    number: { tag: '數一數', title: '角和邊', subtitle: '有幾個、幾個角、找不一樣' },
+    challenge: { tag: '生活小題', title: '生活中的形狀', subtitle: '時鐘、門、色紙' },
   },
   add10: {
     visual: { tag: '動手做', title: '畫圈加加看', subtitle: '畫 ○、看圖，合起來數一數' },
@@ -47,19 +47,19 @@ const MODE_COPY: Record<
     challenge: { tag: '生活小題', title: '加法小故事', subtitle: '讀故事，寫算式和答案' },
   },
   sub10: {
-    visual: { tag: '減法', title: '減法闖關', subtitle: '拿走以後剩多少' },
-    number: { tag: '算式', title: '算式填填看', subtitle: '選出正確的答案' },
-    challenge: { tag: '挑戰', title: '連減小考', subtitle: '稍難一點的減法' },
+    visual: { tag: '動手做', title: '劃掉算算看', subtitle: '劃掉拿走的，數一數還剩幾個' },
+    number: { tag: '列算式', title: '自己寫算式', subtitle: '看圖寫出 □ － □ ＝ □' },
+    challenge: { tag: '生活小題', title: '減法小故事', subtitle: '讀故事，寫算式和答案' },
   },
   count30: {
-    visual: { tag: '點數', title: '數到三十', subtitle: '數一數有幾個' },
-    number: { tag: '順序', title: '數字接龍', subtitle: '接下一個數字' },
-    challenge: { tag: '挑戰', title: '找漏洞', subtitle: '序列裡少了誰' },
+    visual: { tag: '動手做', title: '10 個一圈', subtitle: '圈一圈、一盒一盒數，算出有多少' },
+    number: { tag: '填一填', title: '數字接龍', subtitle: '接數字、排大小、幾個十和幾個一' },
+    challenge: { tag: '生活小題', title: '生活中的數', subtitle: '排隊、月曆、一盒十個' },
   },
   clock: {
-    visual: { tag: '時鐘', title: '時鐘轉轉', subtitle: '看指針讀幾點' },
-    number: { tag: '整點', title: '整點半點', subtitle: '選正確的時間' },
-    challenge: { tag: '挑戰', title: '時間對對碰', subtitle: '文字和時鐘配一配' },
+    visual: { tag: '動手做', title: '撥撥時鐘', subtitle: '自己撥出幾點、幾點半' },
+    number: { tag: '看鐘', title: '現在幾點', subtitle: '看長針和短針，說出時間' },
+    challenge: { tag: '生活小題', title: '一天的時間', subtitle: '排作息、算過了幾小時' },
   },
   add20: {
     visual: { tag: '加法', title: '二十加法', subtitle: '20 以內加一加' },

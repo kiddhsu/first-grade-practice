@@ -52,6 +52,8 @@ export type MathWrongItem = {
     | { type: 'shape'; name: string }
     | { type: 'clock'; hour: number; half: boolean }
     | { type: 'coins'; ones: number; fives: number; tens: number }
+  /** 新版玩法的錯題：記住是哪一類題目，重練時出同一類的新題（沒有這欄就是舊版四選一） */
+  play?: { family: string; itemId: string }
 }
 
 /** 閩南語複習用：記住答錯的題 */
