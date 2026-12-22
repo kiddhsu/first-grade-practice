@@ -30,6 +30,7 @@ import {
   saveExamStage,
 } from '../lib/examProgress'
 import { touchSession } from '../lib/progress'
+import { shuffle } from '../lib/speech'
 
 /** picked：模擬考已作答、短暫停留後換下一題（不揭曉對錯） */
 type Phase = 'answer' | 'ok' | 'wrong' | 'picked' | 'tip'
@@ -53,15 +54,25 @@ export function ExamGame({ mock = false }: { mock?: boolean }) {
   const level = levelParam ? Number(levelParam) : null
   const singleNo = noParam ? Number(noParam) : null
 
+  const [attempt, setAttempt] = useState(0)
+
   const questions: ExamQuestion[] = useMemo(() => {
     if (!exam) return []
-    if (level != null) return getStageQuestions(exam, level)
+    if (level != null) {
+      const list = getStageQuestions(exam, level)
+      // 模擬考：大題順序每次（含重考）重新打亂；小題順序不動。練習照題號
+      // 標題以「【壓軸」開頭的題目固定排在最後
+      if (!mock) return list
+      const isFinale = (q: ExamQuestion) => q.title.startsWith('【壓軸')
+      return [...shuffle(list.filter((q) => !isFinale(q))), ...list.filter(isFinale)]
+    }
     if (singleNo != null) {
       const q = getExamQuestion(exam, singleNo)
       return q ? [q] : []
     }
     return []
-  }, [exam, level, singleNo])
+    // attempt：重考時重新打亂
+  }, [exam, level, singleNo, mock, attempt])
 
   const [qi, setQi] = useState(0)
   const [si, setSi] = useState(0)
@@ -70,7 +81,6 @@ export function ExamGame({ mock = false }: { mock?: boolean }) {
   const [qCorrect, setQCorrect] = useState(0)
   const [doneStars, setDoneStars] = useState<number | null>(null)
   const [mockResult, setMockResult] = useState<MockResult | null>(null)
-  const [attempt, setAttempt] = useState(0)
 
   const totalCorrect = useRef(0)
   const totalSteps = useRef(0)
@@ -210,7 +220,7 @@ export function ExamGame({ mock = false }: { mock?: boolean }) {
       <ExamMockReport
         exam={exam}
         stageName={stage.name}
-        questions={questions}
+        questions={[...questions].sort((a, b) => a.no - b.no)}
         records={mockResult.records}
         score={mockResult.score}
         best={mockResult.best}
