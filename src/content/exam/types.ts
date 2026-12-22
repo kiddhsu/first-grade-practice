@@ -207,6 +207,8 @@ export type ExamQuestion = {
   steps: ExamStep[]
   /** 模擬考專用小題：避免後面的小題透露前面的答案 */
   mockSteps?: ExamStep[]
+  /** 選項本身有順序（聲調、筆畫、ㄅㄆㄇ 標號、數字排列…），模擬考不打亂選項 */
+  keepChoiceOrder?: boolean
   tip: {
     /** 小孩視角：這題學會了什麼 */
     learn: string[]

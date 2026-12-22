@@ -250,6 +250,7 @@ export const examQuestions: ExamQuestion[] = [
   // ───────── 第二關｜中級 ─────────
   {
     no: 8,
+    keepChoiceOrder: true,
     level: 2,
     unit: U6,
     title: '心算卡等值配對（答案一樣連起來）',
@@ -631,6 +632,7 @@ export const examQuestions: ExamQuestion[] = [
   },
   {
     no: 18,
+    keepChoiceOrder: true,
     level: 3,
     unit: U8,
     title: '【素養推理】森林小屋門牌密碼',
@@ -760,6 +762,7 @@ export const examQuestions: ExamQuestion[] = [
   },
   {
     no: 21,
+    keepChoiceOrder: true,
     level: 3,
     unit: U9,
     title: '【壓軸素養】補齊教室掛鐘並畫出放學時刻',

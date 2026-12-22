@@ -85,6 +85,7 @@ export const examQuestions: ExamQuestion[] = [
   },
   {
     no: 4,
+    keepChoiceOrder: true,
     level: 1,
     unit: ZY,
     title: '「一」的讀音會變',
@@ -140,6 +141,7 @@ export const examQuestions: ExamQuestion[] = [
   },
   {
     no: 7,
+    keepChoiceOrder: true,
     level: 1,
     unit: ALL,
     title: '第一筆寫什麼',

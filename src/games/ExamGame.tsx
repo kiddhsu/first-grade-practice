@@ -13,7 +13,7 @@ import {
   sameEquation,
 } from '../components/exam/ExamSteps'
 import { isExamEventOpen } from '../content/exam/event'
-import { stepsFor, type ExamQuestion } from '../content/exam/types'
+import { stepsFor, type ExamQuestion, type ExamStep } from '../content/exam/types'
 import {
   examPath,
   getExam,
@@ -45,6 +45,17 @@ type MockResult = {
 
 const LEVEL_TAG = { 1: '初級', 2: '中級', 3: '困難' } as const
 
+/** 模擬考：打亂選項／排序詞的位置，避免重考時背位置作答（keepChoiceOrder 的題目不動） */
+function mixChoices(q: ExamQuestion): ExamQuestion {
+  if (q.keepChoiceOrder) return q
+  const mockSteps = stepsFor(q, true).map((s): ExamStep => {
+    if (s.kind === 'choice' || s.kind === 'multi') return { ...s, choices: shuffle(s.choices) }
+    if (s.kind === 'order') return { ...s, items: shuffle(s.items) }
+    return s
+  })
+  return { ...q, mockSteps }
+}
+
 /** mock：模擬考模式（作答不揭曉，考完一起檢討） */
 export function ExamGame({ mock = false }: { mock?: boolean }) {
   const { examId, level: levelParam, no: noParam } = useParams()
@@ -64,14 +75,15 @@ export function ExamGame({ mock = false }: { mock?: boolean }) {
       // 標題以「【壓軸」開頭的題目固定排在最後
       if (!mock) return list
       const isFinale = (q: ExamQuestion) => q.title.startsWith('【壓軸')
-      return [...shuffle(list.filter((q) => !isFinale(q))), ...list.filter(isFinale)]
+      return [...shuffle(list.filter((q) => !isFinale(q))), ...list.filter(isFinale)].map(mixChoices)
     }
     if (singleNo != null) {
       const q = getExamQuestion(exam, singleNo)
       return q ? [q] : []
     }
     return []
-    // attempt：重考時重新打亂
+    // attempt：沒在裡面用到，但重考時要靠它重新打亂
+    // oxlint-disable-next-line react-hooks/exhaustive-deps
   }, [exam, level, singleNo, mock, attempt])
 
   const [qi, setQi] = useState(0)
