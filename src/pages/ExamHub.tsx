@@ -2,8 +2,8 @@ import { Link } from 'react-router-dom'
 import { ExamClosed } from '../components/exam/ExamClosed'
 import {
   EXAM_EVENT,
-  examDaysLeft,
-  examEndLabel,
+  examCountdownLabel,
+  examLastDayLabel,
   isExamEventOpen,
 } from '../content/exam-g1-math-final/event'
 import {
@@ -27,7 +27,7 @@ export function ExamHub() {
 
       <header className="exam-hero">
         <span className="exam-hero__ribbon">
-          {EXAM_EVENT.kicker}・還有 {examDaysLeft()} 天（到 {examEndLabel()}）
+          {examCountdownLabel()}・練到 {examLastDayLabel()}
         </span>
         <h1>{EXAM_EVENT.title}</h1>
         <p className="exam-hero__sub">{EXAM_EVENT.subtitle}</p>
@@ -83,8 +83,6 @@ export function ExamHub() {
           )
         })}
       </section>
-
-      <p className="muted exam-source">{EXAM_EVENT.source}，改編為互動練習。</p>
     </>
   )
 }

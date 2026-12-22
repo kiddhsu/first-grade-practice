@@ -183,21 +183,18 @@ export function ExamGame() {
           <p className="muted exam-tip__score">
             一次就答對 {qCorrect} / {q.steps.length} 小題
           </p>
+          <div className="exam-learn">
+            <strong>這題我學會了</strong>
+            <ul>
+              {q.tip.learn.map((t) => (
+                <li key={t}>{t}</li>
+              ))}
+            </ul>
+          </div>
           <div className="exam-trap">
             <strong>小心陷阱</strong>
             <p>{q.tip.trap}</p>
           </div>
-          <details className="exam-parent">
-            <summary>給爸媽看：這題在考什麼</summary>
-            <p>
-              <b>核心考點</b>
-              {q.tip.core}
-            </p>
-            <p>
-              <b>數學系爸爸破題</b>
-              {q.tip.dad}
-            </p>
-          </details>
           <button type="button" className="btn btn-primary" onClick={nextQuestion}>
             {qi + 1 < questions.length
               ? '下一題'

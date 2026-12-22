@@ -1918,12 +1918,6 @@ button.profile-name {
   background: color-mix(in srgb, var(--ok-soft) 70%, white);
 }
 
-.exam-source {
-  text-align: center;
-  font-size: 0.8rem;
-  margin: 4px 8px 0;
-}
-
 /* 作答畫面 */
 .brand--exam .exam-kicker {
   margin: 0 0 2px;
@@ -2568,31 +2562,50 @@ text.exam-clock__q {
   line-height: 1.55;
 }
 
-.exam-parent {
+.exam-learn {
   width: 100%;
-  padding: 10px 14px;
+  padding: 12px 14px;
   border-radius: var(--radius-sm);
-  background: #fff;
+  background: color-mix(in srgb, var(--exam-soft) 55%, white);
   text-align: left;
-  box-shadow: 2px 3px 0 rgba(42, 36, 56, 0.06);
 }
 
-.exam-parent summary {
-  cursor: pointer;
-  font-weight: 800;
-  color: var(--exam-deep);
-}
-
-.exam-parent p {
-  margin: 10px 0 0;
-  line-height: 1.6;
-  font-size: 0.95rem;
-}
-
-.exam-parent b {
+.exam-learn strong {
   display: block;
-  color: var(--label-secondary);
-  font-size: 0.85rem;
+  margin-bottom: 6px;
+  color: var(--exam-deep);
+  font-family: var(--font-display);
+}
+
+.exam-learn ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 6px;
+}
+
+.exam-learn li {
+  position: relative;
+  padding-left: 1.6em;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.exam-learn li::before {
+  content: '✓';
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1.25em;
+  height: 1.25em;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--exam);
+  color: #fff;
+  font-size: 0.85em;
+  margin-top: 0.15em;
 }
 
 .exam-tip .btn {

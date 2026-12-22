@@ -7,7 +7,7 @@ import { TwLessonProgress } from '../components/TwLessonProgress'
 import { useAuthProfile } from '../context/AuthProfileContext'
 import {
   EXAM_EVENT,
-  examDaysLeft,
+  examCountdownLabel,
   isExamEventOpen,
 } from '../content/exam-g1-math-final/event'
 import { getExamOverall } from '../lib/examProgress'
@@ -263,7 +263,7 @@ function ExamBanner() {
   return (
     <Link className="exam-banner" to="/exam">
       <span className="exam-banner__ribbon">
-        {EXAM_EVENT.kicker}・剩 {examDaysLeft()} 天
+        {EXAM_EVENT.kicker}・{examCountdownLabel()}
       </span>
       <strong className="exam-banner__title">{EXAM_EVENT.title}</strong>
       <span className="exam-banner__sub">
