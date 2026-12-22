@@ -42,9 +42,9 @@ const MODE_COPY: Record<
     challenge: { tag: '挑戰', title: '形狀捉迷藏', subtitle: '哪一個不是這個形' },
   },
   add10: {
-    visual: { tag: '加法', title: '加法闖關', subtitle: '10 以內合起來' },
-    number: { tag: '算式', title: '算式填填看', subtitle: '選出正確的答案' },
-    challenge: { tag: '挑戰', title: '連加小考', subtitle: '稍難一點的加法' },
+    visual: { tag: '動手做', title: '畫圈加加看', subtitle: '畫 ○、看圖，合起來數一數' },
+    number: { tag: '列算式', title: '自己寫算式', subtitle: '看圖寫出 □ ＋ □ ＝ □' },
+    challenge: { tag: '生活小題', title: '加法小故事', subtitle: '讀故事，寫算式和答案' },
   },
   sub10: {
     visual: { tag: '減法', title: '減法闖關', subtitle: '拿走以後剩多少' },

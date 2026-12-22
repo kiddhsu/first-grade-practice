@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { ConfettiBurst } from './ConfettiBurst'
 
 type Props = {
@@ -10,6 +11,8 @@ type Props = {
   stageCleared?: boolean
   /** 全部完成後可進的下一關 */
   onNextStage?: () => void
+  /** 成績下方的額外內容（如「這輪我學會了」） */
+  children?: ReactNode
 }
 
 export function GameResult({
@@ -19,6 +22,7 @@ export function GameResult({
   onNextMode,
   stageCleared = false,
   onNextStage,
+  children,
 }: Props) {
   const showNextMode = !stageCleared && stars >= 2 && Boolean(onNextMode)
   const showNextStage = stageCleared && Boolean(onNextStage)
@@ -55,6 +59,7 @@ export function GameResult({
         ) : (
           <p className="prompt">{message}</p>
         )}
+        {children}
         <div className="actions">
           {(showNextMode || showNextStage) && (
             <button type="button" className="btn btn-ghost" onClick={onBack}>

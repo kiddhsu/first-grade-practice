@@ -3,7 +3,7 @@ import { RestPrompt } from './components/RestPrompt'
 import { ScrollToTop } from './components/ScrollToTop'
 import { AuthProfileProvider, useAuthProfile } from './context/AuthProfileContext'
 import { ExamGame } from './games/ExamGame'
-import { MathGame } from './games/MathGame'
+import { MathGameRoute } from './games/MathGameRoute'
 import { PunctGame } from './games/PunctGame'
 import { RadicalGame } from './games/RadicalGame'
 import { RecognizeGame } from './games/RecognizeGame'
@@ -52,7 +52,7 @@ function AppRoutes() {
         <Route path="/lesson/:lessonId/punct" element={<PunctGame />} />
         <Route path="/lesson/:lessonId/sentence" element={<SentenceGame />} />
         <Route path="/math/:unitId" element={<MathHub />} />
-        <Route path="/math/:unitId/:modeId" element={<MathGame />} />
+        <Route path="/math/:unitId/:modeId" element={<MathGameRoute />} />
         <Route path="/tw/:lessonId" element={<TwHub />} />
         <Route path="/tw/:lessonId/:modeId" element={<TwGame />} />
         <Route path="/exam" element={<ExamHub />} />

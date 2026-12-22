@@ -2935,6 +2935,89 @@ text.exam-clock__q {
   font-size: 0.92rem;
 }
 
+/* ───────── 數學新版玩法（一般練習：沿用操作元件，換回暖色練習簿配色） ───────── */
+.play-stage {
+  --exam: var(--tint-deep);
+  --exam-deep: var(--chalk);
+  --exam-soft: var(--tint-soft);
+  gap: 12px;
+}
+
+.play-intro {
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--sun-soft);
+  font-size: 1.08rem;
+  font-weight: 700;
+  line-height: 1.55;
+}
+
+.play-groups {
+  display: flex;
+  justify-content: center;
+  align-items: stretch;
+  gap: 10px;
+}
+
+.play-groups__pile {
+  flex: 1;
+  display: grid;
+  gap: 6px;
+  justify-items: center;
+}
+
+.play-groups__items {
+  width: 100%;
+  min-height: 72px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-content: center;
+  gap: 2px;
+  padding: 10px 6px;
+  border-radius: var(--radius);
+  background: #fff;
+  box-shadow: 2px 3px 0 rgba(42, 36, 56, 0.08);
+  font-size: clamp(1.3rem, 6vw, 1.7rem);
+  line-height: 1.15;
+}
+
+.play-groups__empty {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--label-tertiary);
+}
+
+.play-groups__label {
+  font-weight: 800;
+  color: var(--label-secondary);
+}
+
+.play-learn {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--mint-soft);
+  text-align: left;
+}
+
+.play-learn strong {
+  display: block;
+  margin-bottom: 6px;
+  color: #0f8a5f;
+  font-family: var(--font-display);
+}
+
+.play-learn ul {
+  margin: 0;
+  padding-left: 1.2em;
+  display: grid;
+  gap: 4px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
 .exam-clocks {
   display: grid;
   grid-template-columns: 1fr 1fr;
