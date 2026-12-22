@@ -1,0 +1,544 @@
+import { useState } from 'react'
+import { ChoiceGrid } from '../ChoiceGrid'
+import type { ExamStep, ExamVisual } from '../../content/exam-g1-math-final/questions'
+import { ExamClock } from './ExamClock'
+
+type StepProps<K extends ExamStep['kind']> = {
+  step: Extract<ExamStep, { kind: K }>
+  /** 已作答（鎖住輸入） */
+  done: boolean
+  /** 作答結果，用來揭曉正解 */
+  result: 'ok' | 'wrong' | null
+  onAnswer: (ok: boolean) => void
+}
+
+const OP_LABEL = { '+': '＋', '-': '－' } as const
+
+/** 答錯時顯示的正解文字 */
+export function examAnswerText(step: ExamStep): string {
+  switch (step.kind) {
+    case 'choice':
+      return step.answer
+    case 'number':
+      return `${step.answer}${step.unit ? ` ${step.unit}` : ''}`
+    case 'equation':
+      return `${step.a} ${OP_LABEL[step.op]} ${step.b} ＝ ${step.c}`
+    case 'multi':
+      return step.answers.join('、')
+    case 'order':
+      return step.answerOrder.map((s, i) => `${i + 1}. ${s}`).join('\n')
+    case 'draw':
+      return step.groups.map((g) => `${g.label}畫 ${g.count} 個 ○`).join('，')
+    case 'groupTen':
+      return `圈出 ${Math.floor(step.count / 10)} 排（每排 10 個）`
+    case 'clockTap':
+      return `長針指著 ${step.answer}`
+  }
+}
+
+/* ───────────── 圖示 ───────────── */
+
+export function ExamVisualView({ visual }: { visual: ExamVisual }) {
+  if (visual.type === 'clock') {
+    return (
+      <ExamClock
+        hour={visual.hour}
+        minute={visual.minute}
+        noMinute={visual.noMinute}
+        missing={visual.missing}
+        highlight={visual.highlight}
+        caption={visual.caption}
+      />
+    )
+  }
+  if (visual.type === 'stars') {
+    return <StarRows count={visual.count} />
+  }
+  if (visual.type === 'shapes') {
+    return (
+      <div className="exam-shapes" aria-hidden>
+        <div className="exam-shapes__row">
+          {Array.from({ length: visual.circles }, (_, i) => (
+            <span key={i} className="exam-shape exam-shape--circle" />
+          ))}
+        </div>
+        <hr />
+        <div className="exam-shapes__row">
+          {Array.from({ length: visual.squares }, (_, i) => (
+            <span key={i} className="exam-shape exam-shape--square" />
+          ))}
+        </div>
+      </div>
+    )
+  }
+  if (visual.type === 'table') {
+    return (
+      <div className="exam-table-wrap">
+        <table className="exam-table">
+          <thead>
+            <tr>
+              {visual.head.map((h) => (
+                <th key={h}>{h}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {visual.rows.map((row, i) => (
+              <tr key={i}>
+                {row.map((cell, j) => (
+                  <td key={j}>{cell}</td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    )
+  }
+  if (visual.type === 'cards') {
+    return (
+      <div className="exam-cards">
+        {visual.values.map((v) => (
+          <span
+            key={v}
+            className={`exam-card${visual.crossed.includes(v) ? ' exam-card--crossed' : ''}`}
+          >
+            {v}
+          </span>
+        ))}
+      </div>
+    )
+  }
+  return null
+}
+
+function StarRows({
+  count,
+  circled = [],
+  onTapRow,
+  shakeRow = null,
+}: {
+  count: number
+  circled?: number[]
+  onTapRow?: (row: number) => void
+  shakeRow?: number | null
+}) {
+  const rows: number[] = []
+  for (let left = count; left > 0; left -= 10) rows.push(Math.min(10, left))
+  return (
+    <div className="exam-stars">
+      {rows.map((n, r) => {
+        const cls = [
+          'exam-stars__row',
+          circled.includes(r) ? 'exam-stars__row--circled' : '',
+          shakeRow === r ? 'exam-stars__row--shake' : '',
+          onTapRow ? 'exam-stars__row--tap' : '',
+        ]
+          .filter(Boolean)
+          .join(' ')
+        const content = Array.from({ length: n }, (_, i) => <span key={i}>☆</span>)
+        return onTapRow ? (
+          <button key={r} type="button" className={cls} onClick={() => onTapRow(r)}>
+            {content}
+          </button>
+        ) : (
+          <div key={r} className={cls}>
+            {content}
+          </div>
+        )
+      })}
+    </div>
+  )
+}
+
+/* ───────────── 鍵盤 ───────────── */
+
+function Keypad({
+  keys,
+  onKey,
+  disabled,
+}: {
+  keys: string[]
+  onKey: (k: string) => void
+  disabled: boolean
+}) {
+  return (
+    <div className="exam-keypad">
+      {keys.map((k) => (
+        <button
+          key={k}
+          type="button"
+          className={`exam-key${k === '確定' ? ' exam-key--ok' : ''}${'＋－＝'.includes(k) ? ' exam-key--op' : ''}`}
+          disabled={disabled}
+          onClick={() => onKey(k)}
+        >
+          {k}
+        </button>
+      ))}
+    </div>
+  )
+}
+
+/* ───────────── 各題型 ───────────── */
+
+function ChoiceStep({ step, done, onAnswer }: StepProps<'choice'>) {
+  const long = step.choices.some((c) => [...c].length > 4)
+  return (
+    <div className={`exam-choices${long ? ' exam-choices--long' : ''}`}>
+      <ChoiceGrid
+        choices={step.choices}
+        roundKey={step.prompt}
+        locked={done}
+        onPick={(_c, ok) => onAnswer(ok)}
+        isCorrect={(c) => c === step.answer}
+      />
+    </div>
+  )
+}
+
+function NumberStep({ step, done, result, onAnswer }: StepProps<'number'>) {
+  const [value, setValue] = useState('')
+  const onKey = (k: string) => {
+    if (k === '⌫') return setValue((v) => v.slice(0, -1))
+    if (k === '確定') {
+      if (!value) return
+      onAnswer(Number(value) === step.answer)
+      return
+    }
+    setValue((v) => (v.length >= 2 ? v : v === '0' ? k : v + k))
+  }
+  return (
+    <div className="exam-input">
+      <div className="exam-answer-line">
+        <span className="muted">答：</span>
+        <span
+          className={`exam-slot exam-slot--focus${result ? ` exam-slot--${result}` : ''}`}
+        >
+          {value || '\u00a0'}
+        </span>
+        {step.unit && <span className="exam-unit">{step.unit}</span>}
+      </div>
+      <Keypad
+        keys={['1', '2', '3', '4', '5', '6', '7', '8', '9', '⌫', '0', '確定']}
+        onKey={onKey}
+        disabled={done}
+      />
+    </div>
+  )
+}
+
+type Slots = [string, string, string, string]
+
+function EquationStep({ step, done, result, onAnswer }: StepProps<'equation'>) {
+  const [slots, setSlots] = useState<Slots>(['', '', '', ''])
+  const [focus, setFocus] = useState(0)
+
+  const put = (i: number, v: string) => {
+    const next = [...slots] as Slots
+    next[i] = v
+    setSlots(next)
+    return next
+  }
+
+  const onKey = (k: string) => {
+    if (k === '確定') {
+      if (slots.some((s) => !s)) return
+      const [a, op, b, c] = slots
+      const na = Number(a)
+      const nb = Number(b)
+      const nc = Number(c)
+      const sym = OP_LABEL[step.op]
+      const exact = na === step.a && op === sym && nb === step.b && nc === step.c
+      const swapped =
+        Boolean(step.commutative) &&
+        step.op === '+' &&
+        na === step.b &&
+        op === sym &&
+        nb === step.a &&
+        nc === step.c
+      onAnswer(exact || swapped)
+      return
+    }
+    if (k === '⌫') {
+      if (slots[focus]) {
+        put(focus, focus === 1 ? '' : slots[focus].slice(0, -1))
+      } else if (focus > 0) {
+        const prev = focus - 1
+        setFocus(prev)
+        put(prev, prev === 1 ? '' : slots[prev].slice(0, -1))
+      }
+      return
+    }
+    if (k === '＋' || k === '－') {
+      put(1, k)
+      setFocus(2)
+      return
+    }
+    if (k === '＝') {
+      setFocus(3)
+      return
+    }
+    // 數字
+    const target = focus === 1 ? 2 : focus
+    if (focus === 1) setFocus(2)
+    const cur = slots[target]
+    const nextVal = cur.length >= 2 ? cur : cur === '0' ? k : cur + k
+    put(target, nextVal)
+  }
+
+  const slotCls = (i: number) =>
+    [
+      'exam-slot',
+      i === 1 ? 'exam-slot--op' : '',
+      !done && focus === i ? 'exam-slot--focus' : '',
+      result ? `exam-slot--${result}` : '',
+    ]
+      .filter(Boolean)
+      .join(' ')
+
+  return (
+    <div className="exam-input">
+      <div className="exam-answer-line exam-equation">
+        <span className="muted">算式：</span>
+        {[0, 1, 2].map((i) => (
+          <button
+            key={i}
+            type="button"
+            className={slotCls(i)}
+            disabled={done}
+            onClick={() => setFocus(i)}
+          >
+            {slots[i] || '\u00a0'}
+          </button>
+        ))}
+        <span className="exam-eq">＝</span>
+        <button
+          type="button"
+          className={slotCls(3)}
+          disabled={done}
+          onClick={() => setFocus(3)}
+        >
+          {slots[3] || '\u00a0'}
+        </button>
+      </div>
+      <Keypad
+        keys={['1', '2', '3', '＋', '4', '5', '6', '－', '7', '8', '9', '＝', '⌫', '0', '確定']}
+        onKey={onKey}
+        disabled={done}
+      />
+    </div>
+  )
+}
+
+function MultiStep({ step, done, result, onAnswer }: StepProps<'multi'>) {
+  const [picked, setPicked] = useState<string[]>([])
+  const toggle = (c: string) =>
+    setPicked((p) => (p.includes(c) ? p.filter((x) => x !== c) : [...p, c]))
+  const submit = () => {
+    if (!picked.length) return
+    const ok =
+      picked.length === step.answers.length && step.answers.every((a) => picked.includes(a))
+    onAnswer(ok)
+  }
+  return (
+    <div className="exam-input">
+      <div className="exam-multi">
+        {step.choices.map((c) => {
+          const on = picked.includes(c)
+          const isAns = step.answers.includes(c)
+          const cls = [
+            'exam-pick',
+            on ? 'exam-pick--on' : '',
+            result && isAns ? 'exam-pick--correct' : '',
+            result && on && !isAns ? 'exam-pick--wrong' : '',
+          ]
+            .filter(Boolean)
+            .join(' ')
+          return (
+            <button key={c} type="button" className={cls} disabled={done} onClick={() => toggle(c)}>
+              <span className="exam-pick__box" aria-hidden>
+                {on ? '✓' : ''}
+              </span>
+              {c}
+            </button>
+          )
+        })}
+      </div>
+      <button type="button" className="btn btn-primary exam-submit" disabled={done || !picked.length} onClick={submit}>
+        確定
+      </button>
+    </div>
+  )
+}
+
+function OrderStep({ step, done, result, onAnswer }: StepProps<'order'>) {
+  const [seq, setSeq] = useState<string[]>([])
+  const tap = (item: string) => {
+    setSeq((s) => (s.includes(item) ? s.filter((x) => x !== item) : [...s, item]))
+  }
+  const submit = () => {
+    if (seq.length !== step.items.length) return
+    onAnswer(seq.every((s, i) => s === step.answerOrder[i]))
+  }
+  return (
+    <div className="exam-input">
+      <div className="exam-order">
+        {step.items.map((item) => {
+          const n = seq.indexOf(item)
+          const right = step.answerOrder.indexOf(item) + 1
+          const wrongHere = result === 'wrong' && n >= 0 && n + 1 !== right
+          return (
+            <button
+              key={item}
+              type="button"
+              className={`exam-order__item${n >= 0 ? ' exam-order__item--on' : ''}${wrongHere ? ' exam-order__item--wrong' : ''}${result === 'ok' ? ' exam-order__item--ok' : ''}`}
+              disabled={done}
+              onClick={() => tap(item)}
+            >
+              <span className="exam-order__badge">{n >= 0 ? n + 1 : ''}</span>
+              <span className="exam-order__text">{item}</span>
+              {result === 'wrong' && <span className="exam-order__right">正解 {right}</span>}
+            </button>
+          )
+        })}
+      </div>
+      <div className="exam-row-actions">
+        <button type="button" className="btn btn-ghost" disabled={done || !seq.length} onClick={() => setSeq([])}>
+          重排
+        </button>
+        <button
+          type="button"
+          className="btn btn-primary"
+          disabled={done || seq.length !== step.items.length}
+          onClick={submit}
+        >
+          確定
+        </button>
+      </div>
+    </div>
+  )
+}
+
+function DrawStep({ step, done, result, onAnswer }: StepProps<'draw'>) {
+  const [counts, setCounts] = useState(() => step.groups.map(() => 0))
+  const change = (i: number, d: number) =>
+    setCounts((cs) => cs.map((c, j) => (j === i ? Math.max(0, Math.min(10, c + d)) : c)))
+  return (
+    <div className="exam-input">
+      {step.groups.map((g, i) => (
+        <div key={g.label} className="exam-draw">
+          <span className="exam-draw__label">{g.label}</span>
+          <div className="exam-draw__canvas" aria-label={`${counts[i]} 個圈`}>
+            {Array.from({ length: counts[i] }, (_, k) => (
+              <span key={k} className="exam-draw__circle">
+                ○
+              </span>
+            ))}
+            {result === 'wrong' && counts[i] !== g.count && (
+              <span className="exam-draw__hint">要 {g.count} 個</span>
+            )}
+          </div>
+          <div className="exam-draw__btns">
+            <button type="button" className="exam-key" disabled={done} onClick={() => change(i, 1)}>
+              ＋○
+            </button>
+            <button type="button" className="exam-key" disabled={done || !counts[i]} onClick={() => change(i, -1)}>
+              擦掉
+            </button>
+          </div>
+        </div>
+      ))}
+      <button
+        type="button"
+        className="btn btn-primary exam-submit"
+        disabled={done || counts.every((c) => c === 0)}
+        onClick={() => onAnswer(step.groups.every((g, i) => g.count === counts[i]))}
+      >
+        畫好了
+      </button>
+    </div>
+  )
+}
+
+function GroupTenStep({ step, done, onAnswer }: StepProps<'groupTen'>) {
+  const full = Math.floor(step.count / 10)
+  const [circled, setCircled] = useState<number[]>([])
+  const [slip, setSlip] = useState(false)
+  const [shakeRow, setShakeRow] = useState<number | null>(null)
+  const [msg, setMsg] = useState('')
+
+  const tapRow = (r: number) => {
+    if (done) return
+    const rowSize = Math.min(10, step.count - r * 10)
+    if (rowSize < 10) {
+      setSlip(true)
+      setShakeRow(r)
+      setMsg(`這一排只有 ${rowSize} 個，不到 10 個不能圈喔！`)
+      window.setTimeout(() => setShakeRow(null), 500)
+      return
+    }
+    setMsg('')
+    const next = circled.includes(r) ? circled.filter((x) => x !== r) : [...circled, r]
+    setCircled(next)
+    if (next.length === full) onAnswer(!slip)
+  }
+
+  return (
+    <div className="exam-input">
+      <StarRows count={step.count} circled={circled} onTapRow={tapRow} shakeRow={shakeRow} />
+      <p className="exam-mini-msg" aria-live="polite">
+        {msg || `已經圈了 ${circled.length} 排`}
+      </p>
+    </div>
+  )
+}
+
+function ClockTapStep({ step, done, result, onAnswer }: StepProps<'clockTap'>) {
+  const [picked, setPicked] = useState<number | null>(null)
+  return (
+    <div className="exam-input">
+      <ExamClock
+        hour={step.hour}
+        minute={step.minute}
+        noMinute
+        size={220}
+        picked={picked}
+        pickedState={result}
+        revealNumber={result === 'wrong' ? step.answer : null}
+        disabled={done}
+        onTapNumber={(n) => {
+          setPicked(n)
+          onAnswer(n === step.answer)
+        }}
+      />
+      <p className="exam-mini-msg">{picked == null ? '點一下數字，長針就會指過去' : `長針指著 ${picked}`}</p>
+    </div>
+  )
+}
+
+export function ExamStepView(props: {
+  step: ExamStep
+  done: boolean
+  result: 'ok' | 'wrong' | null
+  onAnswer: (ok: boolean) => void
+}) {
+  const { step } = props
+  switch (step.kind) {
+    case 'choice':
+      return <ChoiceStep {...props} step={step} />
+    case 'number':
+      return <NumberStep {...props} step={step} />
+    case 'equation':
+      return <EquationStep {...props} step={step} />
+    case 'multi':
+      return <MultiStep {...props} step={step} />
+    case 'order':
+      return <OrderStep {...props} step={step} />
+    case 'draw':
+      return <DrawStep {...props} step={step} />
+    case 'groupTen':
+      return <GroupTenStep {...props} step={step} />
+    case 'clockTap':
+      return <ClockTapStep {...props} step={step} />
+  }
+}

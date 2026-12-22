@@ -2,6 +2,7 @@ import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-route
 import { RestPrompt } from './components/RestPrompt'
 import { ScrollToTop } from './components/ScrollToTop'
 import { AuthProfileProvider, useAuthProfile } from './context/AuthProfileContext'
+import { ExamGame } from './games/ExamGame'
 import { MathGame } from './games/MathGame'
 import { PunctGame } from './games/PunctGame'
 import { RadicalGame } from './games/RadicalGame'
@@ -9,6 +10,7 @@ import { RecognizeGame } from './games/RecognizeGame'
 import { SentenceGame } from './games/SentenceGame'
 import { StrokeGame } from './games/StrokeGame'
 import { TwGame } from './games/TwGame'
+import { ExamHub } from './pages/ExamHub'
 import { Home } from './pages/Home'
 import { MathHub } from './pages/MathHub'
 import { MathReview } from './pages/MathReview'
@@ -53,6 +55,9 @@ function AppRoutes() {
         <Route path="/math/:unitId/:modeId" element={<MathGame />} />
         <Route path="/tw/:lessonId" element={<TwHub />} />
         <Route path="/tw/:lessonId/:modeId" element={<TwGame />} />
+        <Route path="/exam" element={<ExamHub />} />
+        <Route path="/exam/stage/:level" element={<ExamGame />} />
+        <Route path="/exam/q/:no" element={<ExamGame />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </>

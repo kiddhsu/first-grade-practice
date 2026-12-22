@@ -5,6 +5,12 @@ import { MathUnitProgress } from '../components/MathUnitProgress'
 import { ModeProgress } from '../components/ModeProgress'
 import { TwLessonProgress } from '../components/TwLessonProgress'
 import { useAuthProfile } from '../context/AuthProfileContext'
+import {
+  EXAM_EVENT,
+  examDaysLeft,
+  isExamEventOpen,
+} from '../content/exam-g1-math-final/event'
+import { getExamOverall } from '../lib/examProgress'
 import { lessons } from '../content/grade1-vol1'
 import { mathUnits } from '../content/math-hanlin-g1/units'
 import { twLessons } from '../content/taiwanese-jenpin-g1/lessons'
@@ -94,6 +100,8 @@ export function Home() {
         <h1>小老師就是妳</h1>
         <p>{HOME_LINE[subject]}</p>
       </header>
+
+      {isExamEventOpen() && <ExamBanner />}
 
       <div className="subject-tabs" role="tablist" aria-label="科目">
         <button
@@ -246,5 +254,24 @@ export function Home() {
         )}
       </div>
     </>
+  )
+}
+
+/** 期間限定：期末考衝刺入口（活動期間才出現） */
+function ExamBanner() {
+  const { done, total } = getExamOverall()
+  return (
+    <Link className="exam-banner" to="/exam">
+      <span className="exam-banner__ribbon">
+        {EXAM_EVENT.kicker}・剩 {examDaysLeft()} 天
+      </span>
+      <strong className="exam-banner__title">{EXAM_EVENT.title}</strong>
+      <span className="exam-banner__sub">
+        {EXAM_EVENT.subtitle}・已練 {done} / {total} 題
+      </span>
+      <span className="exam-banner__go" aria-hidden>
+        →
+      </span>
+    </Link>
   )
 }
