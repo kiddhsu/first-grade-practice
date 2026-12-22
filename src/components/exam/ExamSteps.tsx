@@ -1,8 +1,12 @@
-import { useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useFx } from '../../lib/soundContext'
+import { useWordVoice } from '../../lib/wordVoice'
 import { ChoiceGrid } from '../ChoiceGrid'
-import type { ExamBar, ExamStep, ExamVisual } from '../../content/exam-g1-math-final/questions'
+import type { ExamBar, ExamStep, ExamVisual } from '../../content/exam/types'
+import { DragArea, DragButton, DropZone } from './Dnd'
 import { ExamClock } from './ExamClock'
 import { ExamToken } from './ExamToken'
+import { BigChar, WriteStep } from './ExamWriting'
 
 type StepProps<K extends ExamStep['kind']> = {
   step: Extract<ExamStep, { kind: K }>
@@ -21,6 +25,8 @@ const OP_LABEL = { '+': '＋', '-': '－' } as const
 /** 答錯時顯示的正解文字 */
 export function examAnswerText(step: ExamStep): string {
   switch (step.kind) {
+    case 'write':
+      return `寫出「${step.char}」`
     case 'choice':
       return step.answer
     case 'number':
@@ -196,7 +202,11 @@ function MonthCalendar({
 
 /* ───────────── 圖示 ───────────── */
 
-export function ExamVisualView({ visual }: { visual: ExamVisual }) {
+/** revealed：已作答而且要揭曉答案（練習模式），大字卡會播筆順 */
+export function ExamVisualView({ visual, revealed = false }: { visual: ExamVisual; revealed?: boolean }) {
+  if (visual.type === 'bigChar') {
+    return <BigChar char={visual.char} revealed={revealed} />
+  }
   if (visual.type === 'clock') {
     return (
       <ExamClock
@@ -467,6 +477,7 @@ type Slots = [string, string, string, string]
 function EquationStep({ step, done, result, onAnswer }: StepProps<'equation'>) {
   const [slots, setSlots] = useState<Slots>(['', '', '', ''])
   const [focus, setFocus] = useState(0)
+  const [hint, setHint] = useState('')
 
   const put = (i: number, v: string) => {
     const next = [...slots] as Slots
@@ -476,8 +487,16 @@ function EquationStep({ step, done, result, onAnswer }: StepProps<'equation'>) {
   }
 
   const onKey = (k: string) => {
+    if (k !== '確定') setHint('')
     if (k === '確定') {
-      if (slots.some((s) => !s)) return
+      const empty = slots.findIndex((s) => !s)
+      if (empty >= 0) {
+        // 還有空格：把游標移過去，並告訴孩子
+        setFocus(empty)
+        setHint(empty === 1 ? '還沒選＋或－喔' : '還有空格沒填，先點那一格再按數字')
+        return
+      }
+      setHint('')
       const [a, op, b, c] = slots
       const na = Number(a)
       const nb = Number(b)
@@ -562,6 +581,7 @@ function EquationStep({ step, done, result, onAnswer }: StepProps<'equation'>) {
         onKey={onKey}
         disabled={done}
       />
+      {hint && !done && <p className="exam-mini-msg" role="status">{hint}</p>}
     </div>
   )
 }
@@ -609,7 +629,9 @@ function MultiStep({ step, done, result, onAnswer }: StepProps<'multi'>) {
 
 function OrderStep({ step, done, result, onAnswer }: StepProps<'order'>) {
   const [seq, setSeq] = useState<string[]>([])
+  const say = useWordVoice()
   const tap = (item: string) => {
+    if (!seq.includes(item)) say?.(item)
     setSeq((s) => (s.includes(item) ? s.filter((x) => x !== item) : [...s, item]))
   }
   const submit = () => {
@@ -891,10 +913,19 @@ function AlignStep({ step, done, result, onAnswer }: StepProps<'align'>) {
 }
 
 function SortBinsStep({ step, done, onAnswer }: StepProps<'sortBins'>) {
+  const fx = useFx()
   const [index, setIndex] = useState(0)
   const [slips, setSlips] = useState(0)
   const [shake, setShake] = useState<number | null>(null)
   const current = step.items[index]
+  const say = useWordVoice()
+  const currentName = current?.name
+  useEffect(() => {
+    if (!say || !currentName || done) return
+    // 等畫面換好再念
+    const t = window.setTimeout(() => say(currentName), 500)
+    return () => window.clearTimeout(t)
+  }, [say, currentName, done])
   const put = (bin: number) => {
     if (done || !current) return
     if (bin !== current.bin) {
@@ -905,16 +936,22 @@ function SortBinsStep({ step, done, onAnswer }: StepProps<'sortBins'>) {
     }
     const next = index + 1
     setIndex(next)
+    if (next < step.items.length) fx.play('drop')
     if (next >= step.items.length) {
       onAnswer(slips === 0, slips === 0 ? '全部一次放對' : `放錯 ${slips} 次`)
     }
   }
   return (
-    <div className="exam-input">
+    <DragArea onDrop={(_d, over) => put(Number(over.replace('bin-', '')))}>
+      <div className="exam-input">
       <div className="play-sort__now" aria-live="polite">
         {current ? (
           <>
-            <ExamToken token={current.token} size={64} />
+            <span onPointerDown={() => say?.(current.name)}>
+              <DragButton key={index} id="sort-now" className="play-sort__token" disabled={done} label={current.name}>
+                <ExamToken token={current.token} size={64} />
+              </DragButton>
+            </span>
             <span className="muted">
               第 {index + 1} / {step.items.length} 個
             </span>
@@ -925,9 +962,9 @@ function SortBinsStep({ step, done, onAnswer }: StepProps<'sortBins'>) {
       </div>
       <div className="play-sort__bins">
         {step.bins.map((b, i) => (
-          <button
+          <DropZone
             key={b}
-            type="button"
+            id={`bin-${i}`}
             className={`play-sort__bin${shake === i ? ' play-sort__bin--shake' : ''}`}
             disabled={done || !current}
             onClick={() => put(i)}
@@ -938,46 +975,138 @@ function SortBinsStep({ step, done, onAnswer }: StepProps<'sortBins'>) {
                 it.bin === i ? <ExamToken key={k} token={it.token} size={22} /> : null,
               )}
             </span>
-          </button>
+          </DropZone>
         ))}
       </div>
-      <p className="exam-mini-msg">{slips ? `放錯 ${slips} 次，再想想看` : '點一下要放進去的箱子'}</p>
-    </div>
+      <p className="exam-mini-msg">
+        {slips ? `放錯 ${slips} 次，再想想看` : '把它拖進箱子，或點一下要放的箱子'}
+      </p>
+      </div>
+    </DragArea>
   )
 }
 
+type MatchLine = { key: number; x1: number; y1: number; x2: number; y2: number }
+
+/** 連連看：從左邊拖一條線到右邊（也可以先點左邊、再點右邊）；配好的留下一條線 */
 function MatchStep({ step, done, onAnswer }: StepProps<'match'>) {
+  const fx = useFx()
+  const say = useWordVoice()
   const [sel, setSel] = useState<number | null>(null)
   const [matched, setMatched] = useState<number[]>([])
   const [slips, setSlips] = useState(0)
   const [shake, setShake] = useState<number | null>(null)
-  const pickRight = (r: number) => {
-    if (done || sel === null) return
-    if (step.pairs[sel] !== r) {
+  const [lines, setLines] = useState<MatchLine[]>([])
+  /** 拖曳中的線：從第幾個左邊拉到 (x, y) */
+  const [drag, setDrag] = useState<{ from: number; x: number; y: number } | null>(null)
+  const boxRef = useRef<HTMLDivElement>(null)
+  const leftRefs = useRef<(HTMLButtonElement | null)[]>([])
+  const rightRefs = useRef<(HTMLButtonElement | null)[]>([])
+  const press = useRef<{ i: number; x: number; y: number; moved: boolean } | null>(null)
+  const justDragged = useRef(false)
+
+  /** 卡片邊緣的中點（相對於連連看區塊） */
+  const edge = (el: HTMLElement, side: 'left' | 'right') => {
+    const box = boxRef.current!.getBoundingClientRect()
+    const r = el.getBoundingClientRect()
+    return { x: (side === 'right' ? r.right : r.left) - box.left, y: r.top + r.height / 2 - box.top }
+  }
+
+  // 配好的每一對畫一條線；視窗大小改變時重算位置
+  useLayoutEffect(() => {
+    const calc = () => {
+      if (!boxRef.current) return
+      const next: MatchLine[] = []
+      for (const l of matched) {
+        const a = leftRefs.current[l]
+        const b = rightRefs.current[step.pairs[l]]
+        if (!a || !b) continue
+        const p = edge(a, 'right')
+        const q = edge(b, 'left')
+        next.push({ key: l, x1: p.x, y1: p.y, x2: q.x, y2: q.y })
+      }
+      setLines(next)
+    }
+    calc()
+    window.addEventListener('resize', calc)
+    return () => window.removeEventListener('resize', calc)
+  }, [matched, step.pairs])
+
+  const pickRight = (r: number, from: number | null = sel) => {
+    if (done || from === null) return
+    if (step.pairs[from] !== r) {
       setSlips((s) => s + 1)
       setShake(r)
       window.setTimeout(() => setShake(null), 450)
       return
     }
-    const next = [...matched, sel]
+    const next = [...matched, from]
     setMatched(next)
     setSel(null)
+    if (next.length < step.left.length) fx.play('drop')
     if (next.length === step.left.length) {
       onAnswer(slips === 0, slips === 0 ? '全部一次連對' : `連錯 ${slips} 次`)
     }
   }
   const rightDone = (r: number) => matched.some((l) => step.pairs[l] === r)
+  const dragStart = drag && leftRefs.current[drag.from] ? edge(leftRefs.current[drag.from]!, 'right') : null
+
   return (
     <div className="exam-input">
-      <div className="play-match">
+      <div className="play-match" ref={boxRef}>
+        <svg className="play-match__lines" aria-hidden>
+          {lines.map((l) => (
+            <line key={l.key} x1={l.x1} y1={l.y1} x2={l.x2} y2={l.y2} className="play-match__line" />
+          ))}
+          {drag && dragStart && (
+            <line x1={dragStart.x} y1={dragStart.y} x2={drag.x} y2={drag.y} className="play-match__line play-match__line--drag" />
+          )}
+        </svg>
         <div className="play-match__col">
           {step.left.map((t, i) => (
             <button
               key={t}
+              ref={(el) => {
+                leftRefs.current[i] = el
+              }}
               type="button"
-              className={`play-match__card${sel === i ? ' play-match__card--sel' : ''}${matched.includes(i) ? ' play-match__card--done' : ''}`}
+              className={`play-match__card play-match__card--left${sel === i ? ' play-match__card--sel' : ''}${matched.includes(i) ? ' play-match__card--done' : ''}`}
               disabled={done || matched.includes(i)}
-              onClick={() => setSel(i)}
+              onPointerDown={(e) => {
+                e.currentTarget.setPointerCapture(e.pointerId)
+                press.current = { i, x: e.clientX, y: e.clientY, moved: false }
+                say?.(t)
+              }}
+              onPointerMove={(e) => {
+                const p = press.current
+                if (!p || !boxRef.current) return
+                if (!p.moved && Math.hypot(e.clientX - p.x, e.clientY - p.y) < 6) return
+                p.moved = true
+                const box = boxRef.current.getBoundingClientRect()
+                setSel(p.i)
+                setDrag({ from: p.i, x: e.clientX - box.left, y: e.clientY - box.top })
+              }}
+              onPointerUp={(e) => {
+                const p = press.current
+                press.current = null
+                setDrag(null)
+                if (!p?.moved) return
+                justDragged.current = true
+                // 放開的位置在哪一張右邊的卡片上
+                const hit = document.elementFromPoint(e.clientX, e.clientY)?.closest('[data-right]')
+                if (hit) pickRight(Number(hit.getAttribute('data-right')), p.i)
+              }}
+              onPointerCancel={() => {
+                press.current = null
+                setDrag(null)
+              }}
+              onClick={() => {
+                if (justDragged.current) {
+                  justDragged.current = false
+                  return
+                }
+                setSel(i)
+              }}
             >
               {t}
             </button>
@@ -987,6 +1116,10 @@ function MatchStep({ step, done, onAnswer }: StepProps<'match'>) {
           {step.right.map((t, r) => (
             <button
               key={t}
+              ref={(el) => {
+                rightRefs.current[r] = el
+              }}
+              data-right={r}
               type="button"
               className={`play-match__card play-match__card--pic${rightDone(r) ? ' play-match__card--done' : ''}${shake === r ? ' play-sort__bin--shake' : ''}`}
               disabled={done || rightDone(r)}
@@ -998,9 +1131,15 @@ function MatchStep({ step, done, onAnswer }: StepProps<'match'>) {
           ))}
         </div>
       </div>
+      {!done && (
       <p className="exam-mini-msg">
-        {slips ? `連錯 ${slips} 次，再想想看` : sel === null ? '先點左邊的語詞' : '再點右邊配對的圖'}
+        {slips
+          ? `連錯 ${slips} 次，再想想看`
+          : sel === null
+            ? '從左邊拉一條線到右邊（也可以先點左邊，再點右邊）'
+            : '再點右邊配對的那一個'}
       </p>
+      )}
     </div>
   )
 }
@@ -1131,6 +1270,8 @@ export function ExamStepView(props: {
   const p = { ...props, reveal: props.reveal ?? true }
   const { step } = props
   switch (step.kind) {
+    case 'write':
+      return <WriteStep char={step.char} done={p.done} result={p.result} reveal={p.reveal} onAnswer={p.onAnswer} />
     case 'choice':
       return <ChoiceStep {...p} step={step} />
     case 'number':
@@ -1180,32 +1321,41 @@ export function sameEquation(x: string, y: string) {
 function PayCoinsStep({ step, done, result, onAnswer }: StepProps<'payCoins'>) {
   const [tray, setTray] = useState<number[]>([])
   const sum = tray.reduce((n, i) => n + step.coins[i], 0)
+  const add = (i: number) => setTray((t) => (t.includes(i) ? t : [...t, i]))
+  const remove = (i: number) => setTray((t) => t.filter((x) => x !== i))
   const coin = (i: number, onClick: () => void) => (
-    <button
+    <DragButton
       key={i}
-      type="button"
+      id={`coin-${i}`}
       className={`coin coin--${step.coins[i]}`}
       disabled={done}
-      aria-label={`${step.coins[i]} 元`}
+      label={`${step.coins[i]} 元`}
       onClick={onClick}
     >
       {step.coins[i]}
-    </button>
+    </DragButton>
   )
+  // 拖進盤子＝付這個錢；拖回錢包＝拿回來
+  const onDrop = (drag: string, over: string) => {
+    const i = Number(drag.replace('coin-', ''))
+    if (over === 'tray') add(i)
+    if (over === 'purse') remove(i)
+  }
   return (
-    <div className="exam-input">
+    <DragArea onDrop={onDrop}>
+      <div className="exam-input">
       <p className="play-pay__label">錢包</p>
-      <div className="math-coins play-pay__purse">
-        {step.coins.map((_, i) => (tray.includes(i) ? null : coin(i, () => setTray((t) => [...t, i]))))}
-      </div>
+      <DropZone id="purse" className="math-coins play-pay__purse">
+        {step.coins.map((_, i) => (tray.includes(i) ? null : coin(i, () => add(i))))}
+      </DropZone>
       <p className="play-pay__label">付錢的盤子</p>
-      <div className={`math-coins play-pay__tray${result ? ` play-pay__tray--${result}` : ''}`}>
+      <DropZone id="tray" className={`math-coins play-pay__tray${result ? ` play-pay__tray--${result}` : ''}`}>
         {tray.length === 0 ? (
-          <span className="muted">點錢包裡的錢放進來</span>
+          <span className="muted">把錢拖進來，或點一下錢</span>
         ) : (
-          tray.map((i) => coin(i, () => setTray((t) => t.filter((x) => x !== i))))
+          tray.map((i) => coin(i, () => remove(i)))
         )}
-      </div>
+      </DropZone>
       {result === 'wrong' && (
         <p className="exam-mini-msg" aria-live="polite">
           你拿了 {sum} 元，要剛好 {step.amount} 元
@@ -1219,6 +1369,7 @@ function PayCoinsStep({ step, done, result, onAnswer }: StepProps<'payCoins'>) {
       >
         付好了
       </button>
-    </div>
+      </div>
+    </DragArea>
   )
 }

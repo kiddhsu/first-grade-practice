@@ -1,3 +1,4 @@
+import { useFx } from '../lib/soundContext'
 import { useEffect, useRef, useState } from 'react'
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
 import HanziWriter from 'hanzi-writer'
@@ -7,6 +8,7 @@ import { getLesson } from '../content/grade1-vol1'
 import { addStars, getLessonProgress, markWrong, starsFromCorrect } from '../lib/progress'
 import { getNextChineseModePath } from '../lib/modeNav'
 import { pickN, shuffle, speak } from '../lib/speech'
+import { hasTwStrokes, twCharDataLoader } from '../lib/strokeData'
 import {
   getNextChineseLessonPath,
   isChineseLessonUnlocked,
@@ -29,6 +31,7 @@ export function StrokeGame() {
 
   const [queue, setQueue] = useState<string[]>([])
   const [index, setIndex] = useState(0)
+  const fx = useFx()
   const [score, setScore] = useState(0)
   const [mistakes, setMistakes] = useState(0)
   const [done, setDone] = useState(false)
@@ -135,6 +138,22 @@ export function StrokeGame() {
     setStatus('載入筆順中…')
     speak(current, 0.65)
 
+    const showFallback = () => {
+      if (gen !== genRef.current) return
+      host.innerHTML = ''
+      setFallback(true)
+      setPhase('write')
+      setStatus('這個字暫時只能看注音練習')
+    }
+
+    // 只用台灣教育部標準筆順；沒有資料的字不顯示其他寫法
+    if (!hasTwStrokes(current)) {
+      showFallback()
+      return () => {
+        genRef.current += 1
+      }
+    }
+
     let writer: HanziWriter
     try {
       writer = HanziWriter.create(host, current, {
@@ -150,15 +169,14 @@ export function StrokeGame() {
         showOutline: true,
         strokeAnimationSpeed: 0.55,
         delayBetweenStrokes: 500,
+        charDataLoader: twCharDataLoader,
+        // 例如離線又還沒快取到這個字
+        onLoadCharDataError: showFallback,
       })
       writerRef.current = writer
       playDemoThenQuiz(writer, current, gen)
     } catch {
-      if (gen === genRef.current) {
-        setFallback(true)
-        setPhase('write')
-        setStatus('這個字暫時只能看注音練習')
-      }
+      showFallback()
     }
 
     return () => {
@@ -280,6 +298,7 @@ export function StrokeGame() {
               locked={wordResult !== null}
               isCorrect={(c) => c === word.answer}
               onPick={(_c, ok) => {
+                fx.play(ok ? 'ok' : 'wrong')
                 setWordResult(ok ? 'ok' : 'wrong')
                 if (ok) {
                   speak(word.answer, 0.75)

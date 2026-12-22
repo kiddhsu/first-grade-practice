@@ -1,16 +1,12 @@
-import { Link } from 'react-router-dom'
+import { Link, useParams } from 'react-router-dom'
 import { ExamBadge } from '../components/exam/ExamBadge'
 import { ExamClosed } from '../components/exam/ExamClosed'
 import {
-  EXAM_EVENT,
   examCountdownLabel,
   examLastDayLabel,
   isExamEventOpen,
-} from '../content/exam-g1-math-final/event'
-import {
-  EXAM_STAGES,
-  getStageQuestions,
-} from '../content/exam-g1-math-final/questions'
+} from '../content/exam/event'
+import { examPath, getExam, getStageQuestions } from '../content/exams'
 import {
   EXAM_BADGE_SCORE,
   examBadgeProgress,
@@ -21,11 +17,15 @@ import {
 } from '../lib/examProgress'
 
 export function ExamHub() {
-  if (!isExamEventOpen()) return <ExamClosed />
+  const { examId } = useParams()
+  const exam = getExam(examId)
+  if (!exam) return <ExamClosed />
+  const { event } = exam
+  if (!isExamEventOpen(event)) return <ExamClosed title={event.title} />
 
-  const overall = getExamOverall()
-  const badge = hasExamBadge()
-  const badgeProg = examBadgeProgress()
+  const overall = getExamOverall(exam)
+  const badge = hasExamBadge(exam)
+  const badgeProg = examBadgeProgress(exam)
 
   return (
     <>
@@ -37,11 +37,11 @@ export function ExamHub() {
 
       <header className="exam-hero">
         <span className="exam-hero__ribbon">
-          {examCountdownLabel()}・練到 {examLastDayLabel()}
+          {examCountdownLabel(event)}・練到 {examLastDayLabel(event)}
         </span>
-        <h1>{EXAM_EVENT.title}</h1>
-        <p className="exam-hero__sub">{EXAM_EVENT.subtitle}</p>
-        <p className="exam-hero__range">{EXAM_EVENT.range}</p>
+        <h1>{event.title}</h1>
+        <p className="exam-hero__sub">{event.subtitle}</p>
+        <p className="exam-hero__range">{event.range}</p>
         <div className="exam-hero__meter">
           <div
             className="exam-hero__bar"
@@ -52,12 +52,12 @@ export function ExamHub() {
           已練 {overall.done} / {overall.total} 題　★ {overall.stars} / {overall.maxStars}
         </p>
         <div className={`exam-hero__badge${badge ? ' exam-hero__badge--on' : ''}`}>
-          <ExamBadge earned={badge} />
+          <ExamBadge earned={badge} name={exam.badge.name} char={exam.badge.char} />
           <div>
-            <strong>期末考勇者徽章</strong>
+            <strong>{exam.badge.name}</strong>
             <p>
               {badge
-                ? '已經拿到了，你是期末考勇者！'
+                ? `特訓完成，${exam.subject}獎狀拿到了！`
                 : `三關模擬考都 ${EXAM_BADGE_SCORE} 分以上就能拿到（已達標 ${badgeProg.passed} / ${badgeProg.total} 關）`}
             </p>
           </div>
@@ -65,10 +65,10 @@ export function ExamHub() {
       </header>
 
       <section className="grid-cards">
-        {EXAM_STAGES.map((stage) => {
-          const p = getExamStageProgress(stage.level)
-          const qs = getStageQuestions(stage.level)
-          const mockBest = getExamMockBest(stage.level)
+        {exam.stages.map((stage) => {
+          const p = getExamStageProgress(exam, stage.level)
+          const qs = getStageQuestions(exam, stage.level)
+          const mockBest = getExamMockBest(exam, stage.level)
           return (
             <div key={stage.level} className={`exam-stage-card exam-stage-card--${stage.level}`}>
               <div className="exam-stage-card__head">
@@ -80,11 +80,11 @@ export function ExamHub() {
               <strong>{stage.title}</strong>
               <p className="card-blurb">{stage.focus}</p>
               <div className="exam-stage-card__btns">
-                <Link className="btn btn-ghost" to={`/exam/stage/${stage.level}`}>
-                  練習（7 題）
+                <Link className="btn btn-ghost" to={examPath(exam, `/stage/${stage.level}`)}>
+                  練習（{qs.length} 題）
                 </Link>
-                <Link className="btn btn-primary" to={`/exam/mock/${stage.level}`}>
-                  模擬考（7 題）
+                <Link className="btn btn-primary" to={examPath(exam, `/mock/${stage.level}`)}>
+                  模擬考（{qs.length} 題）
                 </Link>
               </div>
               <p className={`exam-stage-card__mock${mockBest != null && mockBest >= EXAM_BADGE_SCORE ? ' is-pass' : ''}`}>
@@ -99,7 +99,7 @@ export function ExamHub() {
                   return (
                     <Link
                       key={q.no}
-                      to={`/exam/q/${q.no}`}
+                      to={examPath(exam, `/q/${q.no}`)}
                       className={`exam-qchip${st?.played ? ' exam-qchip--played' : ''}${st?.stars === 3 ? ' exam-qchip--perfect' : ''}`}
                       title={q.title}
                     >

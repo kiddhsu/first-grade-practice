@@ -1,3 +1,4 @@
+import { useFx } from '../lib/soundContext'
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ChoiceGrid } from '../components/ChoiceGrid'
@@ -31,6 +32,7 @@ export function Review() {
   }, [])
 
   const [index, setIndex] = useState(0)
+  const fx = useFx()
   const [choices, setChoices] = useState<string[]>([])
   const [feedback, setFeedback] = useState('')
   const [done, setDone] = useState(pool.length === 0)
@@ -99,6 +101,7 @@ export function Review() {
           roundKey={`${index}-${current.char}`}
           isCorrect={(c) => c === current.char}
           onPick={(_c, ok) => {
+            fx.play(ok ? 'ok' : 'wrong')
             if (ok) {
               clearWrong(current.char)
               setFeedback('抓到了！給你拍拍手')

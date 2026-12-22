@@ -49,7 +49,7 @@ export const twLessons: TwLesson[] = [
     blurb: '學校裡的禮貌用語',
     theme: '禮貌用語',
     vocab: [
-      { tw: '𠢕早', zh: '早安', roman: 'gáu-tsá', emoji: '🌅' },
+      { tw: '𠢕早', zh: '早安', roman: 'gâu-tsá', emoji: '🌅' },
       { tw: '多謝', zh: '謝謝', roman: 'to-siā', emoji: '🙏' },
       { tw: '歹勢', zh: '不好意思', roman: 'pháinn-sè', emoji: '😅', noPic: true },
       { tw: '失禮', zh: '對不起', roman: 'sit-lé', emoji: '🙇' },

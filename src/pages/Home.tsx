@@ -5,11 +5,9 @@ import { MathUnitProgress } from '../components/MathUnitProgress'
 import { ModeProgress } from '../components/ModeProgress'
 import { TwLessonProgress } from '../components/TwLessonProgress'
 import { useAuthProfile } from '../context/AuthProfileContext'
-import {
-  EXAM_EVENT,
-  examCountdownLabel,
-  isExamEventOpen,
-} from '../content/exam-g1-math-final/event'
+import { examCountdownLabel } from '../content/exam/event'
+import type { ExamDef } from '../content/exam/types'
+import { examPath, openExams } from '../content/exams'
 import { ExamBadge } from '../components/exam/ExamBadge'
 import { getExamOverall, hasExamBadge } from '../lib/examProgress'
 import { lessons } from '../content/grade1-vol1'
@@ -102,7 +100,9 @@ export function Home() {
         <p>{HOME_LINE[subject]}</p>
       </header>
 
-      {isExamEventOpen() && <ExamBanner />}
+      {openExams().map((exam) => (
+        <ExamBanner key={exam.slug} exam={exam} />
+      ))}
 
       <div className="subject-tabs" role="tablist" aria-label="科目">
         <button
@@ -258,22 +258,23 @@ export function Home() {
   )
 }
 
-/** 期間限定：期末考衝刺入口（活動期間才出現） */
-function ExamBanner() {
-  const { done, total } = getExamOverall()
-  const badge = hasExamBadge()
+/** 期間限定：期末考祕密特訓入口（活動期間才出現） */
+function ExamBanner({ exam }: { exam: ExamDef }) {
+  const { event } = exam
+  const { done, total } = getExamOverall(exam)
+  const badge = hasExamBadge(exam)
   return (
-    <Link className={`exam-banner${badge ? ' exam-banner--badge' : ''}`} to="/exam">
+    <Link className={`exam-banner${badge ? ' exam-banner--badge' : ''}`} to={examPath(exam)}>
       <span className="exam-banner__ribbon">
-        {EXAM_EVENT.kicker}・{examCountdownLabel()}
+        {event.kicker}・{examCountdownLabel(event)}
       </span>
-      <strong className="exam-banner__title">{EXAM_EVENT.title}</strong>
+      <strong className="exam-banner__title">{event.title}</strong>
       <span className="exam-banner__sub">
-        {EXAM_EVENT.subtitle}・已練 {done} / {total} 題
+        {event.subtitle}・已練 {done} / {total} 題
       </span>
       {badge ? (
         <span className="exam-banner__go exam-banner__go--badge">
-          <ExamBadge earned size="sm" />
+          <ExamBadge earned size="sm" name={exam.badge.name} char={exam.badge.char} />
         </span>
       ) : (
         <span className="exam-banner__go" aria-hidden>

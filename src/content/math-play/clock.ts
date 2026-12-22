@@ -4,7 +4,7 @@
  */
 import type { MathModeId } from '../../lib/mathModes'
 import { pickN, shuffle } from '../../lib/speech'
-import type { ExamStep } from '../exam-g1-math-final/questions'
+import type { ExamStep } from '../exam/types'
 import { rand, tagFamilies, unique } from './shared'
 import type { MathPlayUnit, PlayItem, PlayRound } from './types'
 

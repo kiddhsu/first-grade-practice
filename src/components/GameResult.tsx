@@ -1,5 +1,7 @@
-import type { ReactNode } from 'react'
+import { useEffect, type ReactNode } from 'react'
+import { useFx } from '../lib/soundContext'
 import { ConfettiBurst } from './ConfettiBurst'
+import { StarRow } from './PlayFeedback'
 
 type Props = {
   stars: number
@@ -27,6 +29,11 @@ export function GameResult({
   onRetry,
   children,
 }: Props) {
+  const { play } = useFx()
+  // 有拿到星星才放音效
+  useEffect(() => {
+    if (stars > 0) play('star')
+  }, [stars, play])
   const showNextMode = !stageCleared && stars >= 2 && Boolean(onNextMode)
   const showNextStage = stageCleared && Boolean(onNextStage)
 
@@ -46,12 +53,10 @@ export function GameResult({
         >
           小老師給星星
         </p>
-        <div
+        <StarRow
+          stars={stars}
           className={`stars result-stars${stageCleared ? ' result-stars--pop' : ''}`}
-        >
-          {'★'.repeat(stars)}
-          {'☆'.repeat(Math.max(0, 3 - stars))}
-        </div>
+        />
         {stageCleared ? (
           <>
             <p className="prompt result-congrats">恭喜過關！</p>

@@ -27,7 +27,7 @@ function matchItem(l: TwLesson, n = 4): PlayItem | null {
     steps: [
       {
         kind: 'match',
-        prompt: '連連看：先點臺語語詞，再點對的圖。',
+        prompt: '連連看：把臺語語詞和對的圖連起來。',
         left: words.map((w) => w.tw),
         right: right.map((w) => w.emoji),
         rightLabels: right.map((w) => `${w.emoji}${w.zh}`),

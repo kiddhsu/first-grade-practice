@@ -1,3 +1,4 @@
+import { useFx } from '../lib/soundContext'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ChoiceGrid } from '../components/ChoiceGrid'
@@ -206,6 +207,7 @@ function LegacyCard({
   isLast: boolean
   onDone: (ok: boolean) => void
 }) {
+  const fx = useFx()
   const [locked, setLocked] = useState(false)
   const [feedback, setFeedback] = useState('')
   const [needContinue, setNeedContinue] = useState(false)
@@ -229,6 +231,7 @@ function LegacyCard({
         isCorrect={(c) => c === q.answer}
         onPick={(_c, ok) => {
           touchSession()
+          fx.play(ok ? 'ok' : 'wrong')
           setLocked(true)
           if (ok) {
             setFeedback('算對了！給你拍拍手')
@@ -259,6 +262,7 @@ function PlayCard({
   isLast: boolean
   onDone: (ok: boolean) => void
 }) {
+  const fx = useFx()
   const [si, setSi] = useState(0)
   const [phase, setPhase] = useState<'answer' | 'ok' | 'wrong'>('answer')
   const anyWrong = useRef(false)
@@ -302,6 +306,7 @@ function PlayCard({
         onAnswer={(ok) => {
           if (phase !== 'answer') return
           touchSession()
+          fx.play(ok ? 'ok' : 'wrong')
           if (ok) {
             setPhase('ok')
             timer.current = window.setTimeout(next, 900)

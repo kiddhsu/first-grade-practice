@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
-import { stepsFor, type ExamQuestion } from '../../content/exam-g1-math-final/questions'
+import { examPath } from '../../content/exams'
+import { stepsFor, type ExamDef, type ExamQuestion } from '../../content/exam/types'
 import { EXAM_BADGE_SCORE } from '../../lib/examProgress'
 import { ConfettiBurst } from '../ConfettiBurst'
 import { ExamBadge } from './ExamBadge'
@@ -13,6 +14,7 @@ export type MockRecord = {
 }
 
 type Props = {
+  exam: ExamDef
   stageName: string
   questions: ExamQuestion[]
   records: MockRecord[]
@@ -26,6 +28,7 @@ type Props = {
 
 /** 模擬考：成績單＋考卷檢討（錯的題目排前面並展開） */
 export function ExamMockReport({
+  exam,
   stageName,
   questions,
   records,
@@ -61,13 +64,13 @@ export function ExamMockReport({
         </p>
         <p className="muted exam-report__best">
           {isNewBest ? '新的最高分！' : `最高分 ${best} 分`}
-          {passed ? '　這一關達到勇者標準 ✓' : `　${EXAM_BADGE_SCORE} 分以上就達標`}
+          {passed ? '　這一關達標 ✓' : `　${EXAM_BADGE_SCORE} 分以上就達標`}
         </p>
 
         {badgeJustEarned && (
           <div className="exam-report__badge">
-            <ExamBadge earned size="lg" />
-            <p>恭喜拿到「期末考勇者徽章」！</p>
+            <ExamBadge earned size="lg" name={exam.badge.name} char={exam.badge.char} />
+            <p>恭喜拿到「{exam.badge.name}」！</p>
           </div>
         )}
 
@@ -149,7 +152,7 @@ export function ExamMockReport({
           </div>
 
           {!allOk && (
-            <Link className="btn btn-primary exam-review__redo" to={`/exam/q/${q.no}`}>
+            <Link className="btn btn-primary exam-review__redo" to={examPath(exam, `/q/${q.no}`)}>
               再練一次這題
             </Link>
           )}

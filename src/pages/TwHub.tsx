@@ -75,6 +75,13 @@ export function TwHub() {
           )
         })}
       </section>
+      <p className="credit-note">
+        臺語語音：
+        <a href="https://hapsing.ithuan.tw" target="_blank" rel="noreferrer">
+          意傳科技「媠聲」
+        </a>
+        語音合成（CC BY-SA 4.0）
+      </p>
     </>
   )
 }

@@ -1,0 +1,35 @@
+import type { ExamEvent } from './types'
+
+const DAY_MS = 24 * 60 * 60 * 1000
+const TW_OFFSET_MS = 8 * 60 * 60 * 1000
+
+/** 台灣時間的日曆日序號（同一天回傳同一個數） */
+function twDayIndex(ms: number) {
+  return Math.floor((ms + TW_OFFSET_MS) / DAY_MS)
+}
+
+export function isExamEventOpen(event: ExamEvent, now = Date.now()) {
+  return now >= Date.parse(event.startsAt) && now <= Date.parse(event.endsAt)
+}
+
+/** 距離考試還有幾個日曆日（12/22 → 1/7 為 16；最後練習日 1/6 為 1） */
+export function examDaysToExam(event: ExamEvent, now = Date.now()) {
+  return Math.max(0, twDayIndex(Date.parse(event.examAt)) - twDayIndex(now))
+}
+
+/** 倒數文字：最後一天改說「明天就考試」 */
+export function examCountdownLabel(event: ExamEvent, now = Date.now()) {
+  const days = examDaysToExam(event, now)
+  if (days <= 1) return '明天就期末考！'
+  return `期末考倒數 ${days} 天`
+}
+
+function mdLabel(iso: string) {
+  const d = new Date(Date.parse(iso) + TW_OFFSET_MS)
+  return `${d.getUTCMonth() + 1}/${d.getUTCDate()}`
+}
+
+/** 最後練習日，如「1/6」 */
+export function examLastDayLabel(event: ExamEvent) {
+  return mdLabel(event.endsAt)
+}

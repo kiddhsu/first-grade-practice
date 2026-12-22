@@ -1,4 +1,4 @@
-import type { ExamStep } from '../exam-g1-math-final/questions'
+import type { ExamStep } from '../exam/types'
 
 /** 新版玩法的一題：可以有情境說明＋1～2 個小步驟 */
 export type PlayItem = {

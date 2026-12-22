@@ -5,11 +5,17 @@ import { PlayRunner } from '../components/PlayRunner'
 import { getTwLesson } from '../content/taiwanese-jenpin-g1/lessons'
 import { buildTwPlayRound } from '../content/tw-play'
 import { starsFromCorrect } from '../lib/progress'
+import { hasTwAudio, playTw } from '../lib/twAudio'
 import { getNextTwModePath } from '../lib/modeNav'
 import { getTwMode } from '../lib/twModes'
 import { addTwStars, clearTwWrong, getTwLessonProgress, markTwWrong } from '../lib/twProgress'
 import { twReviewQuestion } from '../lib/twQuestions'
 import { getNextTwLessonPath, isStageCleared, isTwLessonUnlocked } from '../lib/unlock'
+
+/** 連連看、排順序、分類箱點到臺語詞就念（放在元件外，函式才不會每次重建） */
+function sayTw(word: string) {
+  if (hasTwAudio(word)) playTw(word)
+}
 
 /** 閩南語新版玩法：看圖連連看、生活怎麼說、主題小遊戲 */
 export function TwPlayGame() {
@@ -46,6 +52,19 @@ export function TwPlayGame() {
       title={mode.title}
       backTo={`/tw/${id}`}
       round={round}
+      wordVoice={sayTw}
+      voiceFor={(item, si) => {
+        const step = item.steps[si]
+        // 問「這個臺語詞是什麼」：題目一出來就念
+        if (/^(tap|mean)-/.test(item.id) && item.wrongTw && hasTwAudio(item.wrongTw.tw)) {
+          return { word: item.wrongTw.tw, when: 'before' }
+        }
+        // 答案是臺語詞（情境、國語換臺語、看圖說臺語）：作答後再念，才不會洩題
+        if (step?.kind === 'choice' && /^(scene|say|pic)-/.test(item.id) && hasTwAudio(step.answer)) {
+          return { word: step.answer, when: 'after' }
+        }
+        return null
+      }}
       onWrong={(item) => {
         if (!item.wrongTw) return
         const q = twReviewQuestion(item.wrongTw.lessonId, item.wrongTw.tw)

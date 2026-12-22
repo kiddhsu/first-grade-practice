@@ -24,6 +24,7 @@ declare module 'hanzi-writer' {
     outlineColor?: string
     drawingColor?: string
     drawingWidth?: number
+    highlightColor?: string
     showOutline?: boolean
     showCharacter?: boolean
     strokeAnimationSpeed?: number
@@ -31,7 +32,9 @@ declare module 'hanzi-writer' {
     charDataLoader?: (
       char: string,
       onComplete: (data: unknown) => void,
+      onError?: (err?: unknown) => void,
     ) => void
+    onLoadCharDataError?: (reason?: unknown) => void
   }
 
   export default class HanziWriter {
@@ -43,7 +46,9 @@ declare module 'hanzi-writer' {
     quiz(options?: {
       onComplete?: (result: { totalMistakes: number }) => void
       onCorrectStroke?: () => void
-      onMistake?: () => void
+      onMistake?: (data: { strokeNum: number; mistakesOnStroke: number; totalMistakes: number }) => void
+      /** 同一筆錯幾次後提示下一筆（false：不提示） */
+      showHintAfterMisses?: number | false
     }): void
     animateCharacter(options?: { onComplete?: () => void }): void
     hideCharacter(): void

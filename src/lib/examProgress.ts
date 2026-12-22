@@ -1,18 +1,19 @@
-import {
-  EXAM_STAGES,
-  getStageQuestions,
-} from '../content/exam-g1-math-final/questions'
-import { EXAM_EVENT } from '../content/exam-g1-math-final/event'
+import { getStageQuestions } from '../content/exams'
+import type { ExamDef } from '../content/exam/types'
 import { loadProgress, saveProgress, starsFromCorrect } from './progress'
 
-const prefix = `exam:${EXAM_EVENT.id}`
+/**
+ * 期末考進度：存在 progress 的 stars 裡，key 是 exam:<event.id>:…
+ * 數學一上為 exam:g1-math-final-2026:…（拆成多份考試前就是這個格式，不要改）
+ */
+const prefix = (exam: ExamDef) => `exam:${exam.event.id}`
 
-export function examQuestionKey(no: number) {
-  return `${prefix}:q${no}`
+export function examQuestionKey(exam: ExamDef, no: number) {
+  return `${prefix(exam)}:q${no}`
 }
 
-export function examStageKey(level: number) {
-  return `${prefix}:stage${level}`
+export function examStageKey(exam: ExamDef, level: number) {
+  return `${prefix(exam)}:stage${level}`
 }
 
 function clampStars(n: number) {
@@ -20,35 +21,35 @@ function clampStars(n: number) {
 }
 
 /** 每題依「一次就答對的小題數」換算星星，覆蓋為最新成績 */
-export function saveExamQuestion(no: number, correct: number, total: number) {
+export function saveExamQuestion(exam: ExamDef, no: number, correct: number, total: number) {
   const state = loadProgress()
   const stars = clampStars(starsFromCorrect(correct, total))
-  state.stars[examQuestionKey(no)] = stars
+  state.stars[examQuestionKey(exam, no)] = stars
   saveProgress(state)
   return stars
 }
 
-export function saveExamStage(level: number, correct: number, total: number) {
+export function saveExamStage(exam: ExamDef, level: number, correct: number, total: number) {
   const state = loadProgress()
   const stars = clampStars(starsFromCorrect(correct, total))
-  state.stars[examStageKey(level)] = stars
+  state.stars[examStageKey(exam, level)] = stars
   saveProgress(state)
   return stars
 }
 
-export function getExamQuestionStars(no: number) {
+export function getExamQuestionStars(exam: ExamDef, no: number) {
   const state = loadProgress()
-  const key = examQuestionKey(no)
+  const key = examQuestionKey(exam, no)
   return {
     played: Object.prototype.hasOwnProperty.call(state.stars, key),
     stars: state.stars[key] ?? 0,
   }
 }
 
-export function getExamStageProgress(level: number) {
-  const qs = getStageQuestions(level).map((q) => ({
+export function getExamStageProgress(exam: ExamDef, level: number) {
+  const qs = getStageQuestions(exam, level).map((q) => ({
     no: q.no,
-    ...getExamQuestionStars(q.no),
+    ...getExamQuestionStars(exam, q.no),
   }))
   return {
     questions: qs,
@@ -58,26 +59,26 @@ export function getExamStageProgress(level: number) {
   }
 }
 
-export function getExamOverall() {
-  const stages = EXAM_STAGES.map((s) => getExamStageProgress(s.level))
+export function getExamOverall(exam: ExamDef) {
+  const stages = exam.stages.map((s) => getExamStageProgress(exam, s.level))
   const done = stages.reduce((n, s) => n + s.done, 0)
   const total = stages.reduce((n, s) => n + s.total, 0)
   const stars = stages.reduce((n, s) => n + s.stars, 0)
   return { done, total, stars, maxStars: total * 3 }
 }
 
-export function isExamAllPlayed() {
-  const { done, total } = getExamOverall()
+export function isExamAllPlayed(exam: ExamDef) {
+  const { done, total } = getExamOverall(exam)
   return done >= total
 }
 
-/* ───────── 模擬考與徽章 ───────── */
+/* ───────── 模擬考與獎狀 ───────── */
 
-/** 拿徽章的門檻：三關模擬考都要達到這個分數 */
+/** 拿獎狀的門檻：三關模擬考都要達到這個分數 */
 export const EXAM_BADGE_SCORE = 90
 
-export function examMockKey(level: number) {
-  return `${prefix}:mock${level}`
+export function examMockKey(exam: ExamDef, level: number) {
+  return `${prefix(exam)}:mock${level}`
 }
 
 /** 小題答對比例換成 100 分制 */
@@ -87,9 +88,9 @@ export function mockScore(correct: number, total: number) {
 }
 
 /** 記錄模擬考成績，只保留最高分；回傳 { best, isNewBest } */
-export function saveExamMock(level: number, score: number) {
+export function saveExamMock(exam: ExamDef, level: number, score: number) {
   const state = loadProgress()
-  const key = examMockKey(level)
+  const key = examMockKey(exam, level)
   const prev = Object.prototype.hasOwnProperty.call(state.stars, key)
     ? state.stars[key]
     : null
@@ -99,26 +100,26 @@ export function saveExamMock(level: number, score: number) {
   return { best, isNewBest: prev == null || score > prev }
 }
 
-export function getExamMockBest(level: number): number | null {
+export function getExamMockBest(exam: ExamDef, level: number): number | null {
   const state = loadProgress()
-  const key = examMockKey(level)
+  const key = examMockKey(exam, level)
   return Object.prototype.hasOwnProperty.call(state.stars, key)
     ? state.stars[key]
     : null
 }
 
-/** 三關模擬考都達標就拿到徽章 */
-export function hasExamBadge() {
-  return EXAM_STAGES.every((s) => {
-    const best = getExamMockBest(s.level)
+/** 三關模擬考都達標就拿到獎狀 */
+export function hasExamBadge(exam: ExamDef) {
+  return exam.stages.every((s) => {
+    const best = getExamMockBest(exam, s.level)
     return best != null && best >= EXAM_BADGE_SCORE
   })
 }
 
-export function examBadgeProgress() {
-  const passed = EXAM_STAGES.filter((s) => {
-    const best = getExamMockBest(s.level)
+export function examBadgeProgress(exam: ExamDef) {
+  const passed = exam.stages.filter((s) => {
+    const best = getExamMockBest(exam, s.level)
     return best != null && best >= EXAM_BADGE_SCORE
   }).length
-  return { passed, total: EXAM_STAGES.length }
+  return { passed, total: exam.stages.length }
 }

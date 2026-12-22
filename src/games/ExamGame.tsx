@@ -1,6 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { GameResult } from '../components/GameResult'
+import { OkFeedback, StageMotion, StarRow, WrongFeedback } from '../components/PlayFeedback'
+import { SoundToggle } from '../components/SoundProvider'
+import { useFx } from '../lib/soundContext'
 import { ExamClosed } from '../components/exam/ExamClosed'
 import { ExamMockReport, type MockRecord } from '../components/exam/ExamMockReport'
 import {
@@ -9,15 +12,15 @@ import {
   examAnswerText,
   sameEquation,
 } from '../components/exam/ExamSteps'
-import { isExamEventOpen } from '../content/exam-g1-math-final/event'
+import { isExamEventOpen } from '../content/exam/event'
+import { stepsFor, type ExamQuestion } from '../content/exam/types'
 import {
-  EXAM_STAGES,
+  examPath,
+  getExam,
   getExamQuestion,
   getExamStage,
   getStageQuestions,
-  stepsFor,
-  type ExamQuestion,
-} from '../content/exam-g1-math-final/questions'
+} from '../content/exams'
 import {
   hasExamBadge,
   isExamAllPlayed,
@@ -43,20 +46,22 @@ const LEVEL_TAG = { 1: '初級', 2: '中級', 3: '困難' } as const
 
 /** mock：模擬考模式（作答不揭曉，考完一起檢討） */
 export function ExamGame({ mock = false }: { mock?: boolean }) {
-  const { level: levelParam, no: noParam } = useParams()
+  const { examId, level: levelParam, no: noParam } = useParams()
   const navigate = useNavigate()
+  const exam = getExam(examId)
 
   const level = levelParam ? Number(levelParam) : null
   const singleNo = noParam ? Number(noParam) : null
 
   const questions: ExamQuestion[] = useMemo(() => {
-    if (level != null) return getStageQuestions(level)
+    if (!exam) return []
+    if (level != null) return getStageQuestions(exam, level)
     if (singleNo != null) {
-      const q = getExamQuestion(singleNo)
+      const q = getExamQuestion(exam, singleNo)
       return q ? [q] : []
     }
     return []
-  }, [level, singleNo])
+  }, [exam, level, singleNo])
 
   const [qi, setQi] = useState(0)
   const [si, setSi] = useState(0)
@@ -70,6 +75,7 @@ export function ExamGame({ mock = false }: { mock?: boolean }) {
   const totalCorrect = useRef(0)
   const totalSteps = useRef(0)
   const timerRef = useRef<number | null>(null)
+  const fx = useFx()
   const records = useRef<MockRecord[]>([])
 
   // 換關卡時整個重來
@@ -83,7 +89,7 @@ export function ExamGame({ mock = false }: { mock?: boolean }) {
     totalCorrect.current = 0
     totalSteps.current = 0
     records.current = []
-  }, [level, singleNo, mock, attempt])
+  }, [examId, level, singleNo, mock, attempt])
 
   useEffect(
     () => () => {
@@ -92,16 +98,18 @@ export function ExamGame({ mock = false }: { mock?: boolean }) {
     [],
   )
 
-  if (!isExamEventOpen()) return <ExamClosed />
+  if (!exam) return <ExamClosed />
+  if (!isExamEventOpen(exam.event)) return <ExamClosed title={exam.event.title} />
 
-  const stage = level != null ? getExamStage(level) : null
+  const hubPath = examPath(exam)
+  const stage = level != null ? getExamStage(exam, level) : null
   const q = questions[qi]
 
   if (!q || (level != null && !stage) || (mock && level == null)) {
     return (
       <div className="panel empty">
         <p>這一題找不到了。</p>
-        <Link className="btn btn-ghost" to="/exam">
+        <Link className="btn btn-ghost" to={hubPath}>
           回期末考專區
         </Link>
       </div>
@@ -117,20 +125,20 @@ export function ExamGame({ mock = false }: { mock?: boolean }) {
       setPhase('answer')
       return
     }
-    setQStars(saveExamQuestion(q.no, correctSoFar, qSteps.length))
+    setQStars(saveExamQuestion(exam, q.no, correctSoFar, qSteps.length))
     setPhase('tip')
   }
 
   const finishMock = () => {
     if (level == null) return
-    const had = hasExamBadge()
+    const had = hasExamBadge(exam)
     const score = mockScore(totalCorrect.current, totalSteps.current)
-    const { best, isNewBest } = saveExamMock(level, score)
+    const { best, isNewBest } = saveExamMock(exam, level, score)
     setMockResult({
       score,
       best,
       isNewBest,
-      badgeJustEarned: !had && hasExamBadge(),
+      badgeJustEarned: !had && hasExamBadge(exam),
       records: [...records.current],
     })
   }
@@ -161,6 +169,8 @@ export function ExamGame({ mock = false }: { mock?: boolean }) {
       if (prev && sameEquation(prev.given, given)) ok = false
     }
     touchSession()
+    // 模擬考不揭曉對錯，只給「已作答」的輕聲
+    fx.play(mock ? 'tap' : ok ? 'ok' : 'wrong')
     totalSteps.current += 1
     const nextCorrect = qCorrect + (ok ? 1 : 0)
     setQCorrect(nextCorrect)
@@ -189,15 +199,16 @@ export function ExamGame({ mock = false }: { mock?: boolean }) {
       return
     }
     if (level == null) {
-      navigate('/exam')
+      navigate(hubPath)
       return
     }
-    setDoneStars(saveExamStage(level, totalCorrect.current, totalSteps.current))
+    setDoneStars(saveExamStage(exam, level, totalCorrect.current, totalSteps.current))
   }
 
   if (mockResult && stage) {
     return (
       <ExamMockReport
+        exam={exam}
         stageName={stage.name}
         questions={questions}
         records={mockResult.records}
@@ -209,13 +220,13 @@ export function ExamGame({ mock = false }: { mock?: boolean }) {
           window.scrollTo(0, 0)
           setAttempt((n) => n + 1)
         }}
-        onBack={() => navigate('/exam')}
+        onBack={() => navigate(hubPath)}
       />
     )
   }
 
   if (doneStars !== null && level != null) {
-    const nextLevel = EXAM_STAGES.find((s) => s.level === level + 1)
+    const nextLevel = exam.stages.find((s) => s.level === level + 1)
     return (
       <GameResult
         stars={doneStars}
@@ -226,9 +237,9 @@ export function ExamGame({ mock = false }: { mock?: boolean }) {
               ? '很棒！錯的題目回專區再練一次會更穩。'
               : '沒關係，看懂陷阱再挑戰一次就好。'
         }
-        onBack={() => navigate('/exam')}
-        onNextMode={nextLevel ? () => navigate(`/exam/stage/${nextLevel.level}`) : undefined}
-        stageCleared={isExamAllPlayed() && !nextLevel}
+        onBack={() => navigate(hubPath)}
+        onNextMode={nextLevel ? () => navigate(examPath(exam, `/stage/${nextLevel.level}`)) : undefined}
+        stageCleared={isExamAllPlayed(exam) && !nextLevel}
       />
     )
   }
@@ -240,14 +251,15 @@ export function ExamGame({ mock = false }: { mock?: boolean }) {
   return (
     <>
       <div className="top-nav">
-        <Link className="chip" to="/exam">
+        <Link className="chip" to={hubPath}>
           ← 回專區
         </Link>
+        <SoundToggle />
       </div>
 
       <header className="brand brand--quiz brand--exam">
         <p className="exam-kicker">
-          {mock ? '模擬考：作答中不會告訴你對錯，考完一起檢討' : '期末考衝刺營'}
+          {mock ? '模擬考：作答中不會告訴你對錯，考完一起檢討' : exam.event.title}
         </p>
         <h1>{headTitle}</h1>
         {questions.length > 1 && (
@@ -265,10 +277,7 @@ export function ExamGame({ mock = false }: { mock?: boolean }) {
       {phase === 'tip' ? (
         <div className="panel game-stage exam-tip">
           <p className="exam-tip__head">第 {q.no} 題完成！</p>
-          <div className="stars result-stars">
-            {'★'.repeat(qStars)}
-            {'☆'.repeat(3 - qStars)}
-          </div>
+          <StarRow stars={qStars} />
           <p className="muted exam-tip__score">
             一次就答對 {qCorrect} / {qSteps.length} 小題
           </p>
@@ -293,19 +302,22 @@ export function ExamGame({ mock = false }: { mock?: boolean }) {
           </button>
         </div>
       ) : (
-        <div className="panel game-stage exam-stage" key={`${q.no}-${si}`}>
+        <StageMotion className="panel game-stage exam-stage" key={`${q.no}-${si}`}>
           <div className="exam-qhead">
             <span className={`exam-level exam-level--${q.level}`}>{LEVEL_TAG[q.level]}</span>
             <span className="exam-qno">第 {q.no} 題</span>
             <span className="muted exam-unit-tag">{q.unit}</span>
           </div>
           <p className="exam-qtitle">{q.title}</p>
+          {q.passage && <ExamPassage passage={q.passage} highlight={step.highlight} />}
           {q.intro && <p className="exam-intro">{q.intro}</p>}
           {step.context && <p className="exam-intro exam-context">{step.context}</p>}
           <p className="prompt" style={{ whiteSpace: 'pre-line' }}>
             {step.prompt}
           </p>
-          {'visual' in step && step.visual && <ExamVisualView visual={step.visual} />}
+          {'visual' in step && step.visual && (
+            <ExamVisualView visual={step.visual} revealed={!mock && (phase === 'ok' || phase === 'wrong')} />
+          )}
           <ExamStepView
             step={step}
             done={phase !== 'answer'}
@@ -316,10 +328,10 @@ export function ExamGame({ mock = false }: { mock?: boolean }) {
           <p className="muted exam-substep">
             小題 {si + 1} / {qSteps.length}
           </p>
-          {phase === 'ok' && <p className="feedback ok">答對了！</p>}
+          {phase === 'ok' && <OkFeedback />}
           {phase === 'picked' && <p className="feedback exam-picked">已作答，下一題</p>}
           {phase === 'wrong' && (
-            <div className="actions continue-actions exam-wrong">
+            <WrongFeedback>
               <p className="exam-wrong__answer">
                 正確答案：
                 <span style={{ whiteSpace: 'pre-line' }}>{examAnswerText(step)}</span>
@@ -331,10 +343,37 @@ export function ExamGame({ mock = false }: { mock?: boolean }) {
               >
                 看懂了，繼續
               </button>
-            </div>
+            </WrongFeedback>
           )}
-        </div>
+        </StageMotion>
       )}
     </>
+  )
+}
+
+/** 閱讀短文：固定在題目上方（捲動時也看得到），highlight 是這一小題問到的句子 */
+function ExamPassage({
+  passage,
+  highlight,
+}: {
+  passage: { title?: string; text: string }
+  highlight?: string
+}) {
+  const at = highlight ? passage.text.indexOf(highlight) : -1
+  return (
+    <div className="exam-passage">
+      {passage.title && <p className="exam-passage__title">{passage.title}</p>}
+      <p className="exam-passage__text">
+        {at < 0 ? (
+          passage.text
+        ) : (
+          <>
+            {passage.text.slice(0, at)}
+            <mark>{highlight}</mark>
+            {passage.text.slice(at + highlight!.length)}
+          </>
+        )}
+      </p>
+    </div>
   )
 }

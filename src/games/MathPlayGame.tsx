@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
 import { GameResult } from '../components/GameResult'
+import { OkFeedback, StageMotion, WrongFeedback } from '../components/PlayFeedback'
+import { SoundToggle } from '../components/SoundProvider'
+import { useFx } from '../lib/soundContext'
 import {
   ExamStepView,
   ExamVisualView,
@@ -40,6 +43,7 @@ export function MathPlayGame() {
   const correct = useRef(0)
   const total = useRef(0)
   const timerRef = useRef<number | null>(null)
+  const fx = useFx()
 
   // 換單元／玩法時重新出一輪
   useEffect(() => {
@@ -129,6 +133,7 @@ export function MathPlayGame() {
     if (phase !== 'answer') return
     touchSession()
     total.current += 1
+    fx.play(ok ? 'ok' : 'wrong')
     if (ok) {
       correct.current += 1
       setPhase('ok')
@@ -156,6 +161,7 @@ export function MathPlayGame() {
         <Link className="chip" to={`/math/${unit.unitId}`}>
           ← 回選單
         </Link>
+        <SoundToggle />
       </div>
       <header className="brand brand--quiz">
         <h1>{mode.title}</h1>
@@ -164,7 +170,7 @@ export function MathPlayGame() {
           {item.steps.length > 1 ? `　小題 ${si + 1} / ${item.steps.length}` : ''}
         </p>
       </header>
-      <div className="panel game-stage play-stage" key={`${item.id}-${si}`}>
+      <StageMotion className="panel game-stage play-stage" key={`${item.id}-${si}`}>
         {item.intro && <p className="play-intro">{item.intro}</p>}
         {step.context && <p className="play-intro">{step.context}</p>}
         <p className="prompt" style={{ whiteSpace: 'pre-line' }}>
@@ -177,9 +183,9 @@ export function MathPlayGame() {
           result={phase === 'ok' ? 'ok' : phase === 'wrong' ? 'wrong' : null}
           onAnswer={onAnswer}
         />
-        {phase === 'ok' && <p className="feedback ok">答對了！</p>}
+        {phase === 'ok' && <OkFeedback />}
         {phase === 'wrong' && (
-          <div className="actions continue-actions exam-wrong">
+          <WrongFeedback>
             <p className="exam-wrong__answer">
               正確答案：
               <span style={{ whiteSpace: 'pre-line' }}>{examAnswerText(step)}</span>
@@ -187,9 +193,9 @@ export function MathPlayGame() {
             <button type="button" className="btn btn-primary" onClick={next}>
               看懂了，繼續
             </button>
-          </div>
+          </WrongFeedback>
         )}
-      </div>
+      </StageMotion>
     </>
   )
 }

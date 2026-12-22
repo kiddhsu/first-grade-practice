@@ -1,3 +1,4 @@
+import { useFx } from '../lib/soundContext'
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ChoiceGrid } from '../components/ChoiceGrid'
@@ -54,6 +55,7 @@ function buildReviewPool(): TwQuestion[] {
 export function TwReview() {
   const pool = useMemo(() => buildReviewPool(), [])
   const [index, setIndex] = useState(0)
+  const fx = useFx()
   const [score, setScore] = useState(0)
   const [locked, setLocked] = useState(false)
   const [done, setDone] = useState(pool.length === 0)
@@ -119,6 +121,7 @@ export function TwReview() {
           isCorrect={(c) => c === current.answer}
           onPick={(_c, ok) => {
             touchSession()
+            fx.play(ok ? 'ok' : 'wrong')
             setLocked(true)
             if (ok) {
               clearTwWrong(current.id)

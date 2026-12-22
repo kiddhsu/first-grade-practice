@@ -3,7 +3,12 @@ import { Link } from 'react-router-dom'
 import type { PlayItem, PlayRound } from '../content/math-play/types'
 import { touchSession } from '../lib/progress'
 import { speak } from '../lib/speech'
+import { useFx } from '../lib/soundContext'
+import { AFTER_OK_DELAY, playTw, playTwIntro } from '../lib/twAudio'
+import { WordVoiceContext } from '../lib/wordVoice'
 import { ExamStepView, ExamVisualView, examAnswerText } from './exam/ExamSteps'
+import { OkFeedback, StageMotion, WrongFeedback } from './PlayFeedback'
+import { SoundToggle } from './SoundProvider'
 
 type Phase = 'answer' | 'ok' | 'wrong'
 
@@ -19,10 +24,17 @@ type Props = {
   onFinish: (correct: number, total: number) => number
   /** 結果畫面（已附上「這輪我學會了」，放在 children） */
   renderResult: (r: { stars: number; correct: number; total: number }, learn: ReactNode) => ReactNode
+  /**
+   * 這一步要念的臺語語音（閩南語用）
+   * before：題目一出來就念（問的就是這個詞）；after：作答後才念（答案是這個詞，先念會洩題）
+   */
+  voiceFor?: (item: PlayItem, stepIndex: number) => { word: string; when: 'before' | 'after' } | null
+  /** 連連看、排順序、分類箱裡點到一個詞就念（閩南語用）；要是穩定的函式 */
+  wordVoice?: (word: string) => void
 }
 
 /** 國語／閩南語新版玩法共用：一題可有多個小步驟，題目會念給孩子聽 */
-export function PlayRunner({ title, backTo, round, onWrong, onItemDone, onFinish, renderResult }: Props) {
+export function PlayRunner({ title, backTo, round, onWrong, onItemDone, onFinish, renderResult, voiceFor, wordVoice }: Props) {
   const [ii, setIi] = useState(0)
   const [si, setSi] = useState(0)
   const [phase, setPhase] = useState<Phase>('answer')
@@ -31,6 +43,7 @@ export function PlayRunner({ title, backTo, round, onWrong, onItemDone, onFinish
   const total = useRef(0)
   const itemWrong = useRef(false)
   const timerRef = useRef<number | null>(null)
+  const fx = useFx()
 
   useEffect(
     () => () => {
@@ -41,9 +54,22 @@ export function PlayRunner({ title, backTo, round, onWrong, onItemDone, onFinish
 
   const item = round.items[ii]
   const step = item?.steps[si]
+  const voice = item && step ? (voiceFor?.(item, si) ?? null) : null
+  const voiceWord = voice?.word
+  const voiceBefore = voice?.when === 'before'
+  const answering = phase === 'answer'
+  // 題目出現：問的是臺語詞，就等畫面滑進來再念兩次；孩子一作答，還沒念的就不念了
   useEffect(() => {
+    if (!answering) return
+    if (voiceWord && voiceBefore) return playTwIntro(voiceWord)
     if (step?.speak) speak(step.speak, 0.75)
-  }, [step])
+  }, [step, voiceWord, voiceBefore, answering])
+  // 答對：等「叮！」響完再念一次臺語，把答案和聲音連在一起（答錯不自動念，讓孩子先看正確答案）
+  useEffect(() => {
+    if (phase !== 'ok' || !voiceWord) return
+    const t = window.setTimeout(() => playTw(voiceWord), AFTER_OK_DELAY)
+    return () => window.clearTimeout(t)
+  }, [phase, voiceWord])
 
   if (result) {
     return renderResult(
@@ -82,10 +108,12 @@ export function PlayRunner({ title, backTo, round, onWrong, onItemDone, onFinish
     if (phase !== 'answer') return
     touchSession()
     total.current += 1
+    fx.play(ok ? 'ok' : 'wrong')
     if (ok) {
       correct.current += 1
       setPhase('ok')
-      timerRef.current = window.setTimeout(next, 900)
+      // 答對後要念臺語的，多停一下讓孩子聽完
+      timerRef.current = window.setTimeout(next, voice ? AFTER_OK_DELAY + 1400 : 900)
     } else {
       itemWrong.current = true
       onWrong?.(item)
@@ -99,6 +127,7 @@ export function PlayRunner({ title, backTo, round, onWrong, onItemDone, onFinish
         <Link className="chip" to={backTo}>
           ← 回選單
         </Link>
+        <SoundToggle />
       </div>
       <header className="brand brand--quiz">
         <h1>{title}</h1>
@@ -107,13 +136,21 @@ export function PlayRunner({ title, backTo, round, onWrong, onItemDone, onFinish
           {item.steps.length > 1 ? `　小題 ${si + 1} / ${item.steps.length}` : ''}
         </p>
       </header>
-      <div className="panel game-stage play-stage" key={`${item.id}-${si}`}>
+      <WordVoiceContext.Provider value={wordVoice ?? null}>
+      <StageMotion className="panel game-stage play-stage" key={`${item.id}-${si}`}>
         {item.intro && <p className="play-intro">{item.intro}</p>}
         {step.context && <p className="play-intro">{step.context}</p>}
         <p className="prompt" style={{ whiteSpace: 'pre-line' }}>
-          {step.prompt}
+          {voice && voiceBefore ? <PromptWithWord prompt={step.prompt} word={voice.word} /> : step.prompt}
         </p>
-        {step.speak && (
+        {voice && voiceBefore && (
+          <div className="actions">
+            <button type="button" className="btn btn-sun" onClick={() => playTw(voice.word)}>
+              🔊 再聽一次
+            </button>
+          </div>
+        )}
+        {step.speak && !(voice && voiceBefore) && (
           <div className="actions">
             <button type="button" className="btn btn-sun" onClick={() => speak(step.speak!, 0.75)}>
               🔊 再聽一次
@@ -127,19 +164,41 @@ export function PlayRunner({ title, backTo, round, onWrong, onItemDone, onFinish
           result={phase === 'answer' ? null : phase}
           onAnswer={onAnswer}
         />
-        {phase === 'ok' && <p className="feedback ok">答對了！</p>}
+        {phase === 'ok' && <OkFeedback />}
         {phase === 'wrong' && (
-          <div className="actions continue-actions exam-wrong">
+          <WrongFeedback>
             <p className="exam-wrong__answer">
               正確答案：
               <span style={{ whiteSpace: 'pre-line' }}>{examAnswerText(step)}</span>
             </p>
+            {voice && (
+              <button type="button" className="btn btn-sun" onClick={() => playTw(voice.word)}>
+                🔊 聽臺語「{voice.word}」
+              </button>
+            )}
             <button type="button" className="btn btn-primary" onClick={next}>
               看懂了，繼續
             </button>
-          </div>
+          </WrongFeedback>
         )}
-      </div>
+      </StageMotion>
+      </WordVoiceContext.Provider>
+    </>
+  )
+}
+
+/** 題目裡的臺語詞（例如「阿公」）可以點，點了就念 */
+function PromptWithWord({ prompt, word }: { prompt: string; word: string }) {
+  const mark = `「${word}」`
+  const at = prompt.indexOf(mark)
+  if (at < 0) return <>{prompt}</>
+  return (
+    <>
+      {prompt.slice(0, at)}「
+      <button type="button" className="prompt-word" onClick={() => playTw(word)} aria-label={`聽臺語「${word}」`}>
+        {word}
+      </button>
+      」{prompt.slice(at + mark.length)}
     </>
   )
 }
