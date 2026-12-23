@@ -1484,6 +1484,47 @@ button.profile-name {
   animation: result-stars 0.55s var(--ease-pop) both;
 }
 
+/* 結算星星的閃光：星星右上角一閃 */
+.star-glint {
+  position: absolute;
+  top: -0.2em;
+  right: -0.25em;
+  font-size: 0.5em;
+  line-height: 1;
+  color: #fff7cc;
+  text-shadow: 0 0 6px #ffd84d, 0 0 12px #ffb800;
+  pointer-events: none;
+}
+
+/* 三顆星全拿：往外噴的小火花 */
+.star-spark {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  font-size: 0.45em;
+  line-height: 1;
+  color: #ffd84d;
+  text-shadow: 0 0 6px #ffcf33;
+  pointer-events: none;
+  opacity: 0;
+  animation: star-spark 0.7s ease-out var(--delay, 0s) both;
+}
+
+@keyframes star-spark {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.4);
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    /* --dx／--dy 以火花自己的字級（0.45em）計算，換回星星大小要除以 0.45 */
+    transform: translate(calc(-50% + var(--dx) / 0.45), calc(-50% + var(--dy) / 0.45)) scale(1);
+  }
+}
+
 @keyframes result-in {
   from {
     opacity: 0;
