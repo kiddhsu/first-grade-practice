@@ -2871,6 +2871,8 @@ text.exam-clock__q {
   font-weight: 900;
   line-height: 1;
   color: var(--exam-deep);
+  font-variant-numeric: tabular-nums;
+  transition: color 0.4s ease;
   animation: result-congrats-pop 0.6s var(--ease-pop) both;
 }
 
@@ -2903,6 +2905,23 @@ text.exam-clock__q {
 
 .exam-report__badge p {
   margin: 0;
+}
+
+.exam-report__badge-title {
+  font-size: 1.25rem;
+}
+
+/* 只給螢幕閱讀器讀 */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 .exam-report__sheet {

@@ -1,4 +1,8 @@
+import { motion, useReducedMotion } from 'motion/react'
+import { useCallback, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { CountUp } from '../CountUp'
+import { PopText } from '../PopText'
 import { examPath } from '../../content/exams'
 import { stepsFor, type ExamDef, type ExamQuestion } from '../../content/exam/types'
 import { EXAM_BADGE_SCORE } from '../../lib/examProgress'
@@ -47,10 +51,14 @@ export function ExamMockReport({
   const wrongRows = rows.filter((r) => !r.allOk)
   const okRows = rows.filter((r) => r.allOk)
   const passed = score >= EXAM_BADGE_SCORE
+  const reduce = useReducedMotion()
+  // 分數跳完才揭曉：達標顏色、獎狀、撒花
+  const [counted, setCounted] = useState(false)
+  const reveal = useCallback(() => setCounted(true), [])
 
   return (
     <>
-      {badgeJustEarned && (
+      {badgeJustEarned && counted && (
         <div className="celebrate-overlay" aria-hidden>
           <ConfettiBurst />
         </div>
@@ -58,8 +66,8 @@ export function ExamMockReport({
 
       <div className="panel game-stage exam-report">
         <p className="exam-kicker">{stageName}・模擬考成績單</p>
-        <p className={`exam-report__score${passed ? ' exam-report__score--pass' : ''}`}>
-          {score}
+        <p className={`exam-report__score${passed && counted ? ' exam-report__score--pass' : ''}`}>
+          <CountUp to={score} onDone={reveal} />
           <small>分</small>
         </p>
         <p className="muted exam-report__best">
@@ -67,11 +75,18 @@ export function ExamMockReport({
           {passed ? '　這一關達標 ✓' : `　${EXAM_BADGE_SCORE} 分以上就達標`}
         </p>
 
-        {badgeJustEarned && (
-          <div className="exam-report__badge">
+        {badgeJustEarned && counted && (
+          <motion.div
+            className="exam-report__badge"
+            initial={reduce ? false : { opacity: 0, scale: 0.6, rotate: -6 }}
+            animate={{ opacity: 1, scale: 1, rotate: 0 }}
+            transition={{ type: 'spring', stiffness: 260, damping: 14 }}
+          >
             <ExamBadge earned size="lg" name={exam.badge.name} char={exam.badge.char} />
-            <p>恭喜拿到「{exam.badge.name}」！</p>
-          </div>
+            <p className="exam-report__badge-title">
+              <PopText text={`恭喜拿到「${exam.badge.name}」！`} delay={0.35} />
+            </p>
+          </motion.div>
         )}
 
         <ol className="exam-report__sheet">
