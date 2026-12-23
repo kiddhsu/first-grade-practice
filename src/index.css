@@ -3541,15 +3541,21 @@ text.exam-clock__q {
   color: #fff;
 }
 
+.play-punct {
+  container-type: inline-size;
+}
+
+/* 平常就是一句完整的話；整句擺一行，太長時字自動縮小 */
 .play-punct__line {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  row-gap: 8px;
   padding: 12px 8px;
   border-radius: var(--radius);
   background: #fff;
   box-shadow: 2px 3px 0 rgba(42, 36, 56, 0.08);
+  /* 每個字約 1em＋位置 0.45em，再留一個標點的寬度；最小 18px，真的放不下才換行 */
+  font-size: max(18px, min(1.7rem, calc((100cqi - 16px) / (var(--n) * 1.45 + 0.6))));
 }
 
 .play-punct__unit {
@@ -3558,45 +3564,71 @@ text.exam-clock__q {
 }
 
 .play-punct__char {
-  font-size: 1.7rem;
   font-weight: 700;
+  line-height: 1.6;
 }
 
-.play-punct__gap {
-  width: 28px;
-  height: 40px;
-  margin: 0 1px;
+/* 字和字中間的位置：選了標點才浮出小圓點 */
+.play-punct__slot {
+  position: relative;
+  width: 0.45em;
+  min-height: 1.8em;
   padding: 0;
-  border: 2px dashed rgba(91, 159, 217, 0.45);
+  border: 0;
   border-radius: 8px;
   background: transparent;
-  font-size: 1.5rem;
+  color: var(--exam);
+  font: inherit;
   font-weight: 900;
+  cursor: default;
+  transition: width 0.15s;
+}
+
+/* 點的範圍比看起來大 */
+.play-punct__slot::after {
+  content: '';
+  position: absolute;
+  inset: -6px -0.3em;
+}
+
+.play-punct__slot--open {
   cursor: pointer;
 }
 
-.play-punct__gap:disabled {
-  cursor: default;
+.play-punct__slot--open:not(.play-punct__slot--on)::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0.28em;
+  height: 0.28em;
+  border-radius: 50%;
+  background: rgba(91, 159, 217, 0.55);
+  translate: -50% -50%;
 }
 
-.play-punct__gap--on {
-  border-style: solid;
-  border-color: var(--exam);
+.play-punct__slot--on,
+.play-punct__slot--answer {
+  width: 1em;
 }
 
-.play-punct__gap--ok {
-  border-color: var(--ok);
+.play-punct__slot--on {
+  background: rgba(91, 159, 217, 0.14);
+}
+
+.play-punct__slot--ok {
+  color: var(--ok);
   background: var(--mint-soft);
 }
 
-.play-punct__gap--wrong {
-  border-color: var(--danger);
+.play-punct__slot--wrong {
+  color: var(--danger);
   background: var(--danger-soft);
 }
 
-.play-punct__gap--answer {
-  border-color: var(--ok);
+.play-punct__slot--answer {
   color: var(--ok);
+  background: var(--mint-soft);
 }
 
 .stroke-word {

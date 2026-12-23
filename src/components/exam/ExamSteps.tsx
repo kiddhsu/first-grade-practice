@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
 import { useFx } from '../../lib/soundContext'
 import { useWordVoice } from '../../lib/wordVoice'
 import { ChoiceGrid } from '../ChoiceGrid'
@@ -1146,15 +1146,20 @@ function MatchStep({ step, done, onAnswer }: StepProps<'match'>) {
 
 function PunctPlaceStep({ step, done, result, onAnswer }: StepProps<'punctPlace'>) {
   const [mark, setMark] = useState<string | null>(null)
+  /** 先放上去（還沒交卷），可以再移動，按「確定」才算 */
   const [at, setAt] = useState<number | null>(null)
   const chars = [...step.text]
-  const gap = (i: number) => {
-    const placed = at === i && mark
+  const placing = !done && mark != null
+  const slot = (i: number) => {
+    const showAnswer = result === 'wrong' && i === step.at
+    // 答錯時正解優先顯示（放對位置但選錯標點，也要看得到正確的標點）
+    const placed = at === i && mark && !showAnswer ? mark : null
     const cls = [
-      'play-punct__gap',
-      placed ? 'play-punct__gap--on' : '',
-      placed && result ? `play-punct__gap--${result}` : '',
-      result === 'wrong' && i === step.at ? 'play-punct__gap--answer' : '',
+      'play-punct__slot',
+      placing ? 'play-punct__slot--open' : '',
+      placed ? 'play-punct__slot--on' : '',
+      placed && result ? `play-punct__slot--${result}` : '',
+      showAnswer ? 'play-punct__slot--answer' : '',
     ]
       .filter(Boolean)
       .join(' ')
@@ -1163,26 +1168,33 @@ function PunctPlaceStep({ step, done, result, onAnswer }: StepProps<'punctPlace'
         key={`g${i}`}
         type="button"
         className={cls}
-        disabled={done || !mark}
-        aria-label={i === chars.length ? '放在句子最後' : `放在「${chars[i - 1]}」後面`}
-        onClick={() => {
-          if (!mark) return
-          setAt(i)
-          onAnswer(i === step.at && mark === step.mark, `${step.text.slice(0, i)}${mark}${step.text.slice(i)}`)
-        }}
+        disabled={!placing}
+        aria-label={i === chars.length ? '放在句子最後' : `放在「${chars[i - 1]}」和「${chars[i]}」中間`}
+        aria-pressed={at === i && mark != null}
+        onClick={() => setAt(at === i ? null : i)}
       >
-        {placed ? mark : result === 'wrong' && i === step.at ? step.mark : ''}
+        {placed ?? (showAnswer ? step.mark : '')}
       </button>
     )
   }
+  const submit = () => {
+    if (at == null || !mark) return
+    onAnswer(at === step.at && mark === step.mark, `${chars.slice(0, at).join('')}${mark}${chars.slice(at).join('')}`)
+  }
+  const msg = !mark
+    ? '先選一個標點'
+    : at == null
+      ? `點字和字中間的小圓點，把「${mark}」放進去`
+      : '念念看通不通順，可以再換位置，好了就按「確定」'
   return (
-    <div className="exam-input">
+    <div className="exam-input play-punct">
       <div className="play-punct__marks" role="group" aria-label="先選一個標點">
         {step.marks.map((m) => (
           <button
             key={m}
             type="button"
             className={`play-punct__mark${mark === m ? ' play-punct__mark--on' : ''}`}
+            aria-pressed={mark === m}
             disabled={done}
             onClick={() => setMark(m)}
           >
@@ -1190,15 +1202,18 @@ function PunctPlaceStep({ step, done, result, onAnswer }: StepProps<'punctPlace'
           </button>
         ))}
       </div>
-      <div className="play-punct__line">
+      <div className="play-punct__line" style={{ '--n': chars.length } as CSSProperties}>
         {chars.map((c, i) => (
           <span key={i} className="play-punct__unit">
             <span className="play-punct__char">{c}</span>
-            {gap(i + 1)}
+            {slot(i + 1)}
           </span>
         ))}
       </div>
-      <p className="exam-mini-msg">{mark ? `點一下字和字中間的空格，把「${mark}」放進去` : '先選一個標點'}</p>
+      {!done && <p className="exam-mini-msg">{msg}</p>}
+      <button type="button" className="btn btn-primary exam-submit" disabled={done || at == null || !mark} onClick={submit}>
+        確定
+      </button>
     </div>
   )
 }
