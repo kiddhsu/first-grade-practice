@@ -19,7 +19,7 @@ import {
   getMathUnitProgress,
   starsFromCorrect,
 } from '../lib/mathProgress'
-import { getNextMathModePath } from '../lib/modeNav'
+import { getNextMathMode } from '../lib/modeNav'
 import { touchSession, PASS_STARS } from '../lib/progress'
 import { recordWrong } from '../lib/wrongBook'
 import { getNextMathUnitPath, isMathUnitUnlocked, isStageCleared } from '../lib/unlock'
@@ -80,7 +80,7 @@ export function MathPlayGame() {
   if (doneStars !== null) {
     const progress = getMathUnitProgress(unit.unitId)
     const stageCleared = isStageCleared(progress.modesPassed, progress.modeTotal)
-    const nextModePath = getNextMathModePath(unit.unitId, mode.id)
+    const nextMode = getNextMathMode(unit.unitId, unit.kind, mode.id)
     const nextStagePath = getNextMathUnitPath(unit.unitId)
     return (
       <GameResult
@@ -96,7 +96,8 @@ export function MathPlayGame() {
         }
         onBack={() => navigate(`/math/${unit.unitId}`)}
         onRetry={() => setNonce((n) => n + 1)}
-        onNextMode={nextModePath ? () => navigate(nextModePath) : undefined}
+        onNextMode={nextMode ? () => navigate(nextMode.path) : undefined}
+        nextModeLabel={nextMode ? `前往「${nextMode.title}」` : undefined}
         stageCleared={stageCleared}
         onNextStage={nextStagePath ? () => navigate(nextStagePath) : undefined}
       >

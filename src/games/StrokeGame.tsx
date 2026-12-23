@@ -8,7 +8,7 @@ import { getLesson } from '../content/grade1-vol1'
 import { charSpeech } from '../lib/charSpeech'
 import { addStars, getLessonProgress, getModeBest, starsFromCorrect, touchSession, PASS_STARS } from '../lib/progress'
 import { recordWrong, strokeWrongEntry } from '../lib/wrongBook'
-import { getNextChineseModePath } from '../lib/modeNav'
+import { getNextChineseMode } from '../lib/modeNav'
 import { pickN, shuffle, speak } from '../lib/speech'
 import { hasTwStrokes, twCharDataLoader } from '../lib/strokeData'
 import {
@@ -268,7 +268,7 @@ export function StrokeGame() {
     const stars = starsFromCorrect(score, queue.length * POINTS_PER_CHAR)
     const progress = getLessonProgress(id)
     const stageCleared = isStageCleared(progress.modesPassed, progress.modeTotal)
-    const nextModePath = getNextChineseModePath(id, 'stroke')
+    const nextMode = getNextChineseMode(id, 'stroke')
     const nextStagePath = getNextChineseLessonPath(id)
     return (
       <GameResult
@@ -278,7 +278,8 @@ export function StrokeGame() {
         message={`得到 ${score} / ${queue.length * POINTS_PER_CHAR} 分，筆順失誤 ${mistakes} 次`}
         onBack={() => navigate(`/lesson/${id}`)}
         onRetry={() => setRound((r) => r + 1)}
-        onNextMode={nextModePath ? () => navigate(nextModePath) : undefined}
+        onNextMode={nextMode ? () => navigate(nextMode.path) : undefined}
+        nextModeLabel={nextMode ? `前往「${nextMode.title}」` : undefined}
         stageCleared={stageCleared}
         onNextStage={nextStagePath ? () => navigate(nextStagePath) : undefined}
       />

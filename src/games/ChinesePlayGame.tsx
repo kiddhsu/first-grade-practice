@@ -5,7 +5,7 @@ import { PlayRunner } from '../components/PlayRunner'
 import { buildChineseRound, type ChinesePlayMode } from '../content/chinese-play'
 import { getLesson } from '../content/grade1-vol1'
 import { MODE_META } from '../lib/modes'
-import { getNextChineseModePath } from '../lib/modeNav'
+import { getNextChineseMode } from '../lib/modeNav'
 import { addStars, getLessonProgress, getModeBest, starsFromCorrect, PASS_STARS } from '../lib/progress'
 import { clearWrongEntry, recordWrong } from '../lib/wrongBook'
 import type { PlayItem } from '../content/math-play/types'
@@ -56,7 +56,7 @@ export function ChinesePlayGame({ mode }: { mode: ChinesePlayMode }) {
       }}
       renderResult={(r, learn) => {
         const progress = getLessonProgress(id)
-        const nextModePath = getNextChineseModePath(id, mode)
+        const nextMode = getNextChineseMode(id, mode)
         const nextStagePath = getNextChineseLessonPath(id)
         return (
           <GameResult
@@ -66,7 +66,8 @@ export function ChinesePlayGame({ mode }: { mode: ChinesePlayMode }) {
             message={`答對 ${r.correct} / ${r.total} 題`}
             onBack={() => navigate(`/lesson/${id}`)}
             onRetry={() => setNonce((n) => n + 1)}
-            onNextMode={nextModePath ? () => navigate(nextModePath) : undefined}
+            onNextMode={nextMode ? () => navigate(nextMode.path) : undefined}
+            nextModeLabel={nextMode ? `前往「${nextMode.title}」` : undefined}
             stageCleared={isStageCleared(progress.modesPassed, progress.modeTotal)}
             onNextStage={nextStagePath ? () => navigate(nextStagePath) : undefined}
           >
