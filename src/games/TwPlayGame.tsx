@@ -7,7 +7,7 @@ import { buildTwPlayRound } from '../content/tw-play'
 import { starsFromCorrect, PASS_STARS } from '../lib/progress'
 import { getNextTwModePath } from '../lib/modeNav'
 import { getTwMode } from '../lib/twModes'
-import { addTwStars, getTwLessonProgress } from '../lib/twProgress'
+import { addTwStars, getTwLessonProgress, getTwModeStars } from '../lib/twProgress'
 import { sayTw, twVoiceFor } from '../lib/twVoice'
 import { TW_ICONS } from '../lib/twIcons'
 import { clearWrongEntry, recordWrong } from '../lib/wrongBook'
@@ -68,6 +68,7 @@ export function TwPlayGame() {
         return (
           <GameResult
             passStars={PASS_STARS}
+            bestStars={getTwModeStars(id, mode.id).stars}
             stars={r.stars}
             message={`答對 ${r.correct} / ${r.total} 題`}
             onBack={() => navigate(`/tw/${id}`)}

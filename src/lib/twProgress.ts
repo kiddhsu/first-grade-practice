@@ -15,7 +15,8 @@ export function twStarKey(lessonId: number, modeId: TwModeId) {
 export function addTwStars(lessonId: number, modeId: TwModeId, earned: number) {
   const state = loadProgress()
   const key = twStarKey(lessonId, modeId)
-  state.stars[key] = Math.max(0, Math.min(3, Math.round(earned)))
+  // 保留最好的成績：回去複習考得比較差，也不會掉回沒過關（雲端合併也是取最高）
+  state.stars[key] = Math.max(state.stars[key] ?? 0, Math.min(3, Math.round(earned)))
   saveProgress(state)
   return state.stars[key]
 }

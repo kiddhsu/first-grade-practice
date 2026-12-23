@@ -14,7 +14,8 @@ export function mathStarKey(unitId: number, modeId: MathModeId) {
 export function addMathStars(unitId: number, modeId: MathModeId, earned: number) {
   const state = loadProgress()
   const key = mathStarKey(unitId, modeId)
-  state.stars[key] = Math.max(0, Math.min(3, Math.round(earned)))
+  // 保留最好的成績：回去複習考得比較差，也不會掉回沒過關（雲端合併也是取最高）
+  state.stars[key] = Math.max(state.stars[key] ?? 0, Math.min(3, Math.round(earned)))
   // 清掉舊版「整單元一顆進度」的 key，避免混淆
   delete state.stars[`math:${unitId}`]
   saveProgress(state)

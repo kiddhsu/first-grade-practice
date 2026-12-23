@@ -7,9 +7,9 @@ type Props = {
   stars: number
   message: string
   onBack: () => void
-  /** 兩星以上且尚有下一題型 */
+  /** 兩星以上且尚有下一個玩法 */
   onNextMode?: () => void
-  /** 本關全部題型已完成 */
+  /** 本關全部玩法都過關 */
   stageCleared?: boolean
   /** 全部完成後可進的下一關 */
   onNextStage?: () => void
@@ -17,6 +17,8 @@ type Props = {
   onRetry?: () => void
   /** 拿到幾顆星才算過這個玩法；沒拿到就提示（錯題本不用傳） */
   passStars?: number
+  /** 這個玩法最好拿過幾顆星；已經過關就不再提示「拿到 2 顆星就過關」 */
+  bestStars?: number
   /** 成績下方的額外內容（如「這輪我學會了」） */
   children?: ReactNode
   /** 按鈕文字（期末考用「回專區」「前往第二關」等） */
@@ -36,9 +38,10 @@ export function GameResult({
   onNextStage,
   onRetry,
   passStars,
+  bestStars,
   children,
   backLabel = '回選單',
-  nextModeLabel = '前往下一個題型',
+  nextModeLabel = '前往下一個玩法',
   retryLabel = '再玩一輪',
   extraActions,
 }: Props) {
@@ -47,18 +50,20 @@ export function GameResult({
   useEffect(() => {
     if (stars > 0) play('star')
   }, [stars, play])
+  // 已經全部過關、這一輪卻沒考好：不放彩帶、不說恭喜，照常顯示這一輪的成績
+  const celebrate = stageCleared && (passStars == null || stars >= passStars)
   const showNextMode = !stageCleared && stars >= 2 && Boolean(onNextMode)
   const showNextStage = stageCleared && Boolean(onNextStage)
 
   return (
     <>
-      {stageCleared && (
+      {celebrate && (
         <div className="celebrate-overlay" aria-hidden>
           <ConfettiBurst />
         </div>
       )}
       <div
-        className={`panel game-stage result-panel${stageCleared ? ' result-panel--cleared' : ''}`}
+        className={`panel game-stage result-panel${celebrate ? ' result-panel--cleared' : ''}`}
       >
         <p
           className="brand-kicker"
@@ -68,19 +73,19 @@ export function GameResult({
         </p>
         <StarRow
           stars={stars}
-          className={`stars result-stars${stageCleared ? ' result-stars--pop' : ''}`}
+          className={`stars result-stars${celebrate ? ' result-stars--pop' : ''}`}
         />
-        {stageCleared ? (
+        {celebrate ? (
           <>
             <p className="prompt result-congrats">恭喜過關！</p>
             <p className="muted result-congrats-sub">
-              全部題型都完成了，太厲害了！
+              每種玩法都過關了，太厲害了！
             </p>
           </>
         ) : (
           <>
             <p className="prompt">{message}</p>
-            {passStars != null && stars < passStars && (
+            {passStars != null && (bestStars ?? stars) < passStars && (
               <p className="muted result-pass-hint">再玩一輪，拿到 {passStars} 顆星就過關這個玩法！</p>
             )}
           </>

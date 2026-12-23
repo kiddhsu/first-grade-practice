@@ -65,7 +65,7 @@ export function TwHub() {
               <strong>{mode.title}</strong>
               <span className="muted">{mode.subtitle}</span>
               <div className="meta-row">
-                <span className="muted">{played ? `成績 ${stars} 星` : '還沒練過'}</span>
+                <span className="muted">{played ? `最好成績 ${stars} 星` : '還沒練過'}</span>
                 <span className="stars">
                   {'★'.repeat(stars)}
                   {'☆'.repeat(TW_STARS_PER_MODE - stars)}

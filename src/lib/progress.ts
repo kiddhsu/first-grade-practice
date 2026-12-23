@@ -85,7 +85,8 @@ export function starKey(lessonId: number, mode: GameMode) {
 export function addStars(lessonId: number, mode: GameMode, earned: number) {
   const state = loadProgress()
   const key = starKey(lessonId, mode)
-  state.stars[key] = Math.max(0, Math.min(3, Math.round(earned)))
+  // 保留最好的成績：回去複習考得比較差，也不會掉回沒過關（雲端合併也是取最高）
+  state.stars[key] = Math.max(state.stars[key] ?? 0, Math.min(3, Math.round(earned)))
   saveProgress(state)
   return state.stars[key]
 }
@@ -110,6 +111,11 @@ export const LESSON_MODES: GameMode[] = [
 /** 每個玩法最多 3 星，一課最多 15 星 */
 export const STARS_PER_MODE = 3
 export const MAX_LESSON_STARS = LESSON_MODES.length * STARS_PER_MODE
+
+/** 這個玩法最好拿過幾顆星 */
+export function getModeBest(lessonId: number, mode: GameMode) {
+  return loadProgress().stars[starKey(lessonId, mode)] ?? 0
+}
 
 export function getLessonStars(lessonId: number) {
   const state = loadProgress()

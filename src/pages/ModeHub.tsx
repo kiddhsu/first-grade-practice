@@ -74,7 +74,7 @@ export function ModeHub() {
                     progress.stars,
                     starKey(id, mode),
                   )
-                    ? `成績 ${stars} 星`
+                    ? `最好成績 ${stars} 星`
                     : '還沒練過'}
                 </span>
                 <span className="stars">

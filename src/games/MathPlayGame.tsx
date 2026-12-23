@@ -15,6 +15,7 @@ import { getMathUnit } from '../content/math-hanlin-g1/units'
 import { getMathMode } from '../lib/mathModes'
 import {
   addMathStars,
+  getMathModeStars,
   getMathUnitProgress,
   starsFromCorrect,
 } from '../lib/mathProgress'
@@ -84,6 +85,7 @@ export function MathPlayGame() {
     return (
       <GameResult
         passStars={PASS_STARS}
+        bestStars={getMathModeStars(unit.unitId, mode.id).stars}
         stars={doneStars}
         message={
           doneStars >= 3
