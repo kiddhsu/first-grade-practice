@@ -1,6 +1,6 @@
 /**
  * 閩南語新版玩法
- * meaning 看圖連連看：連連看＋看臺語點圖＋什麼意思
+ * meaning 看圖找一找：連連看＋看臺語點圖＋什麼意思
  * speak 生活怎麼說：情境題（遇到這種情況要說什麼）
  * challenge 主題小遊戲：分類箱、照順序排＋看圖說臺語
  * 瀏覽器沒有臺語語音，所以不出「聽臺語」題
@@ -16,7 +16,7 @@ const withPic = (l: TwLesson) => l.vocab.filter((v) => !v.noPic)
 const differs = (l: TwLesson) => l.vocab.filter((v) => v.tw !== v.zh)
 const tag = (l: TwLesson, v: TwVocab) => ({ lessonId: l.lessonId, tw: v.tw })
 
-/* ───────── 看圖連連看 ───────── */
+/* ───────── 看圖找一找 ───────── */
 
 function matchItem(l: TwLesson, n = 4): PlayItem | null {
   const words = pickN(withPic(l), n)

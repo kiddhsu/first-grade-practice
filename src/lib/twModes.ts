@@ -12,7 +12,7 @@ export type TwModeMeta = {
 export const TW_MODE_META: Record<TwModeId, Omit<TwModeMeta, 'id' | 'path'>> = {
   meaning: {
     tag: '意思',
-    title: '看圖連連看',
+    title: '看圖找一找',
     subtitle: '臺語和圖連一連、點出對的圖',
   },
   speak: {
