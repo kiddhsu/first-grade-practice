@@ -21,7 +21,7 @@
     { "char": "見", "zhuyin": "ㄐㄧㄢˋ", "radical": "見", "words": ["看見", "見面", "再見"] },
     { "char": "繩", "zhuyin": "ㄕㄥˊ", "radical": "糸", "words": ["繩子", "跳繩", "拉繩"] },
     { "char": "幾", "zhuyin": "ㄐㄧˇ", "radical": "幺", "words": ["幾個", "幾隻", "幾天"] },
-    { "char": "興", "zhuyin": "ㄒㄧㄥˋ", "radical": "臼", "words": ["高興", "興趣", "興起"] }
+    { "char": "興", "zhuyin": "ㄒㄧㄥˋ", "radical": "臼", "words": ["高興", "興趣", "掃興"] }
   ],
   "sentencePatterns": [
     {

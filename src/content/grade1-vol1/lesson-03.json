@@ -21,7 +21,7 @@
     { "char": "盪", "zhuyin": "ㄉㄤˋ", "radical": "水", "words": ["盪秋千", "盪來盪去"] },
     { "char": "飛", "zhuyin": "ㄈㄟ", "radical": "飛", "words": ["飛機", "起飛", "飛鳥"] },
     { "char": "天", "zhuyin": "ㄊㄧㄢ", "radical": "大", "words": ["天空", "明天", "天氣"] },
-    { "char": "樂", "zhuyin": "ㄌㄜˋ", "radical": "木", "words": ["快樂", "樂園", "音樂"] },
+    { "char": "樂", "zhuyin": "ㄌㄜˋ", "radical": "木", "words": ["快樂", "樂園", "歡樂"] },
     { "char": "園", "zhuyin": "ㄩㄢˊ", "radical": "囗", "words": ["公園", "樂園", "花園"] }
   ],
   "sentencePatterns": [

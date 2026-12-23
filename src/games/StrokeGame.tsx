@@ -5,6 +5,7 @@ import HanziWriter from 'hanzi-writer'
 import { ChoiceGrid } from '../components/ChoiceGrid'
 import { GameResult } from '../components/GameResult'
 import { getLesson } from '../content/grade1-vol1'
+import { charSpeech } from '../lib/charSpeech'
 import { addStars, getLessonProgress, getModeBest, starsFromCorrect, touchSession, PASS_STARS } from '../lib/progress'
 import { recordWrong, strokeWrongEntry } from '../lib/wrongBook'
 import { getNextChineseModePath } from '../lib/modeNav'
@@ -181,7 +182,7 @@ export function StrokeGame() {
     setRadicalPart(false)
     setPhase('loading')
     setStatus('載入筆順中…')
-    speak(current, 0.65)
+    speak(charSpeech(current), 0.65)
 
     const showFallback = () => {
       if (gen !== genRef.current) return
@@ -343,7 +344,7 @@ export function StrokeGame() {
           <button
             type="button"
             className="btn btn-sun"
-            onClick={() => current && speak(current, 0.65)}
+            onClick={() => current && speak(charSpeech(current, entry?.zhuyin), 0.65)}
           >
             聽讀音
           </button>

@@ -3,6 +3,7 @@
  * （筆順田字格另外在 StrokeGame，寫完多一步組詞）
  */
 import { lessons } from '../grade1-vol1'
+import { charSpeech } from '../../lib/charSpeech'
 import { pickN, shuffle } from '../../lib/speech'
 import type { CharEntry, GameMode, Lesson } from '../../types'
 import type { PlayItem, PlayRound } from '../math-play/types'
@@ -40,7 +41,7 @@ function listenItem(target: CharEntry, pool: CharEntry[]): PlayItem {
       {
         kind: 'choice',
         prompt: `聽聽看，是哪一個字？\n注音：${target.zhuyin}`,
-        speak: target.char,
+        speak: charSpeech(target.char, target.zhuyin),
         choices: shuffle([target.char, ...others]),
         answer: target.char,
       },
@@ -88,7 +89,7 @@ function wordItem(target: CharEntry, pool: CharEntry[]): PlayItem | null {
       {
         kind: 'choice',
         prompt: `「${target.char}」可以組成哪一個詞語？`,
-        speak: target.char,
+        speak: charSpeech(target.char, target.zhuyin, [answer, ...others]),
         choices: shuffle([answer, ...others]),
         answer,
       },
@@ -207,7 +208,7 @@ function whichRadicalItem(target: CharEntry, pool: CharEntry[]): PlayItem | null
       {
         kind: 'choice',
         prompt: `「${target.char}」的部首是什麼？`,
-        speak: target.char,
+        speak: charSpeech(target.char, target.zhuyin),
         choices: shuffle([answer, ...others.map(radicalLabel)]),
         answer,
       },
