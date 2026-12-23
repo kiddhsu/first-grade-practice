@@ -4,7 +4,7 @@ import type { PlayItem } from '../content/math-play/types'
 import { mathUnits } from '../content/math-hanlin-g1/units'
 import { getTwLesson } from '../content/taiwanese-jenpin-g1/lessons'
 import type { WrongEntry, WrongSubject } from '../types'
-import { loadProgress, saveProgress, WRONG_BOOK_MAX } from './progress'
+import { loadProgress, saveProgress, trimCleared, WRONG_BOOK_MAX } from './progress'
 
 /**
  * 錯題本：答錯哪一題就記哪一題（存原題），重練時照原題出；
@@ -23,6 +23,7 @@ export function clearWrongEntry(id: string) {
   const book = state.wrongBook ?? []
   if (!book.some((e) => e.id === id)) return
   state.wrongBook = book.filter((e) => e.id !== id)
+  state.wrongCleared = trimCleared({ ...(state.wrongCleared ?? {}), [id]: Date.now() })
   saveProgress(state)
 }
 
@@ -127,8 +128,11 @@ function migrateLegacyWrongs() {
       at,
     })
   }
-  const ids = new Set(moved.map((e) => e.id))
-  state.wrongBook = [...moved, ...(state.wrongBook ?? []).filter((e) => !ids.has(e.id))].slice(0, WRONG_BOOK_MAX)
+  // 舊版錯題可能是另一台還沒更新的裝置同步來的：已經練掉的不再搬進來
+  const cleared = state.wrongCleared ?? {}
+  const fresh = moved.filter((e) => cleared[e.id] == null)
+  const ids = new Set(fresh.map((e) => e.id))
+  state.wrongBook = [...fresh, ...(state.wrongBook ?? []).filter((e) => !ids.has(e.id))].slice(0, WRONG_BOOK_MAX)
   state.wrongChars = []
   state.wrongMath = []
   state.wrongTw = []

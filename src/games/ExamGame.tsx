@@ -1,3 +1,4 @@
+import { createPortal } from 'react-dom'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { GameResult } from '../components/GameResult'
@@ -95,6 +96,8 @@ export function ExamGame({ mock = false }: { mock?: boolean }) {
   const [qCorrect, setQCorrect] = useState(0)
   const [doneStars, setDoneStars] = useState<number | null>(null)
   const [mockResult, setMockResult] = useState<MockResult | null>(null)
+  /** 模擬考作答到一半按「回專區」：先問一下 */
+  const [askLeave, setAskLeave] = useState(false)
 
   const totalCorrect = useRef(0)
   const totalSteps = useRef(0)
@@ -296,11 +299,39 @@ export function ExamGame({ mock = false }: { mock?: boolean }) {
   return (
     <>
       <div className="top-nav">
-        <Link className="chip" to={hubPath}>
+        <Link
+          className="chip"
+          to={hubPath}
+          onClick={(e) => {
+            // 模擬考已經開始作答：離開這次就不算分，先確認
+            if (mock && records.current.length > 0) {
+              e.preventDefault()
+              setAskLeave(true)
+            }
+          }}
+        >
           ← 回專區
         </Link>
         <SoundToggle />
       </div>
+      {askLeave &&
+        createPortal(
+          <div className="rest-overlay" role="dialog" aria-modal="true" aria-labelledby="leave-title">
+            <div className="rest-banner">
+              <strong id="leave-title">模擬考還沒考完喔！</strong>
+              <span className="muted">現在離開，這次就不算分，下次要從頭考。</span>
+              <div className="actions">
+                <button type="button" className="btn btn-primary" autoFocus onClick={() => setAskLeave(false)}>
+                  繼續考
+                </button>
+                <button type="button" className="btn btn-ghost" onClick={() => navigate(hubPath)}>
+                  離開
+                </button>
+              </div>
+            </div>
+          </div>,
+          document.body,
+        )}
 
       <header className="brand brand--quiz brand--exam">
         <p className="exam-kicker">

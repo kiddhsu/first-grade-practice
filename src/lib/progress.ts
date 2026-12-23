@@ -2,6 +2,15 @@ import type { GameMode, ProgressState, WrongEntry } from '../types'
 
 /** 錯題本最多記幾題（太舊的自動丟掉） */
 export const WRONG_BOOK_MAX = 90
+/** 「練掉的錯題」紀錄最多留幾筆（只需要蓋過還沒同步的裝置） */
+export const WRONG_CLEARED_MAX = 300
+
+/** 只留最近的 max 筆「練掉」紀錄 */
+export function trimCleared(cleared: Record<string, number>, max = WRONG_CLEARED_MAX) {
+  const entries = Object.entries(cleared)
+  if (entries.length <= max) return cleared
+  return Object.fromEntries(entries.sort((x, y) => y[1] - x[1]).slice(0, max))
+}
 import { getActiveProfile, progressKeyForProfile } from './profiles'
 
 const LEGACY_KEY = 'fgc-progress-v1'
@@ -9,6 +18,7 @@ const LEGACY_KEY = 'fgc-progress-v1'
 export const defaultProgressState = (): ProgressState => ({
   stars: {},
   wrongBook: [],
+  wrongCleared: {},
   wrongChars: [],
   wrongMath: [],
   wrongTw: [],
@@ -176,7 +186,7 @@ export function dismissRestPrompt(minutes = 30) {
   saveProgress(state)
 }
 
-/** 合併兩份進度：星星取較高；錯題合併去重 */
+/** 合併兩份進度：星星取較高；錯題合併去重，但在別台練掉之後就不再加回來 */
 export function mergeProgress(
   a: ProgressState,
   b: ProgressState,
@@ -186,8 +196,14 @@ export function mergeProgress(
     stars[k] = Math.max(stars[k] ?? 0, v)
   }
   const wrongChars = [...new Set([...a.wrongChars, ...b.wrongChars])].slice(-40)
+  const wrongCleared: Record<string, number> = { ...(a.wrongCleared ?? {}) }
+  for (const [k, v] of Object.entries(b.wrongCleared ?? {})) {
+    wrongCleared[k] = Math.max(wrongCleared[k] ?? 0, v)
+  }
   const wrongBookMap = new Map<string, WrongEntry>()
   for (const e of [...(a.wrongBook ?? []), ...(b.wrongBook ?? [])]) {
+    // 練掉的時間比答錯的時間晚：這題已經在某台裝置練會了
+    if ((wrongCleared[e.id] ?? 0) >= e.at) continue
     const prev = wrongBookMap.get(e.id)
     if (!prev || e.at > prev.at) wrongBookMap.set(e.id, e)
   }
@@ -200,6 +216,7 @@ export function mergeProgress(
   return {
     stars,
     wrongBook: [...wrongBookMap.values()].sort((x, y) => y.at - x.at).slice(0, WRONG_BOOK_MAX),
+    wrongCleared: trimCleared(wrongCleared),
     wrongChars,
     wrongMath: [...wrongMathMap.values()].slice(0, 40),
     wrongTw: [...wrongTwMap.values()].slice(0, 40),

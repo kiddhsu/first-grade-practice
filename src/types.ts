@@ -93,6 +93,11 @@ export type ProgressState = {
   stars: Record<string, number>
   /** 錯題本 */
   wrongBook: WrongEntry[]
+  /**
+   * 錯題本裡練掉的題目：題目 id → 拿掉的時間。
+   * 雲端合併時用來判斷，避免另一台裝置把已經練掉的錯題加回來。
+   */
+  wrongCleared: Record<string, number>
   /** 舊版錯字本（打開錯題本時會搬進 wrongBook） */
   wrongChars: string[]
   /** 舊版數學錯題（同上） */
