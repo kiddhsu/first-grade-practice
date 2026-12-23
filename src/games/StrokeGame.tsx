@@ -10,6 +10,12 @@ import { getNextChineseModePath } from '../lib/modeNav'
 import { pickN, shuffle, speak } from '../lib/speech'
 import { hasTwStrokes, twCharDataLoader } from '../lib/strokeData'
 import {
+  HINT_AFTER_MISSES,
+  HINT_REPLAY_MS,
+  STROKE_HIGHLIGHT_SPEED,
+  mistakeReason,
+} from '../lib/strokeHint'
+import {
   getNextChineseLessonPath,
   isChineseLessonUnlocked,
   isStageCleared,
@@ -28,6 +34,14 @@ export function StrokeGame() {
   const hostRef = useRef<HTMLDivElement>(null)
   const writerRef = useRef<HanziWriter | null>(null)
   const genRef = useRef(0)
+  /** 標準筆畫的中心線：寫錯時判斷是不是描歪了 */
+  const mediansRef = useRef<number[][][]>([])
+  /** 提示那一筆的重播計時器 */
+  const replayRef = useRef<number | null>(null)
+  const stopReplay = () => {
+    if (replayRef.current != null) window.clearInterval(replayRef.current)
+    replayRef.current = null
+  }
 
   const [queue, setQueue] = useState<string[]>([])
   const [index, setIndex] = useState(0)
@@ -95,22 +109,43 @@ export function StrokeGame() {
   const startQuiz = (writer: HanziWriter, char: string, gen: number) => {
     if (gen !== genRef.current) return
     setPhase('write')
+    stopReplay()
     setStatus('輪到你了！用手指在格子裡一筆一筆描')
     writer.hideCharacter()
     writer.showOutline()
     writer.quiz({
-      onMistake: () => {
+      showHintAfterMisses: HINT_AFTER_MISSES,
+      onMistake: (d) => {
         if (gen !== genRef.current) return
         markWrong(char)
         setMistakes((m) => m + 1)
-        setStatus('筆順不對，從這一筆再試')
+        if (d.mistakesOnStroke >= HINT_AFTER_MISSES) {
+          setStatus('看發亮的那一筆，照著描')
+          // 寫錯當下 hanzi-writer 會亮一次；之後持續重播，直到這一筆描對
+          if (replayRef.current == null) {
+            replayRef.current = window.setInterval(() => {
+              if (gen === genRef.current) writer.highlightStroke(d.strokeNum)
+            }, HINT_REPLAY_MS)
+          }
+          return
+        }
+        const why = mistakeReason(d, mediansRef.current[d.strokeNum])
+        setStatus(
+          why.kind === 'backwards'
+            ? '這一筆描反了，從另一頭開始描'
+            : why.kind === 'offset'
+              ? `筆畫對了，照著淡藍色的字描，往${why.dir}一點`
+              : '筆順不對，從這一筆再試',
+        )
       },
       onCorrectStroke: () => {
         if (gen !== genRef.current) return
+        stopReplay()
         setStatus('很好，繼續下一筆')
       },
       onComplete: (result) => {
         if (gen !== genRef.current) return
+        stopReplay()
         askWord(char, result.totalMistakes === 0 ? 1 : 0)
       },
     })
@@ -120,6 +155,7 @@ export function StrokeGame() {
     if (gen !== genRef.current) return
     setPhase('demo')
     setStatus('先看一遍筆順…看完就可以自己寫')
+    stopReplay()
     writer.cancelQuiz()
     writer.showOutline()
     writer.animateCharacter({
@@ -164,12 +200,24 @@ export function StrokeGame() {
         radicalColor: '#3aa0ff',
         outlineColor: '#d7eaff',
         drawingColor: '#3dce9a',
+        // 提示那一筆用橘色：預設淡紫色疊在淡藍字框上幾乎看不出來（和期末考手寫同色）
+        highlightColor: '#ffb347',
         drawingWidth: 28,
         showCharacter: false,
         showOutline: true,
         strokeAnimationSpeed: 0.55,
         delayBetweenStrokes: 500,
-        charDataLoader: twCharDataLoader,
+        strokeHighlightSpeed: STROKE_HIGHLIGHT_SPEED,
+        // 順便留下標準筆畫的中心線，寫錯時用來判斷是不是描歪了
+        charDataLoader: (c, onComplete, onError) =>
+          twCharDataLoader(
+            c,
+            (data) => {
+              mediansRef.current = (data as { medians?: number[][][] }).medians ?? []
+              onComplete(data)
+            },
+            onError,
+          ),
         // 例如離線又還沒快取到這個字
         onLoadCharDataError: showFallback,
       })
@@ -181,6 +229,7 @@ export function StrokeGame() {
 
     return () => {
       genRef.current += 1
+      stopReplay()
       writerRef.current?.cancelQuiz()
       writerRef.current = null
     }

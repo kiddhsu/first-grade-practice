@@ -1,10 +1,22 @@
 import HanziWriter from 'hanzi-writer'
 import { useEffect, useRef, useState } from 'react'
 import { markWrong } from '../../lib/progress'
+import {
+  HINT_AFTER_MISSES,
+  HINT_REPLAY_MS,
+  STROKE_HIGHLIGHT_SPEED,
+  mistakeReason,
+} from '../../lib/strokeHint'
 import { hasTwStrokes, twCharDataLoader } from '../../lib/strokeData'
 
 /** 同一筆錯這麼多次就提示；被提示過的字算錯 */
-const HINT_AFTER = 3
+const HINT_AFTER = HINT_AFTER_MISSES
+
+/**
+ * 位置容許度（hanzi-writer 預設 1）：一年級常把字寫偏、寫小，
+ * 放寬到 1.5 讓「筆順對、位置略偏」也能過；形狀、方向、筆順照樣檢查
+ */
+const LENIENCY = 1.5
 
 type WriteProps = {
   char: string
@@ -24,6 +36,8 @@ export function WriteStep({ char, done, result, reveal, onAnswer }: WriteProps) 
   const writerRef = useRef<HanziWriter | null>(null)
   const worstRef = useRef(0)
   const answeredRef = useRef(false)
+  const mediansRef = useRef<number[][][]>([])
+  const replayRef = useRef<number | null>(null)
   const onAnswerRef = useRef(onAnswer)
   const [hint, setHint] = useState('用手指在格子裡，一筆一筆寫出來')
   const [failed, setFailed] = useState(!hasTwStrokes(char))
@@ -31,6 +45,11 @@ export function WriteStep({ char, done, result, reveal, onAnswer }: WriteProps) 
   useEffect(() => {
     onAnswerRef.current = onAnswer
   }, [onAnswer])
+
+  const stopReplay = () => {
+    if (replayRef.current != null) window.clearInterval(replayRef.current)
+    replayRef.current = null
+  }
 
   const finish = (ok: boolean, given: string) => {
     if (answeredRef.current) return
@@ -55,26 +74,57 @@ export function WriteStep({ char, done, result, reveal, onAnswer }: WriteProps) 
       outlineColor: '#d7eaff',
       drawingColor: '#3dce9a',
       highlightColor: '#ffb347',
+      strokeHighlightSpeed: STROKE_HIGHLIGHT_SPEED,
       drawingWidth: 26,
       strokeAnimationSpeed: 0.8,
       delayBetweenStrokes: 250,
-      charDataLoader: twCharDataLoader,
+      // 順便留下標準筆畫的中心線，寫錯時用來判斷是不是位置偏了
+      charDataLoader: (c, onComplete, onError) =>
+        twCharDataLoader(
+          c,
+          (data) => {
+            mediansRef.current = (data as { medians?: number[][][] }).medians ?? []
+            onComplete(data)
+          },
+          onError,
+        ),
       onLoadCharDataError: () => setFailed(true),
     })
     writerRef.current = writer
     writer.quiz({
       showHintAfterMisses: HINT_AFTER,
+      leniency: LENIENCY,
       onMistake: (d) => {
         worstRef.current = Math.max(worstRef.current, d.mistakesOnStroke)
-        setHint(d.mistakesOnStroke >= HINT_AFTER ? '看發亮的那一筆，照著寫' : '這一筆不對，再想一想')
+        if (d.mistakesOnStroke >= HINT_AFTER) {
+          setHint('看發亮的那一筆，照著寫')
+          // 寫錯當下 hanzi-writer 會亮一次；之後持續重播，直到這一筆寫對
+          if (replayRef.current == null) {
+            replayRef.current = window.setInterval(() => writer.highlightStroke(d.strokeNum), HINT_REPLAY_MS)
+          }
+          return
+        }
+        const why = mistakeReason(d, mediansRef.current[d.strokeNum])
+        setHint(
+          why.kind === 'backwards'
+            ? '這一筆寫反了，從另一頭開始寫'
+            : why.kind === 'offset'
+              ? `這一筆寫對了，位置往${why.dir}一點`
+              : '這一筆不對，再想一想',
+        )
       },
-      onCorrectStroke: () => setHint('很好，繼續寫下一筆'),
+      onCorrectStroke: () => {
+        stopReplay()
+        setHint('很好，繼續寫下一筆')
+      },
       onComplete: () => {
+        stopReplay()
         const ok = worstRef.current < HINT_AFTER
         finish(ok, ok ? `寫出「${char}」` : `看了提示才寫出「${char}」`)
       },
     })
     return () => {
+      stopReplay()
       writer.cancelQuiz()
       writerRef.current = null
     }
@@ -86,6 +136,7 @@ export function WriteStep({ char, done, result, reveal, onAnswer }: WriteProps) 
   useEffect(() => {
     const writer = writerRef.current
     if (!writer || result !== 'wrong' || !reveal) return
+    stopReplay()
     writer.cancelQuiz()
     writer.hideCharacter()
     writer.animateCharacter()
@@ -111,6 +162,7 @@ export function WriteStep({ char, done, result, reveal, onAnswer }: WriteProps) 
           type="button"
           className="btn btn-ghost exam-write__skip"
           onClick={() => {
+            stopReplay()
             writerRef.current?.cancelQuiz()
             finish(false, '不會寫')
           }}
