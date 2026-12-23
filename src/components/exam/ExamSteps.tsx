@@ -1,4 +1,5 @@
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
+import { shuffle } from '../../lib/speech'
 import { useFx } from '../../lib/soundContext'
 import { useWordVoice } from '../../lib/wordVoice'
 import { ChoiceGrid } from '../ChoiceGrid'
@@ -627,8 +628,20 @@ function MultiStep({ step, done, result, onAnswer }: StepProps<'multi'>) {
   )
 }
 
+/** 一出現就已經是正確順序：換一個順序顯示，免得照著點一遍就答對 */
+function scrambledItems(items: string[], answerOrder: string[]) {
+  const same = (a: string[]) => a.length === answerOrder.length && a.every((x, i) => x === answerOrder[i])
+  if (items.length < 2 || !same(items)) return items
+  for (let n = 0; n < 10; n++) {
+    const next = shuffle(items)
+    if (!same(next)) return next
+  }
+  return [...items.slice(1), items[0]]
+}
+
 function OrderStep({ step, done, result, onAnswer }: StepProps<'order'>) {
   const [seq, setSeq] = useState<string[]>([])
+  const items = useMemo(() => scrambledItems(step.items, step.answerOrder), [step.items, step.answerOrder])
   const say = useWordVoice()
   const tap = (item: string) => {
     if (!seq.includes(item)) say?.(item)
@@ -649,7 +662,7 @@ function OrderStep({ step, done, result, onAnswer }: StepProps<'order'>) {
         </p>
       )}
       <div className="exam-order">
-        {step.items.map((item) => {
+        {items.map((item) => {
           const n = seq.indexOf(item)
           const right = step.answerOrder.indexOf(item) + 1
           const wrongHere = result === 'wrong' && n >= 0 && n + 1 !== right
