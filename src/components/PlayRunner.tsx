@@ -7,6 +7,8 @@ import { useFx } from '../lib/soundContext'
 import { AFTER_OK_DELAY, playTw, playTwIntro } from '../lib/twAudio'
 import { WordVoiceContext } from '../lib/wordVoice'
 import { ExamPassage } from './exam/ExamPassage'
+import { TokenIconsContext } from './exam/tokenIcons'
+import { IconText } from './exam/ExamToken'
 import { ExamStepView, ExamVisualView, examAnswerText } from './exam/ExamSteps'
 import { OkFeedback, StageMotion, WrongFeedback } from './PlayFeedback'
 import { SoundToggle } from './SoundProvider'
@@ -36,6 +38,8 @@ type Props = {
   labelFor?: (item: PlayItem) => string | null
   /** 左上返回按鈕的文字 */
   backLabel?: string
+  /** 把題目裡的 emoji 換成圖片（閩南語用） */
+  icons?: Record<string, string>
 }
 
 /** 國語／閩南語新版玩法共用：一題可有多個小步驟，題目會念給孩子聽 */
@@ -51,6 +55,7 @@ export function PlayRunner({
   wordVoice,
   labelFor,
   backLabel = '← 回選單',
+  icons,
 }: Props) {
   const [ii, setIi] = useState(0)
   const [si, setSi] = useState(0)
@@ -153,6 +158,7 @@ export function PlayRunner({
           {item.steps.length > 1 ? `　小題 ${si + 1} / ${item.steps.length}` : ''}
         </p>
       </header>
+      <TokenIconsContext.Provider value={icons ?? null}>
       <WordVoiceContext.Provider value={wordVoice ?? null}>
       <StageMotion className="panel game-stage play-stage" key={`${item.id}-${si}`}>
         {labelFor?.(item) && <p className="play-from">{labelFor(item)}</p>}
@@ -188,7 +194,9 @@ export function PlayRunner({
           <WrongFeedback>
             <p className="exam-wrong__answer">
               正確答案：
-              <span style={{ whiteSpace: 'pre-line' }}>{examAnswerText(step)}</span>
+              <span style={{ whiteSpace: 'pre-line' }}>
+                <IconText text={examAnswerText(step)} />
+              </span>
             </p>
             {voice && (
               <button type="button" className="btn btn-sun" onClick={() => playTw(voice.word)}>
@@ -202,6 +210,7 @@ export function PlayRunner({
         )}
       </StageMotion>
       </WordVoiceContext.Provider>
+      </TokenIconsContext.Provider>
     </>
   )
 }

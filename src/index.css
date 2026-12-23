@@ -3362,6 +3362,24 @@ text.exam-clock__q {
   line-height: 1;
 }
 
+/* 閩南語圖示：和 emoji 一樣跟著字的大小 */
+.exam-token--img {
+  width: 1.2em;
+  height: 1.2em;
+  object-fit: contain;
+  vertical-align: middle;
+  -webkit-user-drag: none;
+  user-select: none;
+}
+.play-tap__item .exam-token--img {
+  width: 1.6em;
+  height: 1.6em;
+}
+.play-match__card .exam-token--img {
+  width: 1.8em;
+  height: 1.8em;
+}
+
 .play-shapes {
   display: flex;
   flex-wrap: wrap;

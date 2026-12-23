@@ -328,7 +328,7 @@ export function ExamVisualView({ visual, revealed = false }: { visual: ExamVisua
                     key={k}
                     className={k >= g.count - (g.crossed ?? 0) ? 'play-crossed' : undefined}
                   >
-                    {g.emoji}
+                    <ExamToken token={g.emoji} />
                   </span>
                 ))
               )}

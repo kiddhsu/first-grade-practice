@@ -11,6 +11,7 @@ import { getLessonProgress, starsFromCorrect } from '../lib/progress'
 import { pickN } from '../lib/speech'
 import { getTwLessonProgress } from '../lib/twProgress'
 import { sayTw, twVoiceFor } from '../lib/twVoice'
+import { TW_ICONS } from '../lib/twIcons'
 import { getChineseUnlockMap, getMathUnlockMap, getTwUnlockMap } from '../lib/unlock'
 import { clearWrongEntry, getWrongBook, replayItem, wrongCount } from '../lib/wrongBook'
 import type { WrongSubject } from '../types'
@@ -103,6 +104,7 @@ export function WrongBook({ subject }: { subject: WrongSubject }) {
       labelFor={(item) => (fromOf.has(item) ? `上次錯在：${fromOf.get(item)}` : null)}
       voiceFor={subject === 'tw' ? twVoiceFor : undefined}
       wordVoice={subject === 'tw' ? sayTw : undefined}
+      icons={subject === 'tw' ? TW_ICONS : undefined}
       // 整題都對才拿掉；又錯了就留在錯題本
       onItemDone={(item, allOk) => {
         const id = idOf.get(item)

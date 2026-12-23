@@ -9,6 +9,7 @@ import { getNextTwModePath } from '../lib/modeNav'
 import { getTwMode } from '../lib/twModes'
 import { addTwStars, getTwLessonProgress } from '../lib/twProgress'
 import { sayTw, twVoiceFor } from '../lib/twVoice'
+import { TW_ICONS } from '../lib/twIcons'
 import { clearWrongEntry, recordWrong } from '../lib/wrongBook'
 import type { PlayItem } from '../content/math-play/types'
 import { getNextTwLessonPath, isStageCleared, isTwLessonUnlocked } from '../lib/unlock'
@@ -51,6 +52,7 @@ export function TwPlayGame() {
       round={round}
       wordVoice={sayTw}
       voiceFor={twVoiceFor}
+      icons={TW_ICONS}
       onWrong={(item) => recordWrong({ id: wrongId(item), subject: 'tw', from, item })}
       // 整題都對，才從錯題本拿掉
       onItemDone={(item, allOk) => allOk && clearWrongEntry(wrongId(item))}
