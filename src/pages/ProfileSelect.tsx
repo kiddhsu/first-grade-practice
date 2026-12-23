@@ -124,7 +124,7 @@ export function ProfileSelect() {
       )}
 
       <header className="profile-screen__brand">
-        <p className="profile-screen__brand-name">小老師就是妳</p>
+        <p className="profile-screen__brand-name">小老師就是你</p>
         <h1 className="profile-screen__title">誰要來練習？</h1>
         <p className="profile-screen__hint">
           {cloudEnabled

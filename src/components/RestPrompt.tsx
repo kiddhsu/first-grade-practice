@@ -3,7 +3,6 @@ import { createPortal } from 'react-dom'
 import {
   dismissRestPrompt,
   shouldShowRestPrompt,
-  touchSession,
 } from '../lib/progress'
 
 /** 練習多久後提醒休息（分鐘） */
@@ -13,7 +12,6 @@ export function RestPrompt() {
   const [show, setShow] = useState(false)
 
   useEffect(() => {
-    touchSession()
     const id = window.setInterval(() => {
       setShow(shouldShowRestPrompt(REST_AFTER_MINUTES))
     }, 30000)
@@ -54,7 +52,7 @@ export function RestPrompt() {
             type="button"
             className="btn btn-sun"
             onClick={() => {
-              dismissRestPrompt(REST_AFTER_MINUTES)
+              dismissRestPrompt()
               setShow(false)
             }}
           >

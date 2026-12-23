@@ -5,7 +5,7 @@ import HanziWriter from 'hanzi-writer'
 import { ChoiceGrid } from '../components/ChoiceGrid'
 import { GameResult } from '../components/GameResult'
 import { getLesson } from '../content/grade1-vol1'
-import { addStars, getLessonProgress, getModeBest, starsFromCorrect, PASS_STARS } from '../lib/progress'
+import { addStars, getLessonProgress, getModeBest, starsFromCorrect, touchSession, PASS_STARS } from '../lib/progress'
 import { recordWrong, strokeWrongEntry } from '../lib/wrongBook'
 import { getNextChineseModePath } from '../lib/modeNav'
 import { pickN, shuffle, speak } from '../lib/speech'
@@ -147,6 +147,7 @@ export function StrokeGame() {
       },
       onCorrectStroke: () => {
         if (gen !== genRef.current) return
+        touchSession()
         stopReplay()
         setStatus('很好，繼續下一筆')
       },

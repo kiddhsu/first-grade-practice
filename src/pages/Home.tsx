@@ -111,7 +111,7 @@ export function Home() {
 
       <header className="brand brand--home">
         <p className="brand-kicker">練習簿開啟中</p>
-        <h1>小老師就是妳</h1>
+        <h1>小老師就是你</h1>
         <p>{HOME_LINE[subject]}</p>
       </header>
 

@@ -160,30 +160,60 @@ export function getLessonProgress(lessonId: number) {
   }
 }
 
-export function touchSession() {
-  const state = loadProgress()
-  if (!state.sessionStartedAt) {
-    state.sessionStartedAt = Date.now()
-    saveProgress(state)
+/** 超過這麼久沒有作答，就算下一次練習（休息提示從頭計時） */
+const SESSION_IDLE_MS = 10 * 60 * 1000
+
+/**
+ * 這一次練習的時間只存在這台裝置，不同步到雲端：
+ * startedAt 這次開始練的時間、lastActiveAt 最後一次作答的時間
+ */
+type RestSession = { startedAt: number; lastActiveAt: number }
+
+function restSessionKey() {
+  return `${activeProgressKey()}:rest`
+}
+
+function loadRestSession(): RestSession | null {
+  try {
+    const raw = localStorage.getItem(restSessionKey())
+    return raw ? (JSON.parse(raw) as RestSession) : null
+  } catch {
+    return null
   }
-  return state
+}
+
+function saveRestSession(s: RestSession) {
+  try {
+    localStorage.setItem(restSessionKey(), JSON.stringify(s))
+  } catch {
+    /* ignore */
+  }
+}
+
+/** 有在練習（作答、寫字）時呼叫：隔太久沒練就重新計時 */
+export function touchSession() {
+  const now = Date.now()
+  const s = loadRestSession()
+  if (!s || now - s.lastActiveAt > SESSION_IDLE_MS) {
+    saveRestSession({ startedAt: now, lastActiveAt: now })
+  } else {
+    saveRestSession({ ...s, lastActiveAt: now })
+  }
 }
 
 export function shouldShowRestPrompt(limitMinutes = 30) {
-  const state = loadProgress()
+  const s = loadRestSession()
   const now = Date.now()
-  if (state.restPromptDismissedUntil && now < state.restPromptDismissedUntil) {
-    return false
-  }
-  if (!state.sessionStartedAt) return false
-  return now - state.sessionStartedAt >= limitMinutes * 60 * 1000
+  if (!s) return false
+  // 已經一陣子沒作答（放著沒玩或剛打開）：不算連續練習
+  if (now - s.lastActiveAt > SESSION_IDLE_MS) return false
+  return now - s.startedAt >= limitMinutes * 60 * 1000
 }
 
-export function dismissRestPrompt(minutes = 30) {
-  const state = loadProgress()
-  state.restPromptDismissedUntil = Date.now() + minutes * 60 * 1000
-  state.sessionStartedAt = Date.now()
-  saveProgress(state)
+/** 按「再玩一會兒」：從現在重新計時 */
+export function dismissRestPrompt() {
+  const now = Date.now()
+  saveRestSession({ startedAt: now, lastActiveAt: now })
 }
 
 /** 合併兩份進度：星星取較高；錯題合併去重，但在別台練掉之後就不再加回來 */
