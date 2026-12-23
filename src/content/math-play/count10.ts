@@ -150,7 +150,7 @@ const STORIES: PlayItem[] = [
         prompt: '小狗有幾隻腳？',
         answer: 4,
         unit: '隻',
-        visual: { type: 'groups', groups: [{ emoji: '🐾', count: 4, label: '腳印' }] },
+        visual: { type: 'groups', groups: [{ emoji: '🐕', count: 1, label: '小狗' }] },
       },
     ],
   },

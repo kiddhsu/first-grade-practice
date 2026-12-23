@@ -26,10 +26,10 @@ export function examCountdownLabel(event: ExamEvent, now = Date.now()) {
 
 function mdLabel(iso: string) {
   const d = new Date(Date.parse(iso) + TW_OFFSET_MS)
-  return `${d.getUTCMonth() + 1}/${d.getUTCDate()}`
+  return `${d.getUTCMonth() + 1}月${d.getUTCDate()}日`
 }
 
-/** 最後練習日，如「1/6」 */
+/** 最後練習日，如「1月6日」（寫成 1/6 會被看成進度） */
 export function examLastDayLabel(event: ExamEvent) {
   return mdLabel(event.endsAt)
 }

@@ -1087,6 +1087,11 @@ button.profile-name {
   border: 2px solid color-mix(in srgb, var(--fill) 55%, white);
 }
 
+.game-stage .prompt .big-char,
+.game-stage .prompt .zhuyin {
+  color: inherit;
+}
+
 .game-stage .prompt {
   margin: 0;
   padding: 16px 14px;
