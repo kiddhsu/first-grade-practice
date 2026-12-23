@@ -20,11 +20,12 @@ function clampStars(n: number) {
   return Math.max(0, Math.min(3, Math.round(n)))
 }
 
-/** 每題依「一次就答對的小題數」換算星星，覆蓋為最新成績 */
+/** 每題依「一次就答對的小題數」換算星星，保留最好成績（回傳這一次的星數） */
 export function saveExamQuestion(exam: ExamDef, no: number, correct: number, total: number) {
   const state = loadProgress()
   const stars = clampStars(starsFromCorrect(correct, total))
-  state.stars[examQuestionKey(exam, no)] = stars
+  const qKey = examQuestionKey(exam, no)
+  state.stars[qKey] = Math.max(state.stars[qKey] ?? 0, stars)
   saveProgress(state)
   return stars
 }
@@ -32,7 +33,8 @@ export function saveExamQuestion(exam: ExamDef, no: number, correct: number, tot
 export function saveExamStage(exam: ExamDef, level: number, correct: number, total: number) {
   const state = loadProgress()
   const stars = clampStars(starsFromCorrect(correct, total))
-  state.stars[examStageKey(exam, level)] = stars
+  const sKey = examStageKey(exam, level)
+  state.stars[sKey] = Math.max(state.stars[sKey] ?? 0, stars)
   saveProgress(state)
   return stars
 }

@@ -123,9 +123,10 @@ export function StrokeGame() {
       showHintAfterMisses: HINT_AFTER_MISSES,
       onMistake: (d) => {
         if (gen !== genRef.current) return
-        recordWrong(strokeWrongEntry(char))
         setMistakes((m) => m + 1)
         if (d.mistakesOnStroke >= HINT_AFTER_MISSES) {
+          // 描紅手滑很常見：同一筆錯到出現提示才記進錯題本
+          if (d.mistakesOnStroke === HINT_AFTER_MISSES) recordWrong(strokeWrongEntry(char))
           setStatus('看發亮的那一筆，照著描')
           // 寫錯當下 hanzi-writer 會亮一次；之後持續重播，直到這一筆描對
           if (replayRef.current == null) {
@@ -309,7 +310,7 @@ export function StrokeGame() {
             請用手指在空中書空，或看注音記住這個字。
           </p>
         )}
-        <div className="actions" hidden={phase === 'word'}>
+        <div className="actions">
           {phase === 'demo' && (
             <button
               type="button"
@@ -324,17 +325,20 @@ export function StrokeGame() {
               跳過，開始描寫
             </button>
           )}
-          <button
-            type="button"
-            className="btn btn-ghost"
-            onClick={() => {
-              const writer = writerRef.current
-              if (!writer || !current) return
-              playDemoThenQuiz(writer, current, genRef.current)
-            }}
-          >
-            再看筆順
-          </button>
+          {/* 組詞題時不能重看筆順：會清掉組詞題、整個字要重寫 */}
+          {phase !== 'word' && (
+            <button
+              type="button"
+              className="btn btn-ghost"
+              onClick={() => {
+                const writer = writerRef.current
+                if (!writer || !current) return
+                playDemoThenQuiz(writer, current, genRef.current)
+              }}
+            >
+              再看筆順
+            </button>
+          )}
           <button
             type="button"
             className="btn btn-sun"
@@ -342,7 +346,7 @@ export function StrokeGame() {
           >
             聽讀音
           </button>
-          {fallback && (
+          {fallback && phase !== 'word' && (
             <button
               type="button"
               className="btn btn-primary"
