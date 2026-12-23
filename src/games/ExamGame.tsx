@@ -31,7 +31,7 @@ import {
 } from '../lib/examProgress'
 import { touchSession } from '../lib/progress'
 import { shuffle } from '../lib/speech'
-import { settleExamStep } from '../lib/wrongBook'
+import { settleExamStep, wrongCount } from '../lib/wrongBook'
 import { ExamPassage } from '../components/exam/ExamPassage'
 
 /** picked：模擬考已作答、短暫停留後換下一題（不揭曉對錯） */
@@ -252,19 +252,39 @@ export function ExamGame({ mock = false }: { mock?: boolean }) {
 
   if (doneStars !== null && level != null) {
     const nextLevel = exam.stages.find((s) => s.level === level + 1)
+    const wrongSubject = exam.subject === '數學' ? 'math' : 'chinese'
+    const wrongs = wrongCount(wrongSubject)
     return (
       <GameResult
         stars={doneStars}
         message={
           doneStars >= 3
             ? '考試題目難不倒你，太強了！'
-            : doneStars >= 1
-              ? '很棒！錯的題目回專區再練一次會更穩。'
-              : '沒關係，看懂陷阱再挑戰一次就好。'
+            : wrongs > 0
+              ? '很棒！答錯的題目都收進錯題本了，再做一次會更穩。'
+              : '很棒！再練一次會更穩。'
         }
         onBack={() => navigate(hubPath)}
+        backLabel="回專區"
+        onRetry={() => {
+          window.scrollTo(0, 0)
+          setAttempt((n) => n + 1)
+        }}
+        retryLabel="再練一次"
         onNextMode={nextLevel ? () => navigate(examPath(exam, `/stage/${nextLevel.level}`)) : undefined}
+        nextModeLabel={nextLevel ? `前往${nextLevel.name}` : undefined}
         stageCleared={isExamAllPlayed(exam) && !nextLevel}
+        extraActions={
+          wrongs > 0 ? (
+            <button
+              type="button"
+              className="btn btn-sun"
+              onClick={() => navigate(wrongSubject === 'math' ? '/math-review' : '/review')}
+            >
+              去錯題本（{wrongs} 題）
+            </button>
+          ) : undefined
+        }
       />
     )
   }

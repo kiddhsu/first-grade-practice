@@ -19,6 +19,12 @@ type Props = {
   passStars?: number
   /** 成績下方的額外內容（如「這輪我學會了」） */
   children?: ReactNode
+  /** 按鈕文字（期末考用「回專區」「前往第二關」等） */
+  backLabel?: string
+  nextModeLabel?: string
+  retryLabel?: string
+  /** 多放的按鈕（例如「去錯題本」） */
+  extraActions?: ReactNode
 }
 
 export function GameResult({
@@ -31,6 +37,10 @@ export function GameResult({
   onRetry,
   passStars,
   children,
+  backLabel = '回選單',
+  nextModeLabel = '前往下一個題型',
+  retryLabel = '再玩一輪',
+  extraActions,
 }: Props) {
   const { play } = useFx()
   // 有拿到星星才放音效
@@ -79,21 +89,22 @@ export function GameResult({
         <div className="actions">
           {onRetry && (
             <button type="button" className="btn btn-ghost" onClick={onRetry}>
-              再玩一輪
+              {retryLabel}
             </button>
           )}
           {(showNextMode || showNextStage) && (
             <button type="button" className="btn btn-ghost" onClick={onBack}>
-              回選單
+              {backLabel}
             </button>
           )}
+          {extraActions}
           {showNextMode && (
             <button
               type="button"
               className="btn btn-primary"
               onClick={onNextMode}
             >
-              前往下一個題型
+              {nextModeLabel}
             </button>
           )}
           {showNextStage && (
@@ -107,7 +118,7 @@ export function GameResult({
           )}
           {!showNextMode && !showNextStage && (
             <button type="button" className="btn btn-primary" onClick={onBack}>
-              回選單
+              {backLabel}
             </button>
           )}
         </div>

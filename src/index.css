@@ -3769,6 +3769,15 @@ text.exam-clock__q {
   color: inherit;
   opacity: 0.75;
 }
+/* 模擬考：連好了不代表連對，用中性的顏色 */
+.play-match--quiet .play-match__line {
+  stroke: var(--exam);
+}
+.play-match--quiet .play-match__card--done {
+  border-color: var(--exam);
+  background: var(--exam-soft);
+  opacity: 1;
+}
 
 /* ───────── 數學一下：尺、十格板、月曆、拿錢 ───────── */
 .play-ruler {

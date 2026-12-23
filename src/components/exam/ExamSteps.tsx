@@ -998,11 +998,13 @@ function SortBinsStep({ step, done, onAnswer }: StepProps<'sortBins'>) {
 type MatchLine = { key: number; x1: number; y1: number; x2: number; y2: number }
 
 /** 連連看：從左邊拖一條線到右邊（也可以先點左邊、再點右邊）；配好的留下一條線 */
-function MatchStep({ step, done, onAnswer }: StepProps<'match'>) {
+function MatchStep({ step, done, reveal, onAnswer }: StepProps<'match'>) {
   const fx = useFx()
   const say = useWordVoice()
   const [sel, setSel] = useState<number | null>(null)
-  const [matched, setMatched] = useState<number[]>([])
+  /** 左邊第幾個連到右邊第幾個。練習只收連對的；模擬考怎麼連都收，按「確定」才算對錯 */
+  const [links, setLinks] = useState<Record<number, number>>({})
+  const matched = Object.keys(links).map(Number)
   const [slips, setSlips] = useState(0)
   /** 左邊第幾個連錯幾次：錯 2 次就亮出正確的圖 */
   const [leftSlips, setLeftSlips] = useState<Record<number, number>>({})
@@ -1028,9 +1030,9 @@ function MatchStep({ step, done, onAnswer }: StepProps<'match'>) {
     const calc = () => {
       if (!boxRef.current) return
       const next: MatchLine[] = []
-      for (const l of matched) {
+      for (const l of Object.keys(links).map(Number)) {
         const a = leftRefs.current[l]
-        const b = rightRefs.current[step.pairs[l]]
+        const b = rightRefs.current[links[l]]
         if (!a || !b) continue
         const p = edge(a, 'right')
         const q = edge(b, 'left')
@@ -1041,10 +1043,17 @@ function MatchStep({ step, done, onAnswer }: StepProps<'match'>) {
     calc()
     window.addEventListener('resize', calc)
     return () => window.removeEventListener('resize', calc)
-  }, [matched, step.pairs])
+  }, [links])
 
   const pickRight = (r: number, from: number | null = sel) => {
     if (done || from === null) return
+    if (!reveal) {
+      // 模擬考：不告訴對錯，連上就好
+      setLinks((m) => ({ ...m, [from]: r }))
+      setSel(null)
+      fx.play('drop')
+      return
+    }
     if (step.pairs[from] !== r) {
       fx.play('wrong')
       setSlips((s) => s + 1)
@@ -1054,19 +1063,27 @@ function MatchStep({ step, done, onAnswer }: StepProps<'match'>) {
       return
     }
     const next = [...matched, from]
-    setMatched(next)
+    setLinks((m) => ({ ...m, [from]: r }))
     setSel(null)
     if (next.length < step.left.length) fx.play('drop')
     if (next.length === step.left.length) {
       onAnswer(slips === 0, slips === 0 ? '全部一次連對' : `連錯 ${slips} 次`)
     }
   }
-  const rightDone = (r: number) => matched.some((l) => step.pairs[l] === r)
+  const rightDone = (r: number) => matched.some((l) => links[l] === r)
+  const allLinked = matched.length === step.left.length
+  const submitMock = () => {
+    const ok = step.left.every((_, l) => links[l] === step.pairs[l])
+    const given = step.left
+      .map((t, l) => `${t}→${step.rightLabels?.[links[l]] ?? step.right[links[l]]}`)
+      .join('、')
+    onAnswer(ok, given)
+  }
   const dragStart = drag && leftRefs.current[drag.from] ? edge(leftRefs.current[drag.from]!, 'right') : null
 
   return (
     <div className="exam-input">
-      <div className="play-match" ref={boxRef}>
+      <div className={`play-match${reveal ? '' : ' play-match--quiet'}`} ref={boxRef}>
         <svg className="play-match__lines" aria-hidden>
           {lines.map((l) => (
             <line key={l.key} x1={l.x1} y1={l.y1} x2={l.x2} y2={l.y2} className="play-match__line" />
@@ -1084,7 +1101,7 @@ function MatchStep({ step, done, onAnswer }: StepProps<'match'>) {
               }}
               type="button"
               className={`play-match__card play-match__card--left${sel === i ? ' play-match__card--sel' : ''}${matched.includes(i) ? ' play-match__card--done' : ''}`}
-              disabled={done || matched.includes(i)}
+              disabled={done || (reveal && matched.includes(i))}
               onPointerDown={(e) => {
                 e.currentTarget.setPointerCapture(e.pointerId)
                 press.current = { i, x: e.clientX, y: e.clientY, moved: false }
@@ -1118,6 +1135,14 @@ function MatchStep({ step, done, onAnswer }: StepProps<'match'>) {
                   justDragged.current = false
                   return
                 }
+                // 模擬考：點已經連好的左邊，就把線拿掉重連
+                if (!reveal && links[i] !== undefined) {
+                  setLinks((m) => {
+                    const n = { ...m }
+                    delete n[i]
+                    return n
+                  })
+                }
                 setSel(i)
               }}
             >
@@ -1144,7 +1169,21 @@ function MatchStep({ step, done, onAnswer }: StepProps<'match'>) {
           ))}
         </div>
       </div>
-      {!done && (
+      {!done && !reveal && (
+        <>
+          <p className="exam-mini-msg">
+            {allLinked
+              ? '都連好了，檢查一下再按確定（點左邊可以重連）'
+              : sel === null
+                ? '從左邊拉一條線到右邊（也可以先點左邊，再點右邊）'
+                : '再點右邊配對的那一個'}
+          </p>
+          <button type="button" className="btn btn-primary exam-submit" disabled={!allLinked} onClick={submitMock}>
+            確定
+          </button>
+        </>
+      )}
+      {!done && reveal && (
       <p className="exam-mini-msg">
         {sel !== null && (leftSlips[sel] ?? 0) >= 2
           ? '看亮起來的那一個，連過去'
