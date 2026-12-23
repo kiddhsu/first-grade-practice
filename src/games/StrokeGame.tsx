@@ -56,6 +56,10 @@ export function StrokeGame() {
   /** 寫完後的組詞題 */
   const [word, setWord] = useState<{ answer: string; choices: string[] } | null>(null)
   const [wordResult, setWordResult] = useState<'ok' | 'wrong' | null>(null)
+  /** 這個字有一部分是部首（寫完後會變藍色），要在字下面說明 */
+  const [radicalPart, setRadicalPart] = useState(false)
+  /** 再玩一輪：重新抽字 */
+  const [round, setRound] = useState(0)
   const writePoint = useRef(0)
 
   useEffect(() => {
@@ -65,7 +69,9 @@ export function StrokeGame() {
     setScore(0)
     setMistakes(0)
     setDone(false)
-  }, [lesson])
+    setWord(null)
+    setWordResult(null)
+  }, [lesson, round])
 
   const current = queue[index]
   const entry = lesson?.writingChars.find((c) => c.char === current)
@@ -73,18 +79,17 @@ export function StrokeGame() {
   const advance = (gained: number) => {
     setWord(null)
     setWordResult(null)
-    setScore((s) => {
-      const next = s + gained
-      window.setTimeout(() => {
-        if (index + 1 >= queue.length) {
-          addStars(id, 'stroke', starsFromCorrect(next, queue.length * POINTS_PER_CHAR))
-          setDone(true)
-        } else {
-          setIndex((i) => i + 1)
-        }
-      }, 700)
-      return next
-    })
+    // 換字放在更新分數的外面：React 可能會重複執行 setState 的函式，放在裡面會一次跳兩個字
+    const next = score + gained
+    setScore(next)
+    window.setTimeout(() => {
+      if (index + 1 >= queue.length) {
+        addStars(id, 'stroke', starsFromCorrect(next, queue.length * POINTS_PER_CHAR))
+        setDone(true)
+      } else {
+        setIndex((i) => i + 1)
+      }
+    }, 700)
   }
 
   /** 寫完字：出一題「這個字可以組成哪個詞」 */
@@ -171,6 +176,7 @@ export function StrokeGame() {
     const host = hostRef.current
     host.innerHTML = ''
     setFallback(false)
+    setRadicalPart(false)
     setPhase('loading')
     setStatus('載入筆順中…')
     speak(current, 0.65)
@@ -214,7 +220,11 @@ export function StrokeGame() {
           twCharDataLoader(
             c,
             (data) => {
-              mediansRef.current = (data as { medians?: number[][][] }).medians ?? []
+              const d = data as { medians?: number[][][]; radStrokes?: number[]; strokes?: unknown[] }
+              mediansRef.current = d.medians ?? []
+              // 整個字就是部首（例如「手」）時不另外說明
+              const rad = d.radStrokes?.length ?? 0
+              if (gen === genRef.current) setRadicalPart(rad > 0 && rad < (d.strokes?.length ?? 0))
               onComplete(data)
             },
             onError,
@@ -264,6 +274,7 @@ export function StrokeGame() {
         stars={stars}
         message={`得到 ${score} / ${queue.length * POINTS_PER_CHAR} 分，筆順失誤 ${mistakes} 次`}
         onBack={() => navigate(`/lesson/${id}`)}
+        onRetry={() => setRound((r) => r + 1)}
         onNextMode={nextModePath ? () => navigate(nextModePath) : undefined}
         stageCleared={stageCleared}
         onNextStage={nextStagePath ? () => navigate(nextStagePath) : undefined}
@@ -342,6 +353,11 @@ export function StrokeGame() {
           )}
         </div>
         <div className={`feedback ${phase === 'write' ? 'ok' : ''}`}>{status}</div>
+        {phase === 'word' && radicalPart && entry?.radical && (
+          <p className="stroke-radical-note">
+            藍色的部分是部首，這個字屬於「{entry.radical}」部
+          </p>
+        )}
         {phase === 'word' && word && current && (
           <div className="stroke-word">
             <ChoiceGrid
