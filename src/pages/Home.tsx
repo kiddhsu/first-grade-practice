@@ -15,6 +15,9 @@ import { getExamOverall, hasExamBadge } from '../lib/examProgress'
 import { lessons } from '../content/grade1-vol1'
 import { mathUnits } from '../content/math-hanlin-g1/units'
 import { twLessons } from '../content/taiwanese-jenpin-g1/lessons'
+import { getLessonProgress } from '../lib/progress'
+import { getMathUnitProgress } from '../lib/mathProgress'
+import { getTwLessonProgress } from '../lib/twProgress'
 import {
   getChineseUnlockMap,
   getMathUnlockMap,
@@ -22,6 +25,17 @@ import {
 } from '../lib/unlock'
 
 type Subject = 'chinese' | 'math' | 'taiwanese'
+
+/** 課程卡片左上角的狀態：還沒開始「出發」、玩到一半「繼續」、全部過關「✓ 過關」 */
+function stageTag(p: { modesDone: number; modesPassed: number; modeTotal: number }) {
+  if (p.modesPassed >= p.modeTotal) return '✓ 過關'
+  return p.modesDone > 0 ? '繼續' : '出發'
+}
+
+/** 第一個鎖住的 id：只有它寫出解鎖條件 */
+function firstLocked<T>(ids: T[], unlock: Record<string | number, boolean>) {
+  return ids.find((id) => !unlock[id as string | number])
+}
 
 const SUBJECT_KEY = 'fgc-subject'
 
@@ -83,6 +97,9 @@ export function Home() {
   const mathDown = mathUnits.filter((u) => u.semester === '一下')
   const twUp = twLessons.filter((l) => l.semester === '一上')
   const twDown = twLessons.filter((l) => l.semester === '一下')
+  const zhNextLock = firstLocked(lessons.map((l) => l.lessonId), chineseUnlock)
+  const mathNextLock = firstLocked(mathUnits.map((u) => u.unitId), mathUnlock)
+  const twNextLock = firstLocked(twLessons.map((l) => l.lessonId), twUnlock)
 
   return (
     <>
@@ -189,7 +206,8 @@ export function Home() {
                   to={`/lesson/${lesson.lessonId}`}
                   unlocked={chineseUnlock[lesson.lessonId]}
                   tone="zh"
-                  eyebrow={`第 ${lesson.lessonId} 關 · 出發`}
+                  eyebrow={`第 ${lesson.lessonId} 關 · ${stageTag(getLessonProgress(lesson.lessonId))}`}
+                  showLockHint={lesson.lessonId === zhNextLock}
                   title={lesson.title}
                 >
                   <ModeProgress lessonId={lesson.lessonId} />
@@ -207,7 +225,8 @@ export function Home() {
                   to={`/math/${unit.unitId}`}
                   unlocked={mathUnlock[unit.unitId]}
                   tone="math"
-                  eyebrow={`第 ${unit.unitNo} 單元 · 出發`}
+                  eyebrow={`第 ${unit.unitNo} 單元 · ${stageTag(getMathUnitProgress(unit.unitId))}`}
+                  showLockHint={unit.unitId === mathNextLock}
                   title={unit.title}
                   blurb={unit.blurb}
                 >
@@ -224,7 +243,8 @@ export function Home() {
                   to={`/math/${unit.unitId}`}
                   unlocked={mathUnlock[unit.unitId]}
                   tone="math"
-                  eyebrow={`第 ${unit.unitNo} 單元 · 出發`}
+                  eyebrow={`第 ${unit.unitNo} 單元 · ${stageTag(getMathUnitProgress(unit.unitId))}`}
+                  showLockHint={unit.unitId === mathNextLock}
                   title={unit.title}
                   blurb={unit.blurb}
                 >
@@ -243,7 +263,8 @@ export function Home() {
                   to={`/tw/${lesson.lessonId}`}
                   unlocked={twUnlock[lesson.lessonId]}
                   tone="tw"
-                  eyebrow={`${lesson.semester}第 ${lesson.lessonNo} 課 · 出發`}
+                  eyebrow={`${lesson.semester}第 ${lesson.lessonNo} 課 · ${stageTag(getTwLessonProgress(lesson.lessonId))}`}
+                  showLockHint={lesson.lessonId === twNextLock}
                   title={lesson.title}
                   blurb={lesson.blurb}
                 >
@@ -260,7 +281,8 @@ export function Home() {
                   to={`/tw/${lesson.lessonId}`}
                   unlocked={twUnlock[lesson.lessonId]}
                   tone="tw"
-                  eyebrow={`${lesson.semester}第 ${lesson.lessonNo} 課 · 出發`}
+                  eyebrow={`${lesson.semester}第 ${lesson.lessonNo} 課 · ${stageTag(getTwLessonProgress(lesson.lessonId))}`}
+                  showLockHint={lesson.lessonId === twNextLock}
                   title={lesson.title}
                   blurb={lesson.blurb}
                 >
