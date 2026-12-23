@@ -30,13 +30,13 @@ export function LessonCardLink({
       <div
         className={`lesson-card lesson-card--locked ${toneClass}`}
         aria-disabled="true"
-        title="先玩完上一關的全部玩法再來挑戰"
+        title="上一關每種玩法都拿到 2 顆星，就能挑戰這一關"
       >
         <span className="eyebrow">還沒解鎖</span>
         <strong>{title}</strong>
         {blurb ? <p className="card-blurb">{blurb}</p> : null}
         <p className="muted lock-hint">
-          先玩完上一關的全部玩法，再來挑戰這一關
+          上一關每種玩法都拿到 2 顆星，就能挑戰這一關
         </p>
       </div>
     )

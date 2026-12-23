@@ -96,6 +96,9 @@ export function starsFromCorrect(correct: number, total: number) {
   return Math.min(3, Math.max(1, Math.round((correct / total) * 3)))
 }
 
+/** 一種玩法拿到幾顆星才算過關（每種玩法都過關，才解鎖下一課） */
+export const PASS_STARS = 2
+
 export const LESSON_MODES: GameMode[] = [
   'stroke',
   'recognize',
@@ -128,11 +131,13 @@ export function getLessonProgress(lessonId: number) {
   })
   const earned = perMode.reduce((sum, n) => sum + n.stars, 0)
   const modesDone = perMode.filter((n) => n.played).length
+  const modesPassed = perMode.filter((n) => n.stars >= PASS_STARS).length
   const filled = Math.round((earned / MAX_LESSON_STARS) * LESSON_MODES.length)
   return {
     earned,
     max: MAX_LESSON_STARS,
     modesDone,
+    modesPassed,
     modeTotal: LESSON_MODES.length,
     filled: Math.min(LESSON_MODES.length, filled),
     slots: LESSON_MODES.length,

@@ -5,9 +5,9 @@ import { getLessonProgress } from './progress'
 import { getMathUnitProgress } from './mathProgress'
 import { getTwLessonProgress } from './twProgress'
 
-/** 上一關所有玩法都練過，才算通關可解鎖下一關 */
-export function isStageCleared(modesDone: number, modeTotal: number) {
-  return modeTotal > 0 && modesDone >= modeTotal
+/** 上一關每種玩法都過關（拿到 2 顆星），才算通關可解鎖下一關 */
+export function isStageCleared(modesPassed: number, modeTotal: number) {
+  return modeTotal > 0 && modesPassed >= modeTotal
 }
 
 /**
@@ -30,7 +30,7 @@ export function getChineseUnlockMap() {
     const p = getLessonProgress(l.lessonId)
     const started = p.modesDone > 0
     return {
-      cleared: isStageCleared(p.modesDone, p.modeTotal),
+      cleared: isStageCleared(p.modesPassed, p.modeTotal),
       started,
     }
   })
@@ -47,7 +47,7 @@ export function getMathUnlockMap() {
     const p = getMathUnitProgress(u.unitId)
     const started = p.modesDone > 0
     return {
-      cleared: isStageCleared(p.modesDone, p.modeTotal),
+      cleared: isStageCleared(p.modesPassed, p.modeTotal),
       started,
     }
   })
@@ -64,7 +64,7 @@ export function getTwUnlockMap() {
     const p = getTwLessonProgress(l.lessonId)
     const started = p.modesDone > 0
     return {
-      cleared: isStageCleared(p.modesDone, p.modeTotal),
+      cleared: isStageCleared(p.modesPassed, p.modeTotal),
       started,
     }
   })

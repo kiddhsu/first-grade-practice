@@ -1,6 +1,6 @@
 import { TW_MODE_ORDER } from '../lib/twModes'
 import { getTwLessonProgress, twStarKey } from '../lib/twProgress'
-import { loadProgress } from '../lib/progress'
+import { loadProgress, PASS_STARS } from '../lib/progress'
 
 type Props = {
   lessonId: number
@@ -15,14 +15,14 @@ export function TwLessonProgress({ lessonId, showHint = false }: Props) {
     <div className="mode-progress">
       <div className="meta-row">
         <span className="muted">
-          已玩 {summary.modesDone}/{summary.modeTotal} 種
+          過關 {summary.modesPassed}/{summary.modeTotal} 種
         </span>
         <span className="muted">{summary.percent}%</span>
       </div>
       <div
         className="progress-track"
         role="progressbar"
-        aria-valuenow={summary.modesDone}
+        aria-valuenow={summary.modesPassed}
         aria-valuemin={0}
         aria-valuemax={summary.modeTotal}
         aria-label="玩法進度"
@@ -37,15 +37,15 @@ export function TwLessonProgress({ lessonId, showHint = false }: Props) {
           return (
             <span
               key={modeId}
-              className={`mode-dot${played ? ' mode-dot--done' : ''}`}
-              title={played ? `已練過（${stars} 星）` : '還沒練'}
+              className={`mode-dot${stars >= PASS_STARS ? ' mode-dot--done' : played ? ' mode-dot--tried' : ''}`}
+              title={stars >= PASS_STARS ? `過關了（${stars} 星）` : played ? `練過了（${stars} 星），拿到 ${PASS_STARS} 顆星就過關` : '還沒練'}
             />
           )
         })}
       </div>
       {showHint && (
         <p className="muted mode-progress__hint">
-          亮點＝玩過了　★＝這次玩得怎樣（最多 3 顆）
+          亮點＝過關了（拿到 {PASS_STARS} 顆星）　半亮＝練過了，還差一點
         </p>
       )}
     </div>

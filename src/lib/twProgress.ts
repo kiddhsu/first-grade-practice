@@ -4,7 +4,7 @@ import {
   TW_STARS_PER_MODE,
   type TwModeId,
 } from './twModes'
-import { loadProgress, saveProgress, starsFromCorrect } from './progress'
+import { loadProgress, saveProgress, starsFromCorrect, PASS_STARS } from './progress'
 
 export const TW_MAX_LESSON_STARS = TW_MODES_PER_LESSON * TW_STARS_PER_MODE
 
@@ -40,14 +40,16 @@ export function getTwLessonProgress(lessonId: number) {
     }
   })
   const modesDone = perMode.filter((m) => m.played).length
+  const modesPassed = perMode.filter((m) => m.stars >= PASS_STARS).length
   const earned = perMode.reduce((sum, m) => sum + m.stars, 0)
   return {
     perMode,
     modesDone,
+    modesPassed,
     modeTotal: TW_MODES_PER_LESSON,
     earned,
     max: TW_MAX_LESSON_STARS,
-    percent: Math.round((modesDone / TW_MODES_PER_LESSON) * 100),
+    percent: Math.round((modesPassed / TW_MODES_PER_LESSON) * 100),
   }
 }
 

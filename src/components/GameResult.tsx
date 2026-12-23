@@ -15,6 +15,8 @@ type Props = {
   onNextStage?: () => void
   /** 再出一輪新題目 */
   onRetry?: () => void
+  /** 拿到幾顆星才算過這個玩法；沒拿到就提示（錯題本不用傳） */
+  passStars?: number
   /** 成績下方的額外內容（如「這輪我學會了」） */
   children?: ReactNode
 }
@@ -27,6 +29,7 @@ export function GameResult({
   stageCleared = false,
   onNextStage,
   onRetry,
+  passStars,
   children,
 }: Props) {
   const { play } = useFx()
@@ -65,7 +68,12 @@ export function GameResult({
             </p>
           </>
         ) : (
-          <p className="prompt">{message}</p>
+          <>
+            <p className="prompt">{message}</p>
+            {passStars != null && stars < passStars && (
+              <p className="muted result-pass-hint">再玩一輪，拿到 {passStars} 顆星就過關這個玩法！</p>
+            )}
+          </>
         )}
         {children}
         <div className="actions">

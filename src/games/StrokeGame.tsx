@@ -5,7 +5,7 @@ import HanziWriter from 'hanzi-writer'
 import { ChoiceGrid } from '../components/ChoiceGrid'
 import { GameResult } from '../components/GameResult'
 import { getLesson } from '../content/grade1-vol1'
-import { addStars, getLessonProgress, starsFromCorrect } from '../lib/progress'
+import { addStars, getLessonProgress, starsFromCorrect, PASS_STARS } from '../lib/progress'
 import { recordWrong, strokeWrongEntry } from '../lib/wrongBook'
 import { getNextChineseModePath } from '../lib/modeNav'
 import { pickN, shuffle, speak } from '../lib/speech'
@@ -254,11 +254,12 @@ export function StrokeGame() {
   if (done) {
     const stars = starsFromCorrect(score, queue.length * POINTS_PER_CHAR)
     const progress = getLessonProgress(id)
-    const stageCleared = isStageCleared(progress.modesDone, progress.modeTotal)
+    const stageCleared = isStageCleared(progress.modesPassed, progress.modeTotal)
     const nextModePath = getNextChineseModePath(id, 'stroke')
     const nextStagePath = getNextChineseLessonPath(id)
     return (
       <GameResult
+        passStars={PASS_STARS}
         stars={stars}
         message={`得到 ${score} / ${queue.length * POINTS_PER_CHAR} 分，筆順失誤 ${mistakes} 次`}
         onBack={() => navigate(`/lesson/${id}`)}

@@ -1086,6 +1086,12 @@ button.profile-name {
   background: var(--sun);
 }
 
+/* 練過但還沒拿到 2 顆星 */
+.mode-dot--tried {
+  background: color-mix(in srgb, var(--sun) 40%, white);
+  box-shadow: inset 0 0 0 2px var(--sun);
+}
+
 .stars {
   color: #e6a100;
   font-weight: 800;

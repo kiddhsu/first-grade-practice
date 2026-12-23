@@ -6,7 +6,7 @@ import { buildChineseRound, type ChinesePlayMode } from '../content/chinese-play
 import { getLesson } from '../content/grade1-vol1'
 import { MODE_META } from '../lib/modes'
 import { getNextChineseModePath } from '../lib/modeNav'
-import { addStars, getLessonProgress, starsFromCorrect } from '../lib/progress'
+import { addStars, getLessonProgress, starsFromCorrect, PASS_STARS } from '../lib/progress'
 import { clearWrongEntry, recordWrong } from '../lib/wrongBook'
 import type { PlayItem } from '../content/math-play/types'
 import { getNextChineseLessonPath, isChineseLessonUnlocked, isStageCleared } from '../lib/unlock'
@@ -60,12 +60,13 @@ export function ChinesePlayGame({ mode }: { mode: ChinesePlayMode }) {
         const nextStagePath = getNextChineseLessonPath(id)
         return (
           <GameResult
+            passStars={PASS_STARS}
             stars={r.stars}
             message={`答對 ${r.correct} / ${r.total} 題`}
             onBack={() => navigate(`/lesson/${id}`)}
             onRetry={() => setNonce((n) => n + 1)}
             onNextMode={nextModePath ? () => navigate(nextModePath) : undefined}
-            stageCleared={isStageCleared(progress.modesDone, progress.modeTotal)}
+            stageCleared={isStageCleared(progress.modesPassed, progress.modeTotal)}
             onNextStage={nextStagePath ? () => navigate(nextStagePath) : undefined}
           >
             {learn}

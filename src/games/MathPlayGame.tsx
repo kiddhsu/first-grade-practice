@@ -19,7 +19,7 @@ import {
   starsFromCorrect,
 } from '../lib/mathProgress'
 import { getNextMathModePath } from '../lib/modeNav'
-import { touchSession } from '../lib/progress'
+import { touchSession, PASS_STARS } from '../lib/progress'
 import { recordWrong } from '../lib/wrongBook'
 import { getNextMathUnitPath, isMathUnitUnlocked, isStageCleared } from '../lib/unlock'
 
@@ -78,11 +78,12 @@ export function MathPlayGame() {
 
   if (doneStars !== null) {
     const progress = getMathUnitProgress(unit.unitId)
-    const stageCleared = isStageCleared(progress.modesDone, progress.modeTotal)
+    const stageCleared = isStageCleared(progress.modesPassed, progress.modeTotal)
     const nextModePath = getNextMathModePath(unit.unitId, mode.id)
     const nextStagePath = getNextMathUnitPath(unit.unitId)
     return (
       <GameResult
+        passStars={PASS_STARS}
         stars={doneStars}
         message={
           doneStars >= 3

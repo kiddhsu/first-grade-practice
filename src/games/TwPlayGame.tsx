@@ -4,7 +4,7 @@ import { GameResult } from '../components/GameResult'
 import { PlayRunner } from '../components/PlayRunner'
 import { getTwLesson } from '../content/taiwanese-jenpin-g1/lessons'
 import { buildTwPlayRound } from '../content/tw-play'
-import { starsFromCorrect } from '../lib/progress'
+import { starsFromCorrect, PASS_STARS } from '../lib/progress'
 import { getNextTwModePath } from '../lib/modeNav'
 import { getTwMode } from '../lib/twModes'
 import { addTwStars, getTwLessonProgress } from '../lib/twProgress'
@@ -13,7 +13,7 @@ import { clearWrongEntry, recordWrong } from '../lib/wrongBook'
 import type { PlayItem } from '../content/math-play/types'
 import { getNextTwLessonPath, isStageCleared, isTwLessonUnlocked } from '../lib/unlock'
 
-/** 閩南語新版玩法：看圖連連看、生活怎麼說、主題小遊戲 */
+/** 閩南語新版玩法：看圖找一找、生活怎麼說、主題小遊戲 */
 export function TwPlayGame() {
   const { lessonId = '', modeId = 'meaning' } = useParams()
   const id = Number(lessonId)
@@ -65,12 +65,13 @@ export function TwPlayGame() {
         const nextStagePath = getNextTwLessonPath(id)
         return (
           <GameResult
+            passStars={PASS_STARS}
             stars={r.stars}
             message={`答對 ${r.correct} / ${r.total} 題`}
             onBack={() => navigate(`/tw/${id}`)}
             onRetry={() => setNonce((n) => n + 1)}
             onNextMode={nextModePath ? () => navigate(nextModePath) : undefined}
-            stageCleared={isStageCleared(progress.modesDone, progress.modeTotal)}
+            stageCleared={isStageCleared(progress.modesPassed, progress.modeTotal)}
             onNextStage={nextStagePath ? () => navigate(nextStagePath) : undefined}
           >
             {learn}

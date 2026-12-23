@@ -5,7 +5,7 @@ import {
   MATH_STARS_PER_MODE,
   type MathModeId,
 } from './mathModes'
-import { loadProgress, saveProgress, starsFromCorrect } from './progress'
+import { loadProgress, saveProgress, starsFromCorrect, PASS_STARS } from './progress'
 
 export function mathStarKey(unitId: number, modeId: MathModeId) {
   return `math:${unitId}:${modeId}`
@@ -42,14 +42,16 @@ export function getMathUnitProgress(unitId: number) {
     }
   })
   const modesDone = perMode.filter((m) => m.played).length
+  const modesPassed = perMode.filter((m) => m.stars >= PASS_STARS).length
   const earned = perMode.reduce((sum, m) => sum + m.stars, 0)
   return {
     perMode,
     modesDone,
+    modesPassed,
     modeTotal: MATH_MODES_PER_UNIT,
     earned,
     max: MATH_MAX_UNIT_STARS,
-    percent: Math.round((modesDone / MATH_MODES_PER_UNIT) * 100),
+    percent: Math.round((modesPassed / MATH_MODES_PER_UNIT) * 100),
   }
 }
 

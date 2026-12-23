@@ -24,7 +24,7 @@ function nextToPractice(subject: WrongSubject): { title: string; path: string } 
     const open = getChineseUnlockMap()
     const l = lessons.find((x) => {
       const p = getLessonProgress(x.lessonId)
-      return open[x.lessonId] && p.modesDone < p.modeTotal
+      return open[x.lessonId] && p.modesPassed < p.modeTotal
     })
     return l ? { title: l.title, path: `/lesson/${l.lessonId}` } : null
   }
@@ -32,14 +32,14 @@ function nextToPractice(subject: WrongSubject): { title: string; path: string } 
     const open = getMathUnlockMap()
     const u = mathUnits.find((x) => {
       const p = getMathUnitProgress(x.unitId)
-      return open[x.unitId] && p.modesDone < p.modeTotal
+      return open[x.unitId] && p.modesPassed < p.modeTotal
     })
     return u ? { title: u.title, path: `/math/${u.unitId}` } : null
   }
   const open = getTwUnlockMap()
   const l = twLessons.find((x) => {
     const p = getTwLessonProgress(x.lessonId)
-    return open[x.lessonId] && p.modesDone < p.modeTotal
+    return open[x.lessonId] && p.modesPassed < p.modeTotal
   })
   return l ? { title: l.title, path: `/tw/${l.lessonId}` } : null
 }
