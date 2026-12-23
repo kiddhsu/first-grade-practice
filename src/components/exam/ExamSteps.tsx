@@ -916,6 +916,8 @@ function SortBinsStep({ step, done, onAnswer }: StepProps<'sortBins'>) {
   const fx = useFx()
   const [index, setIndex] = useState(0)
   const [slips, setSlips] = useState(0)
+  /** 這一個放錯幾次：錯 2 次就亮出正確的箱子 */
+  const [itemSlips, setItemSlips] = useState(0)
   const [shake, setShake] = useState<number | null>(null)
   const current = step.items[index]
   const say = useWordVoice()
@@ -929,13 +931,16 @@ function SortBinsStep({ step, done, onAnswer }: StepProps<'sortBins'>) {
   const put = (bin: number) => {
     if (done || !current) return
     if (bin !== current.bin) {
+      fx.play('wrong')
       setSlips((s) => s + 1)
+      setItemSlips((s) => s + 1)
       setShake(bin)
       window.setTimeout(() => setShake(null), 450)
       return
     }
     const next = index + 1
     setIndex(next)
+    setItemSlips(0)
     if (next < step.items.length) fx.play('drop')
     if (next >= step.items.length) {
       onAnswer(slips === 0, slips === 0 ? '全部一次放對' : `放錯 ${slips} 次`)
@@ -965,7 +970,7 @@ function SortBinsStep({ step, done, onAnswer }: StepProps<'sortBins'>) {
           <DropZone
             key={b}
             id={`bin-${i}`}
-            className={`play-sort__bin${shake === i ? ' play-sort__bin--shake' : ''}`}
+            className={`play-sort__bin${shake === i ? ' play-sort__bin--shake' : ''}${itemSlips >= 2 && current?.bin === i ? ' play-sort__bin--hint' : ''}`}
             disabled={done || !current}
             onClick={() => put(i)}
           >
@@ -979,7 +984,11 @@ function SortBinsStep({ step, done, onAnswer }: StepProps<'sortBins'>) {
         ))}
       </div>
       <p className="exam-mini-msg">
-        {slips ? `放錯 ${slips} 次，再想想看` : '把它拖進箱子，或點一下要放的箱子'}
+        {itemSlips >= 2
+          ? '看亮起來的箱子，放進去'
+          : itemSlips
+            ? '不是這個箱子，再想想看'
+            : '把它拖進箱子，或點一下要放的箱子'}
       </p>
       </div>
     </DragArea>
@@ -995,6 +1004,8 @@ function MatchStep({ step, done, onAnswer }: StepProps<'match'>) {
   const [sel, setSel] = useState<number | null>(null)
   const [matched, setMatched] = useState<number[]>([])
   const [slips, setSlips] = useState(0)
+  /** 左邊第幾個連錯幾次：錯 2 次就亮出正確的圖 */
+  const [leftSlips, setLeftSlips] = useState<Record<number, number>>({})
   const [shake, setShake] = useState<number | null>(null)
   const [lines, setLines] = useState<MatchLine[]>([])
   /** 拖曳中的線：從第幾個左邊拉到 (x, y) */
@@ -1035,7 +1046,9 @@ function MatchStep({ step, done, onAnswer }: StepProps<'match'>) {
   const pickRight = (r: number, from: number | null = sel) => {
     if (done || from === null) return
     if (step.pairs[from] !== r) {
+      fx.play('wrong')
       setSlips((s) => s + 1)
+      setLeftSlips((m) => ({ ...m, [from]: (m[from] ?? 0) + 1 }))
       setShake(r)
       window.setTimeout(() => setShake(null), 450)
       return
@@ -1121,7 +1134,7 @@ function MatchStep({ step, done, onAnswer }: StepProps<'match'>) {
               }}
               data-right={r}
               type="button"
-              className={`play-match__card play-match__card--pic${rightDone(r) ? ' play-match__card--done' : ''}${shake === r ? ' play-sort__bin--shake' : ''}`}
+              className={`play-match__card play-match__card--pic${rightDone(r) ? ' play-match__card--done' : ''}${shake === r ? ' play-sort__bin--shake' : ''}${sel !== null && (leftSlips[sel] ?? 0) >= 2 && step.pairs[sel] === r ? ' play-match__card--hint' : ''}`}
               disabled={done || rightDone(r)}
               aria-label={step.rightLabels?.[r] ?? t}
               onClick={() => pickRight(r)}
@@ -1133,9 +1146,11 @@ function MatchStep({ step, done, onAnswer }: StepProps<'match'>) {
       </div>
       {!done && (
       <p className="exam-mini-msg">
-        {slips
-          ? `連錯 ${slips} 次，再想想看`
-          : sel === null
+        {sel !== null && (leftSlips[sel] ?? 0) >= 2
+          ? '看亮起來的那一個，連過去'
+          : slips
+            ? '連錯了，再想想看'
+            : sel === null
             ? '從左邊拉一條線到右邊（也可以先點左邊，再點右邊）'
             : '再點右邊配對的那一個'}
       </p>
@@ -1150,7 +1165,10 @@ function PunctPlaceStep({ step, done, result, onAnswer }: StepProps<'punctPlace'
   const [at, setAt] = useState<number | null>(null)
   const chars = [...step.text]
   const placing = !done && mark != null
+  const isMark = (c?: string) => c != null && '，。？！、'.includes(c)
   const slot = (i: number) => {
+    // 已經有標點的地方旁邊，不會再放標點
+    if (isMark(chars[i - 1]) || isMark(chars[i])) return null
     const showAnswer = result === 'wrong' && i === step.at
     // 答錯時正解優先顯示（放對位置但選錯標點，也要看得到正確的標點）
     const placed = at === i && mark && !showAnswer ? mark : null

@@ -49,6 +49,12 @@ const REVIEW_PATH: Record<Subject, string> = {
   taiwanese: '/tw-review',
 }
 
+const EXAM_SLUG: Record<Subject, string | null> = {
+  chinese: 'chinese',
+  math: 'math',
+  taiwanese: null,
+}
+
 const WRONG_SUBJECT: Record<Subject, WrongSubject> = {
   chinese: 'chinese',
   math: 'math',
@@ -109,10 +115,6 @@ export function Home() {
         <p>{HOME_LINE[subject]}</p>
       </header>
 
-      {openExams().map((exam) => (
-        <ExamBanner key={exam.slug} exam={exam} />
-      ))}
-
       <div className="subject-tabs" role="tablist" aria-label="科目">
         <button
           type="button"
@@ -153,6 +155,12 @@ export function Home() {
       </div>
 
       <div className="home-deck" key={subject}>
+        {/* 只放這一科的期末考（閩南語沒有期末考） */}
+        {openExams()
+          .filter((exam) => exam.slug === EXAM_SLUG[subject])
+          .map((exam) => (
+            <ExamBanner key={exam.slug} exam={exam} />
+          ))}
         <div
           className={`home-actions${subject === 'taiwanese' ? ' home-actions--split' : ''}`}
         >

@@ -841,6 +841,14 @@ button.profile-name {
   transition: opacity 0.15s ease, transform 0.12s ease, background 0.15s ease;
 }
 
+/* 還不能按：淡掉、沒有陰影，孩子看得出要先做別的事 */
+.btn:disabled {
+  opacity: 0.4;
+  box-shadow: none;
+  filter: saturate(0.4);
+  cursor: not-allowed;
+}
+
 .chip {
   background: #fff;
   color: var(--brand-deep);
@@ -3508,6 +3516,26 @@ text.exam-clock__q {
   background: #fff;
   font-size: 1rem;
   cursor: pointer;
+}
+
+.play-sort__bin--hint,
+.play-match__card--hint {
+  border-color: var(--ok);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--ok) 30%, transparent);
+  animation: play-hint-pulse 1s ease-in-out infinite;
+}
+
+@keyframes play-hint-pulse {
+  50% {
+    box-shadow: 0 0 0 8px color-mix(in srgb, var(--ok) 15%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .play-sort__bin--hint,
+  .play-match__card--hint {
+    animation: none;
+  }
 }
 
 .play-sort__bin--shake {
