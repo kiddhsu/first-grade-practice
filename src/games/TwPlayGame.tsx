@@ -5,17 +5,13 @@ import { PlayRunner } from '../components/PlayRunner'
 import { getTwLesson } from '../content/taiwanese-jenpin-g1/lessons'
 import { buildTwPlayRound } from '../content/tw-play'
 import { starsFromCorrect } from '../lib/progress'
-import { hasTwAudio, playTw } from '../lib/twAudio'
 import { getNextTwModePath } from '../lib/modeNav'
 import { getTwMode } from '../lib/twModes'
-import { addTwStars, clearTwWrong, getTwLessonProgress, markTwWrong } from '../lib/twProgress'
-import { twReviewQuestion } from '../lib/twQuestions'
+import { addTwStars, getTwLessonProgress } from '../lib/twProgress'
+import { sayTw, twVoiceFor } from '../lib/twVoice'
+import { clearWrongEntry, recordWrong } from '../lib/wrongBook'
+import type { PlayItem } from '../content/math-play/types'
 import { getNextTwLessonPath, isStageCleared, isTwLessonUnlocked } from '../lib/unlock'
-
-/** 連連看、排順序、分類箱點到臺語詞就念（放在元件外，函式才不會每次重建） */
-function sayTw(word: string) {
-  if (hasTwAudio(word)) playTw(word)
-}
 
 /** 閩南語新版玩法：看圖連連看、生活怎麼說、主題小遊戲 */
 export function TwPlayGame() {
@@ -44,7 +40,8 @@ export function TwPlayGame() {
   if (!isTwLessonUnlocked(id)) return <Navigate to="/" replace />
 
   // 錯題本用的題目 id：同一個語詞只記一筆
-  const wrongId = (tw: string) => `tw-play-${id}-${tw}`
+  const wrongId = (item: PlayItem) => `tw:${id}:${mode.id}:${item.wrongTw?.tw ?? item.id}`
+  const from = `${lesson.title}・${mode.title}`
 
   return (
     <PlayRunner
@@ -53,24 +50,10 @@ export function TwPlayGame() {
       backTo={`/tw/${id}`}
       round={round}
       wordVoice={sayTw}
-      voiceFor={(item, si) => {
-        const step = item.steps[si]
-        // 問「這個臺語詞是什麼」：題目一出來就念
-        if (/^(tap|mean)-/.test(item.id) && item.wrongTw && hasTwAudio(item.wrongTw.tw)) {
-          return { word: item.wrongTw.tw, when: 'before' }
-        }
-        // 答案是臺語詞（情境、國語換臺語、看圖說臺語）：作答後再念，才不會洩題
-        if (step?.kind === 'choice' && /^(scene|say|pic)-/.test(item.id) && hasTwAudio(step.answer)) {
-          return { word: step.answer, when: 'after' }
-        }
-        return null
-      }}
-      onWrong={(item) => {
-        if (!item.wrongTw) return
-        const q = twReviewQuestion(item.wrongTw.lessonId, item.wrongTw.tw)
-        if (q) markTwWrong({ ...q, id: wrongId(item.wrongTw.tw), lessonId: id, mode: mode.id })
-      }}
-      onItemDone={(item, allOk) => allOk && item.wrongTw && clearTwWrong(wrongId(item.wrongTw.tw))}
+      voiceFor={twVoiceFor}
+      onWrong={(item) => recordWrong({ id: wrongId(item), subject: 'tw', from, item })}
+      // 整題都對，才從錯題本拿掉
+      onItemDone={(item, allOk) => allOk && clearWrongEntry(wrongId(item))}
       onFinish={(correct, total) => {
         const stars = starsFromCorrect(correct, total)
         addTwStars(id, mode.id, stars)

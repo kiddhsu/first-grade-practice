@@ -1,6 +1,5 @@
 import HanziWriter from 'hanzi-writer'
 import { useEffect, useRef, useState } from 'react'
-import { markWrong } from '../../lib/progress'
 import {
   HINT_AFTER_MISSES,
   HINT_REPLAY_MS,
@@ -54,7 +53,6 @@ export function WriteStep({ char, done, result, reveal, onAnswer }: WriteProps) 
   const finish = (ok: boolean, given: string) => {
     if (answeredRef.current) return
     answeredRef.current = true
-    if (!ok) markWrong(char)
     onAnswerRef.current(ok, given)
   }
 

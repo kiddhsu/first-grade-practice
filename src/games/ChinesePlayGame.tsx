@@ -6,7 +6,9 @@ import { buildChineseRound, type ChinesePlayMode } from '../content/chinese-play
 import { getLesson } from '../content/grade1-vol1'
 import { MODE_META } from '../lib/modes'
 import { getNextChineseModePath } from '../lib/modeNav'
-import { addStars, clearWrong, getLessonProgress, markWrong, starsFromCorrect } from '../lib/progress'
+import { addStars, getLessonProgress, starsFromCorrect } from '../lib/progress'
+import { clearWrongEntry, recordWrong } from '../lib/wrongBook'
+import type { PlayItem } from '../content/math-play/types'
 import { getNextChineseLessonPath, isChineseLessonUnlocked, isStageCleared } from '../lib/unlock'
 
 /** 國語新版玩法：字詞小偵探、部首分類箱、標點偵探、句型拼拼 */
@@ -34,15 +36,19 @@ export function ChinesePlayGame({ mode }: { mode: ChinesePlayMode }) {
   }
   if (!isChineseLessonUnlocked(id)) return <Navigate to="/" replace />
 
+  // 錯題本：答錯哪一題就記哪一題
+  const wrongId = (item: PlayItem) => `cn:${id}:${mode}:${item.id}`
+  const from = `${lesson.title}・${MODE_META[mode].title}`
+
   return (
     <PlayRunner
       key={`${id}-${mode}-${nonce}`}
       title={MODE_META[mode].title}
       backTo={`/lesson/${id}`}
       round={round}
-      onWrong={(item) => item.wrongChar && markWrong(item.wrongChar)}
-      // 整題都對，才把這個字從錯字本拿掉
-      onItemDone={(item, allOk) => allOk && item.wrongChar && clearWrong(item.wrongChar)}
+      onWrong={(item) => recordWrong({ id: wrongId(item), subject: 'chinese', from, item })}
+      // 整題都對，才從錯題本拿掉
+      onItemDone={(item, allOk) => allOk && clearWrongEntry(wrongId(item))}
       onFinish={(correct, total) => {
         const stars = starsFromCorrect(correct, total)
         addStars(id, mode, stars)

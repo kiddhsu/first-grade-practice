@@ -31,6 +31,8 @@ import {
 } from '../lib/examProgress'
 import { touchSession } from '../lib/progress'
 import { shuffle } from '../lib/speech'
+import { settleExamStep } from '../lib/wrongBook'
+import { ExamPassage } from '../components/exam/ExamPassage'
 
 /** picked：模擬考已作答、短暫停留後換下一題（不揭曉對錯） */
 type Phase = 'answer' | 'ok' | 'wrong' | 'picked' | 'tip'
@@ -191,6 +193,7 @@ export function ExamGame({ mock = false }: { mock?: boolean }) {
       if (prev && sameEquation(prev.given, given)) ok = false
     }
     touchSession()
+    settleExamStep(exam, q, step, si, mock, ok)
     // 模擬考不揭曉對錯，只給「已作答」的輕聲
     fx.play(mock ? 'tap' : ok ? 'ok' : 'wrong')
     totalSteps.current += 1
@@ -370,32 +373,5 @@ export function ExamGame({ mock = false }: { mock?: boolean }) {
         </StageMotion>
       )}
     </>
-  )
-}
-
-/** 閱讀短文：固定在題目上方（捲動時也看得到），highlight 是這一小題問到的句子 */
-function ExamPassage({
-  passage,
-  highlight,
-}: {
-  passage: { title?: string; text: string }
-  highlight?: string
-}) {
-  const at = highlight ? passage.text.indexOf(highlight) : -1
-  return (
-    <div className="exam-passage">
-      {passage.title && <p className="exam-passage__title">{passage.title}</p>}
-      <p className="exam-passage__text">
-        {at < 0 ? (
-          passage.text
-        ) : (
-          <>
-            {passage.text.slice(0, at)}
-            <mark>{highlight}</mark>
-            {passage.text.slice(at + highlight!.length)}
-          </>
-        )}
-      </p>
-    </div>
   )
 }

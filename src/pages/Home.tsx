@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react'
+import { wrongCount } from '../lib/wrongBook'
+import type { WrongSubject } from '../types'
 import { Link } from 'react-router-dom'
 import { LessonCardLink } from '../components/LessonCardLink'
 import { MathUnitProgress } from '../components/MathUnitProgress'
@@ -47,8 +49,15 @@ const REVIEW_PATH: Record<Subject, string> = {
   taiwanese: '/tw-review',
 }
 
+const WRONG_SUBJECT: Record<Subject, WrongSubject> = {
+  chinese: 'chinese',
+  math: 'math',
+  taiwanese: 'tw',
+}
+
 export function Home() {
   const [subject, setSubject] = useState<Subject>(loadSubject)
+  const wrongLeft = wrongCount(WRONG_SUBJECT[subject])
   const { activeProfile, clearActiveProfile, user, cloudEnabled } =
     useAuthProfile()
 
@@ -148,7 +157,7 @@ export function Home() {
           className={`home-actions${subject === 'taiwanese' ? ' home-actions--split' : ''}`}
         >
           <Link className="review-cta" to={REVIEW_PATH[subject]}>
-            小老師出任務：再練一輪
+            {wrongLeft > 0 ? `錯題本：還有 ${wrongLeft} 題` : '錯題本：沒有錯題'}
           </Link>
           {subject === 'taiwanese' && (
             <a

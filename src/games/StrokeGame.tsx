@@ -5,7 +5,8 @@ import HanziWriter from 'hanzi-writer'
 import { ChoiceGrid } from '../components/ChoiceGrid'
 import { GameResult } from '../components/GameResult'
 import { getLesson } from '../content/grade1-vol1'
-import { addStars, getLessonProgress, markWrong, starsFromCorrect } from '../lib/progress'
+import { addStars, getLessonProgress, starsFromCorrect } from '../lib/progress'
+import { recordWrong, strokeWrongEntry } from '../lib/wrongBook'
 import { getNextChineseModePath } from '../lib/modeNav'
 import { pickN, shuffle, speak } from '../lib/speech'
 import { hasTwStrokes, twCharDataLoader } from '../lib/strokeData'
@@ -117,7 +118,7 @@ export function StrokeGame() {
       showHintAfterMisses: HINT_AFTER_MISSES,
       onMistake: (d) => {
         if (gen !== genRef.current) return
-        markWrong(char)
+        recordWrong(strokeWrongEntry(char))
         setMistakes((m) => m + 1)
         if (d.mistakesOnStroke >= HINT_AFTER_MISSES) {
           setStatus('看發亮的那一筆，照著描')
@@ -354,7 +355,23 @@ export function StrokeGame() {
                   setStatus('答對了！')
                   advance(writePoint.current + 1)
                 } else {
-                  markWrong(current)
+                  recordWrong({
+                    id: `word:${current}`,
+                    subject: 'chinese',
+                    from: '筆順田字格・組詞',
+                    item: {
+                      id: `word-${current}`,
+                      steps: [
+                        {
+                          kind: 'choice',
+                          prompt: `「${current}」可以組成哪一個詞語？`,
+                          speak: current,
+                          choices: word.choices,
+                          answer: word.answer,
+                        },
+                      ],
+                    },
+                  })
                   setStatus(`正確答案是「${word.answer}」`)
                 }
               }}

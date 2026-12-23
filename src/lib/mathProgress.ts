@@ -1,4 +1,3 @@
-import type { MathWrongItem } from '../types'
 import {
   MATH_MAX_UNIT_STARS,
   MATH_MODE_ORDER,
@@ -52,22 +51,6 @@ export function getMathUnitProgress(unitId: number) {
     max: MATH_MAX_UNIT_STARS,
     percent: Math.round((modesDone / MATH_MODES_PER_UNIT) * 100),
   }
-}
-
-export function markMathWrong(item: MathWrongItem) {
-  const state = loadProgress()
-  const next = [
-    item,
-    ...state.wrongMath.filter((w) => w.id !== item.id),
-  ].slice(0, 40)
-  state.wrongMath = next
-  saveProgress(state)
-}
-
-export function clearMathWrong(id: string) {
-  const state = loadProgress()
-  state.wrongMath = state.wrongMath.filter((w) => w.id !== id)
-  saveProgress(state)
 }
 
 export { starsFromCorrect, MATH_STARS_PER_MODE, MATH_MODE_ORDER }

@@ -12,12 +12,10 @@ import { TwPlayGame } from './games/TwPlayGame'
 import { ExamHub } from './pages/ExamHub'
 import { Home } from './pages/Home'
 import { MathHub } from './pages/MathHub'
-import { MathReview } from './pages/MathReview'
 import { ModeHub } from './pages/ModeHub'
 import { ProfileSelect } from './pages/ProfileSelect'
-import { Review } from './pages/Review'
+import { WrongBook } from './pages/WrongBook'
 import { TwHub } from './pages/TwHub'
-import { TwReview } from './pages/TwReview'
 import { LEGACY_EXAM_SLUG } from './content/exams'
 
 /** /exam/... → /exam/math/... */
@@ -48,9 +46,10 @@ function AppRoutes() {
       <Routes>
         <Route path="/profiles" element={<ProfileSelect />} />
         <Route path="/" element={<Home />} />
-        <Route path="/review" element={<Review />} />
-        <Route path="/math-review" element={<MathReview />} />
-        <Route path="/tw-review" element={<TwReview />} />
+        {/* 錯題本（沿用舊網址） */}
+        <Route path="/review" element={<WrongBook key="chinese" subject="chinese" />} />
+        <Route path="/math-review" element={<WrongBook key="math" subject="math" />} />
+        <Route path="/tw-review" element={<WrongBook key="tw" subject="tw" />} />
         <Route path="/lesson/:lessonId" element={<ModeHub />} />
         <Route path="/lesson/:lessonId/stroke" element={<StrokeGame />} />
         <Route path="/lesson/:lessonId/recognize" element={<ChinesePlayGame mode="recognize" />} />

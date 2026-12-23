@@ -634,6 +634,21 @@ button.profile-name {
   transition: opacity 0.15s ease, transform 0.12s ease;
 }
 
+.play-from {
+  margin: 0;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--muted, #6b6478);
+  text-align: center;
+}
+
+.wrong-book-empty {
+  display: grid;
+  gap: 12px;
+  justify-items: center;
+  text-align: center;
+}
+
 .review-cta:active {
   opacity: 0.85;
   transform: scale(0.985);

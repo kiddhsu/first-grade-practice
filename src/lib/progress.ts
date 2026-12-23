@@ -1,10 +1,14 @@
-import type { GameMode, ProgressState } from '../types'
+import type { GameMode, ProgressState, WrongEntry } from '../types'
+
+/** 錯題本最多記幾題（太舊的自動丟掉） */
+export const WRONG_BOOK_MAX = 90
 import { getActiveProfile, progressKeyForProfile } from './profiles'
 
 const LEGACY_KEY = 'fgc-progress-v1'
 
 export const defaultProgressState = (): ProgressState => ({
   stars: {},
+  wrongBook: [],
   wrongChars: [],
   wrongMath: [],
   wrongTw: [],
@@ -135,20 +139,6 @@ export function getLessonProgress(lessonId: number) {
   }
 }
 
-export function markWrong(char: string) {
-  const state = loadProgress()
-  if (!state.wrongChars.includes(char)) {
-    state.wrongChars = [...state.wrongChars, char].slice(-40)
-    saveProgress(state)
-  }
-}
-
-export function clearWrong(char: string) {
-  const state = loadProgress()
-  state.wrongChars = state.wrongChars.filter((c) => c !== char)
-  saveProgress(state)
-}
-
 export function touchSession() {
   const state = loadProgress()
   if (!state.sessionStartedAt) {
@@ -185,6 +175,11 @@ export function mergeProgress(
     stars[k] = Math.max(stars[k] ?? 0, v)
   }
   const wrongChars = [...new Set([...a.wrongChars, ...b.wrongChars])].slice(-40)
+  const wrongBookMap = new Map<string, WrongEntry>()
+  for (const e of [...(a.wrongBook ?? []), ...(b.wrongBook ?? [])]) {
+    const prev = wrongBookMap.get(e.id)
+    if (!prev || e.at > prev.at) wrongBookMap.set(e.id, e)
+  }
   const wrongMathMap = new Map(
     [...a.wrongMath, ...b.wrongMath].map((item) => [item.id, item]),
   )
@@ -193,6 +188,7 @@ export function mergeProgress(
   )
   return {
     stars,
+    wrongBook: [...wrongBookMap.values()].sort((x, y) => y.at - x.at).slice(0, WRONG_BOOK_MAX),
     wrongChars,
     wrongMath: [...wrongMathMap.values()].slice(0, 40),
     wrongTw: [...wrongTwMap.values()].slice(0, 40),

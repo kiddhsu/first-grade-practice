@@ -72,10 +72,32 @@ export type TwWrongItem = {
   choices: string[]
 }
 
+/** 錯題本的科目 */
+export type WrongSubject = 'chinese' | 'math' | 'tw'
+
+/** 錯題本的一筆：答錯哪一題就記哪一題，重練時照原題出 */
+export type WrongEntry = {
+  /** 同一題只記一筆 */
+  id: string
+  subject: WrongSubject
+  /** 在哪裡錯的，如「第 1 課・標點偵探」「期末考第 12 題」 */
+  from: string
+  /** 原題 */
+  item: import('./content/math-play/types').PlayItem
+  /** 數學：重練時出同一類的新題，不讓孩子背答案 */
+  math?: { kind: string; family: string }
+  at: number
+}
+
 export type ProgressState = {
   stars: Record<string, number>
+  /** 錯題本 */
+  wrongBook: WrongEntry[]
+  /** 舊版錯字本（打開錯題本時會搬進 wrongBook） */
   wrongChars: string[]
+  /** 舊版數學錯題（同上） */
   wrongMath: MathWrongItem[]
+  /** 舊版閩南語錯題（同上） */
   wrongTw: TwWrongItem[]
   sessionStartedAt: number | null
   restPromptDismissedUntil: number | null

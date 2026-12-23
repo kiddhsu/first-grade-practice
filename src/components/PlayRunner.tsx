@@ -6,6 +6,7 @@ import { speak } from '../lib/speech'
 import { useFx } from '../lib/soundContext'
 import { AFTER_OK_DELAY, playTw, playTwIntro } from '../lib/twAudio'
 import { WordVoiceContext } from '../lib/wordVoice'
+import { ExamPassage } from './exam/ExamPassage'
 import { ExamStepView, ExamVisualView, examAnswerText } from './exam/ExamSteps'
 import { OkFeedback, StageMotion, WrongFeedback } from './PlayFeedback'
 import { SoundToggle } from './SoundProvider'
@@ -31,10 +32,26 @@ type Props = {
   voiceFor?: (item: PlayItem, stepIndex: number) => { word: string; when: 'before' | 'after' } | null
   /** 連連看、排順序、分類箱裡點到一個詞就念（閩南語用）；要是穩定的函式 */
   wordVoice?: (word: string) => void
+  /** 題目上方的小字（錯題本：上次錯在哪裡） */
+  labelFor?: (item: PlayItem) => string | null
+  /** 左上返回按鈕的文字 */
+  backLabel?: string
 }
 
 /** 國語／閩南語新版玩法共用：一題可有多個小步驟，題目會念給孩子聽 */
-export function PlayRunner({ title, backTo, round, onWrong, onItemDone, onFinish, renderResult, voiceFor, wordVoice }: Props) {
+export function PlayRunner({
+  title,
+  backTo,
+  round,
+  onWrong,
+  onItemDone,
+  onFinish,
+  renderResult,
+  voiceFor,
+  wordVoice,
+  labelFor,
+  backLabel = '← 回選單',
+}: Props) {
   const [ii, setIi] = useState(0)
   const [si, setSi] = useState(0)
   const [phase, setPhase] = useState<Phase>('answer')
@@ -74,7 +91,7 @@ export function PlayRunner({ title, backTo, round, onWrong, onItemDone, onFinish
   if (result) {
     return renderResult(
       result,
-      <div className="play-learn">
+      round.learn.length > 0 && <div className="play-learn">
         <strong>這輪我學會了</strong>
         <ul>
           {round.learn.map((t) => (
@@ -125,7 +142,7 @@ export function PlayRunner({ title, backTo, round, onWrong, onItemDone, onFinish
     <>
       <div className="top-nav">
         <Link className="chip" to={backTo}>
-          ← 回選單
+          {backLabel}
         </Link>
         <SoundToggle />
       </div>
@@ -138,6 +155,8 @@ export function PlayRunner({ title, backTo, round, onWrong, onItemDone, onFinish
       </header>
       <WordVoiceContext.Provider value={wordVoice ?? null}>
       <StageMotion className="panel game-stage play-stage" key={`${item.id}-${si}`}>
+        {labelFor?.(item) && <p className="play-from">{labelFor(item)}</p>}
+        {item.passage && <ExamPassage passage={item.passage} highlight={step.highlight} />}
         {item.intro && <p className="play-intro">{item.intro}</p>}
         {step.context && <p className="play-intro">{step.context}</p>}
         <p className="prompt" style={{ whiteSpace: 'pre-line' }}>

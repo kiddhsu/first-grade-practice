@@ -10,6 +10,8 @@ export type PlayItem = {
   /** 閩南語：答錯時記進錯題本的語詞 */
   wrongTw?: { lessonId: number; tw: string }
   intro?: string
+  /** 閱讀短文（期末考閱讀題記進錯題本時帶著） */
+  passage?: { title?: string; text: string }
   steps: ExamStep[]
 }
 

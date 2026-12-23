@@ -1,4 +1,3 @@
-import type { TwWrongItem } from '../types'
 import {
   TW_MODE_ORDER,
   TW_MODES_PER_LESSON,
@@ -50,19 +49,6 @@ export function getTwLessonProgress(lessonId: number) {
     max: TW_MAX_LESSON_STARS,
     percent: Math.round((modesDone / TW_MODES_PER_LESSON) * 100),
   }
-}
-
-export function markTwWrong(item: TwWrongItem) {
-  const state = loadProgress()
-  const next = [item, ...state.wrongTw.filter((w) => w.id !== item.id)].slice(0, 40)
-  state.wrongTw = next
-  saveProgress(state)
-}
-
-export function clearTwWrong(id: string) {
-  const state = loadProgress()
-  state.wrongTw = state.wrongTw.filter((w) => w.id !== id)
-  saveProgress(state)
 }
 
 export { starsFromCorrect, TW_STARS_PER_MODE, TW_MODE_ORDER }
