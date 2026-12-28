@@ -1,3 +1,5 @@
+import type { CSSProperties } from 'react'
+
 type Props = {
   hour: number
   minute: number
@@ -93,6 +95,8 @@ export function ExamClock({
         viewBox="-100 -100 200 200"
         width={size}
         height={size}
+        // 平板上用這個大小乘上倍數放大（見 index.css）
+        style={{ '--clock-size': `${size}px` } as CSSProperties}
         role="img"
         aria-label={caption ?? '時鐘'}
       >

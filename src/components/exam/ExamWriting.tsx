@@ -62,10 +62,12 @@ export function WriteStep({ char, done, result, reveal, onAnswer }: WriteProps) 
     host.innerHTML = ''
     worstRef.current = 0
     answeredRef.current = false
+    // 照外框實際寬度建立（平板上外框比較大），留白和筆畫粗細等比例放大
+    const size = Math.round(host.clientWidth) || 240
     const writer = HanziWriter.create(host, char, {
-      width: 240,
-      height: 240,
-      padding: 18,
+      width: size,
+      height: size,
+      padding: Math.round(size * 0.075),
       showCharacter: false,
       showOutline: false,
       strokeColor: '#243447',
@@ -73,7 +75,7 @@ export function WriteStep({ char, done, result, reveal, onAnswer }: WriteProps) 
       drawingColor: '#3dce9a',
       highlightColor: '#ffb347',
       strokeHighlightSpeed: STROKE_HIGHLIGHT_SPEED,
-      drawingWidth: 26,
+      drawingWidth: Math.round(size * 0.108),
       strokeAnimationSpeed: 0.8,
       delayBetweenStrokes: 250,
       // 順便留下標準筆畫的中心線，寫錯時用來判斷是不是位置偏了
@@ -185,10 +187,11 @@ export function BigChar({ char, revealed }: { char: string; revealed: boolean })
     const host = hostRef.current
     if (!host || !tw) return
     host.innerHTML = ''
+    const size = Math.round(host.clientWidth) || 170
     writerRef.current = HanziWriter.create(host, char, {
-      width: 170,
-      height: 170,
-      padding: 14,
+      width: size,
+      height: size,
+      padding: Math.round(size * 0.08),
       showCharacter: true,
       showOutline: true,
       strokeColor: '#243447',

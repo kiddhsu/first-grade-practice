@@ -3941,3 +3941,60 @@ button.coin {
   font: inherit;
   cursor: pointer;
 }
+
+/* 平板（寬 768px 以上）：放寬版面，字、選項、寫字格一起放大；手機維持原樣 */
+@media (min-width: 768px) {
+  html {
+    font-size: 118.75%;
+  }
+
+  .app-shell {
+    width: min(680px, 100%);
+    padding: 28px 24px 56px;
+    gap: 20px;
+  }
+
+  .choice {
+    min-height: 104px;
+  }
+
+  .writer-wrap {
+    width: min(420px, 100%);
+  }
+
+  .exam-write .writer-wrap {
+    width: min(380px, 100%);
+  }
+
+  .exam-bigchar {
+    width: min(240px, 60%);
+  }
+
+  /* 用 px 固定大小的點選格子、硬幣、數字卡也一起放大 */
+  .play-tap__item {
+    min-width: 72px;
+    min-height: 72px;
+  }
+
+  .play-take__item {
+    width: 66px;
+    height: 66px;
+  }
+
+  .coin {
+    width: 60px;
+    height: 60px;
+  }
+
+  .token,
+  .slot {
+    min-width: 62px;
+    min-height: 62px;
+  }
+
+  /* 時鐘：鐘面上的數字要點，放大 1.4 倍 */
+  .exam-clock svg {
+    width: calc(var(--clock-size) * 1.4);
+    height: calc(var(--clock-size) * 1.4);
+  }
+}

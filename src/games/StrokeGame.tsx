@@ -202,17 +202,19 @@ export function StrokeGame() {
 
     let writer: HanziWriter
     try {
+      // 照外框實際寬度建立（平板上外框比較大），留白和筆畫粗細等比例放大
+      const size = Math.round(host.clientWidth) || 280
       writer = HanziWriter.create(host, current, {
-        width: 280,
-        height: 280,
-        padding: 20,
+        width: size,
+        height: size,
+        padding: Math.round(size * 0.07),
         strokeColor: '#243447',
         radicalColor: '#3aa0ff',
         outlineColor: '#d7eaff',
         drawingColor: '#3dce9a',
         // 提示那一筆用橘色：預設淡紫色疊在淡藍字框上幾乎看不出來（和期末考手寫同色）
         highlightColor: '#ffb347',
-        drawingWidth: 28,
+        drawingWidth: Math.round(size * 0.1),
         showCharacter: false,
         showOutline: true,
         strokeAnimationSpeed: 0.55,
