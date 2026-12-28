@@ -10,9 +10,9 @@ export default defineConfig({
       registerType: "autoUpdate",
       includeAssets: ["favicon.svg", "apple-touch-icon.png", "sounds/*.wav", "strokes/*.json", "audio/tw/*.mp3", "fluent/*.webp", "family/*.svg"],
       manifest: {
-        name: "小老師就是妳😊",
+        name: "小老師就是你😊",
         short_name: "小老師",
-        description: "一年級國語與數學練習：國字、加減、形狀與時間，手機就能玩",
+        description: "一年級國語、數學與閩南語練習：國字、加減、臺語語詞，手機就能玩",
         theme_color: "#fff4e8",
         background_color: "#fff4e8",
         display: "standalone",

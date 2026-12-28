@@ -2,6 +2,7 @@ import { MotionConfig } from 'motion/react'
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { RestPrompt } from './components/RestPrompt'
 import { ScrollToTop } from './components/ScrollToTop'
+import { DeferredReload } from './lib/swUpdate'
 import { SoundProvider } from './components/SoundProvider'
 import { AuthProfileProvider, useAuthProfile } from './context/AuthProfileContext'
 import { ExamGame } from './games/ExamGame'
@@ -42,6 +43,7 @@ function AppRoutes() {
 
   return (
     <>
+      <DeferredReload />
       {activeProfile ? <RestPrompt /> : null}
       <Routes>
         <Route path="/profiles" element={<ProfileSelect />} />
