@@ -26,6 +26,12 @@ export function playTw(tw: string, rate = 1): HTMLAudioElement | null {
   return audio
 }
 
+/** 停掉正在念的臺語 */
+export function stopTw() {
+  current?.pause()
+  current = null
+}
+
 /** 題目出現時：等畫面滑進來再念，念完隔一下再慢慢念一次 */
 const INTRO_DELAY = 800
 const REPEAT_GAP = 1500

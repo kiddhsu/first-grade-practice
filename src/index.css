@@ -1,3 +1,12 @@
+/* 臺語罕用字「𠢕」（𠢕早）：Noto Sans TC 沒有這個字，改用粉圓體（justfont Huninn，OFL，
+   授權見 assets/fonts/OFL-Huninn.txt）只含這一個字的子集，檔案很小會直接內嵌進 CSS */
+@font-face {
+  font-family: 'Huninn Rare';
+  src: url('./assets/fonts/huninn-rare.woff2') format('woff2');
+  unicode-range: U+20895;
+  font-display: swap;
+}
+
 :root {
   /* 小老師品牌：暖紙練習簿＋圓體標題 */
   --bg: #fff4e8;
@@ -38,8 +47,8 @@
   --radius: 18px;
   --radius-sm: 14px;
   --radius-lg: 24px;
-  --font-display: 'Zen Maru Gothic', 'Noto Sans TC', sans-serif;
-  --font-body: 'Noto Sans TC', sans-serif;
+  --font-display: 'Zen Maru Gothic', 'Noto Sans TC', 'Huninn Rare', sans-serif;
+  --font-body: 'Noto Sans TC', 'Huninn Rare', sans-serif;
   --ease-pop: cubic-bezier(0.22, 1.2, 0.36, 1);
   color: var(--label);
   font-family: var(--font-body);
@@ -1232,6 +1241,14 @@ button.profile-name {
   color: #e6a100;
   font-size: 1.15rem;
   animation: star-pop 0.55s ease both;
+}
+
+/* 「聽選項」念到的選項：黃框亮起來 */
+.choice--speaking {
+  border-color: #f4b400;
+  box-shadow: 0 0 0 4px rgba(244, 180, 0, 0.35), var(--shadow-card);
+  transform: scale(1.04);
+  transition: transform 0.15s var(--ease-pop), box-shadow 0.15s;
 }
 
 .choice--correct {

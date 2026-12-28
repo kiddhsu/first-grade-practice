@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useSpeakingChoice } from '../lib/wordVoice'
 
 type Props = {
   choices: string[]
@@ -54,6 +55,7 @@ export function ChoiceGrid({
   const busyRef = useRef(false)
   const timerRef = useRef<number | null>(null)
   const correctChoice = choices.find((c) => isCorrect(c))
+  const speaking = useSpeakingChoice()
 
   useEffect(() => {
     setFlash(null)
@@ -78,7 +80,7 @@ export function ChoiceGrid({
             <button
               key={`${roundKey}-${c}`}
               type="button"
-              className={`choice${isPicked ? ' choice--picked' : ''}`}
+              className={`choice${isPicked ? ' choice--picked' : ''}${speaking === c ? ' choice--speaking' : ''}`}
               disabled={locked || busy}
               onClick={() => {
                 if (locked || busy || busyRef.current) return
@@ -100,6 +102,7 @@ export function ChoiceGrid({
           'choice',
           showAsCorrect ? 'choice--correct' : '',
           showAsWrong ? 'choice--wrong' : '',
+          speaking === c ? 'choice--speaking' : '',
         ]
           .filter(Boolean)
           .join(' ')

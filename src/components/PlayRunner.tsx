@@ -1,11 +1,11 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import type { PlayItem, PlayRound } from '../content/math-play/types'
 import { touchSession } from '../lib/progress'
 import { speak } from '../lib/speech'
 import { useFx } from '../lib/soundContext'
-import { AFTER_OK_DELAY, playTw, playTwIntro } from '../lib/twAudio'
-import { WordVoiceContext } from '../lib/wordVoice'
+import { AFTER_OK_DELAY, hasTwAudio, playTw, playTwIntro, stopTw } from '../lib/twAudio'
+import { SpeakingChoiceContext, WordVoiceContext } from '../lib/wordVoice'
 import { ExamPassage } from './exam/ExamPassage'
 import { TokenIconsContext } from './exam/tokenIcons'
 import { IconText } from './exam/ExamToken'
@@ -66,6 +66,31 @@ export function PlayRunner({
   const itemWrong = useRef(false)
   const timerRef = useRef<number | null>(null)
   const fx = useFx()
+  // 「聽選項」：依序念每個臺語選項，念到的那個亮起來；listenRun 換號就停
+  const [speakingChoice, setSpeakingChoice] = useState<string | null>(null)
+  const listenRun = useRef(0)
+  const stopListen = useCallback(() => {
+    listenRun.current += 1
+    setSpeakingChoice(null)
+    stopTw()
+  }, [])
+  const listenChoices = async (choices: string[]) => {
+    const run = ++listenRun.current
+    for (const c of choices) {
+      if (listenRun.current !== run) return
+      setSpeakingChoice(c)
+      const audio = playTw(c)
+      await new Promise<void>((done) => {
+        if (!audio) return done()
+        audio.addEventListener('ended', () => done(), { once: true })
+        audio.addEventListener('error', () => done(), { once: true })
+        window.setTimeout(done, 4000) // 萬一播放被擋住，也不要卡住
+      })
+      if (listenRun.current !== run) return
+      await new Promise((r) => window.setTimeout(r, 350))
+    }
+    if (listenRun.current === run) setSpeakingChoice(null)
+  }
 
   useEffect(
     () => () => {
@@ -80,6 +105,16 @@ export function PlayRunner({
   const voiceWord = voice?.word
   const voiceBefore = voice?.when === 'before'
   const answering = phase === 'answer'
+  // 換題、作答後就停止念選項
+  useEffect(() => stopListen, [item?.id, si, phase, stopListen])
+  // 只在「答案是臺語詞」的選擇題（情境、國語換臺語、看圖說臺語）出現；四個選項都念，不會洩題
+  const listenable =
+    answering &&
+    !!wordVoice &&
+    voice?.when === 'after' &&
+    step?.kind === 'choice' &&
+    step.choices.length > 1 &&
+    step.choices.every((c) => hasTwAudio(c))
   // 題目出現：問的是臺語詞，就等畫面滑進來再念兩次；孩子一作答，還沒念的就不念了
   useEffect(() => {
     if (!answering) return
@@ -183,12 +218,26 @@ export function PlayRunner({
           </div>
         )}
         {'visual' in step && step.visual && <ExamVisualView visual={step.visual} />}
-        <ExamStepView
-          step={step}
-          done={phase !== 'answer'}
-          result={phase === 'answer' ? null : phase}
-          onAnswer={onAnswer}
-        />
+        {listenable && step.kind === 'choice' && (
+          <div className="actions">
+            <button
+              type="button"
+              className="btn btn-sun listen-choices"
+              aria-label="把每個選項念一遍"
+              onClick={() => void listenChoices(step.choices)}
+            >
+              {speakingChoice ? '🔊 念給你聽…' : '🔊 聽選項'}
+            </button>
+          </div>
+        )}
+        <SpeakingChoiceContext.Provider value={speakingChoice}>
+          <ExamStepView
+            step={step}
+            done={phase !== 'answer'}
+            result={phase === 'answer' ? null : phase}
+            onAnswer={onAnswer}
+          />
+        </SpeakingChoiceContext.Provider>
         {phase === 'ok' && <OkFeedback />}
         {phase === 'wrong' && (
           <WrongFeedback>

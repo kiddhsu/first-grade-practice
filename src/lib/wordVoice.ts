@@ -9,3 +9,10 @@ export const WordVoiceContext = createContext<((word: string) => void) | null>(n
 export function useWordVoice() {
   return useContext(WordVoiceContext)
 }
+
+/** 「聽選項」正在念的選項（選項格用來把它亮起來）；沒在念是 null */
+export const SpeakingChoiceContext = createContext<string | null>(null)
+
+export function useSpeakingChoice() {
+  return useContext(SpeakingChoiceContext)
+}
