@@ -48,6 +48,8 @@ export function GameResult({
 }: Props) {
   useRestBreakpoint()
   const { play } = useFx()
+  /** 還沒過關這個玩法：主要按鈕改成「再玩一輪」，跟提示文字同一個方向 */
+  const needRetry = !!onRetry && passStars != null && (bestStars ?? stars) < passStars
   // 有拿到星星才放音效
   useEffect(() => {
     if (stars > 0) play('star')
@@ -95,7 +97,7 @@ export function GameResult({
         {children}
         <div className="actions">
           {onRetry && (
-            <button type="button" className="btn btn-ghost" onClick={onRetry}>
+            <button type="button" className={`btn ${needRetry ? 'btn-primary' : 'btn-ghost'}`} onClick={onRetry}>
               {retryLabel}
             </button>
           )}
@@ -124,7 +126,7 @@ export function GameResult({
             </button>
           )}
           {!showNextMode && !showNextStage && (
-            <button type="button" className="btn btn-primary" onClick={onBack}>
+            <button type="button" className={`btn ${needRetry ? 'btn-ghost' : 'btn-primary'}`} onClick={onBack}>
               {backLabel}
             </button>
           )}
