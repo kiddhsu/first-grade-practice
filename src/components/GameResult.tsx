@@ -1,4 +1,5 @@
 import { useEffect, type ReactNode } from 'react'
+import { useRestBreakpoint } from '../lib/restBreak'
 import { useFx } from '../lib/soundContext'
 import { ConfettiBurst } from './ConfettiBurst'
 import { StarRow } from './PlayFeedback'
@@ -45,6 +46,7 @@ export function GameResult({
   retryLabel = '再玩一輪',
   extraActions,
 }: Props) {
+  useRestBreakpoint()
   const { play } = useFx()
   // 有拿到星星才放音效
   useEffect(() => {

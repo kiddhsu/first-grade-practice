@@ -6,6 +6,7 @@ import { PopText } from '../PopText'
 import { examPath } from '../../content/exams'
 import { stepsFor, type ExamDef, type ExamQuestion } from '../../content/exam/types'
 import { EXAM_BADGE_SCORE } from '../../lib/examProgress'
+import { useRestBreakpoint } from '../../lib/restBreak'
 import { ConfettiBurst } from '../ConfettiBurst'
 import { ExamBadge } from './ExamBadge'
 import { examAnswerText } from './ExamSteps'
@@ -43,6 +44,7 @@ export function ExamMockReport({
   onRetry,
   onBack,
 }: Props) {
+  useRestBreakpoint()
   const rows = questions.map((q) => {
     const rs = records.filter((r) => r.qNo === q.no)
     const correct = rs.filter((r) => r.ok).length

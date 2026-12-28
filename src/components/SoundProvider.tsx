@@ -50,10 +50,10 @@ export function SoundToggle() {
           type="button"
           className="chip top-nav__end"
           aria-pressed={!muted}
-          aria-label={muted ? '打開音效' : '關掉音效'}
+          aria-label={muted ? '打開音效（朗讀不受影響）' : '關掉音效（朗讀不受影響）'}
           onClick={toggle}
         >
-          {muted ? '🔇 靜音' : '🔊 音效'}
+          {muted ? '🔕 音效關' : '🔊 音效'}
         </button>
       )}
     </SoundContext.Consumer>
