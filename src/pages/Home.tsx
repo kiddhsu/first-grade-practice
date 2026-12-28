@@ -6,6 +6,7 @@ import { LessonCardLink } from '../components/LessonCardLink'
 import { MathUnitProgress } from '../components/MathUnitProgress'
 import { ModeProgress } from '../components/ModeProgress'
 import { TwLessonProgress } from '../components/TwLessonProgress'
+import { useVersionPeek } from '../components/VersionPeek'
 import { useAuthProfile } from '../context/AuthProfileContext'
 import { examCountdownLabel } from '../content/exam/event'
 import type { ExamDef } from '../content/exam/types'
@@ -77,6 +78,7 @@ const WRONG_SUBJECT: Record<Subject, WrongSubject> = {
 
 export function Home() {
   const [subject, setSubject] = useState<Subject>(loadSubject)
+  const versionPeek = useVersionPeek()
   const wrongLeft = wrongCount(WRONG_SUBJECT[subject])
   const { activeProfile, clearActiveProfile, user, cloudEnabled } =
     useAuthProfile()
@@ -128,7 +130,8 @@ export function Home() {
 
       {/* 標題縮成一行，讓課程卡片往上移，打開就看得到要玩的課 */}
       <header className="home-title">
-        <h1>小老師就是你</h1>
+        <h1 {...versionPeek.bind}>小老師就是你</h1>
+        {versionPeek.peek}
         <p>{HOME_LINE[subject]}</p>
       </header>
 
