@@ -34,7 +34,19 @@ export function ProfileSelect() {
   const [nameChecked, setNameChecked] = useState(false)
   const canManage = profiles.some((p) => !isDefaultProfile(p))
   const nameMissing = !name.trim()
-  const showNameError = nameChecked && nameMissing
+  // 同名會分不出是誰（刪除時尤其危險），所以不讓重複
+  const nameTaken = !nameMissing && profiles.some((p) => p.name.trim() === name.trim())
+  const showNameError = (nameChecked && nameMissing) || nameTaken
+
+  // 預設挑還沒人用的顏色和表情，讓每個人的頭像一眼就分得出來
+  const startAdding = () => {
+    const usedColors = new Set(profiles.map((p) => p.color))
+    const usedEmojis = new Set(profiles.map((p) => p.emoji))
+    const n = profiles.length
+    setColor(PROFILE_COLORS.find((c) => !usedColors.has(c)) ?? PROFILE_COLORS[n % PROFILE_COLORS.length])
+    setEmoji(PROFILE_EMOJIS.find((e) => !usedEmojis.has(e)) ?? PROFILE_EMOJIS[n % PROFILE_EMOJIS.length])
+    setAdding(true)
+  }
 
   useEffect(() => {
     if (!canManage && managing) setManaging(false)
@@ -67,7 +79,7 @@ export function ProfileSelect() {
 
   const onCreate = async () => {
     setNameChecked(true)
-    if (nameMissing) return
+    if (nameMissing || nameTaken) return
     setBusy(true)
     setError(null)
     try {
@@ -249,7 +261,7 @@ export function ProfileSelect() {
                 type="button"
                 className="profile-tile profile-tile--add"
                 disabled={busy}
-                onClick={() => setAdding(true)}
+                onClick={startAdding}
               >
                 <span className="profile-avatar profile-avatar--add" aria-hidden>
                   ＋
@@ -287,7 +299,9 @@ export function ProfileSelect() {
             onBlur={() => setNameChecked(true)}
           />
           {showNameError && (
-            <p className="profile-input-hint">請先取個名字</p>
+            <p className="profile-input-hint">
+              {nameTaken ? `已經有叫「${name.trim()}」的使用者了，換個名字吧` : '請先取個名字'}
+            </p>
           )}
           <p className="muted">選顏色</p>
           <div className="profile-swatches">

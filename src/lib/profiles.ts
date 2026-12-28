@@ -237,6 +237,8 @@ export function removeLocalProfile(profileId: string) {
   saveProfileStore(store)
   try {
     localStorage.removeItem(progressKeyForProfile(profileId))
+    // 休息提示的計時（見 progress.ts 的 restKey）也一起清掉
+    localStorage.removeItem(`${progressKeyForProfile(profileId)}:rest`)
   } catch {
     /* ignore */
   }
