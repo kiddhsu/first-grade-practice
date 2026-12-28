@@ -707,7 +707,7 @@ function DrawStep({ step, done, result, onAnswer }: StepProps<'draw'>) {
       {step.groups.map((g, i) => (
         <div key={g.label} className="exam-draw">
           <span className="exam-draw__label">{g.label}</span>
-          <div className="exam-draw__canvas" aria-label={`${counts[i]} 個圈`}>
+          <div className="exam-draw__canvas" role="img" aria-label={`${counts[i]} 個圈`}>
             {Array.from({ length: counts[i] }, (_, k) => (
               <span key={k} className="exam-draw__circle">
                 ○
