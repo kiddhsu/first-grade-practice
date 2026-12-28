@@ -1021,6 +1021,8 @@ function MatchStep({ step, done, reveal, onAnswer }: StepProps<'match'>) {
   const [slips, setSlips] = useState(0)
   /** 左邊第幾個連錯幾次：錯 2 次就亮出正確的圖 */
   const [leftSlips, setLeftSlips] = useState<Record<number, number>>({})
+  /** 剛剛那一次是不是連錯：連對或改選別張左邊卡片就清掉，提示才不會一直說「連錯了」 */
+  const [lastWrong, setLastWrong] = useState(false)
   const [shake, setShake] = useState<number | null>(null)
   const [lines, setLines] = useState<MatchLine[]>([])
   /** 拖曳中的線：從第幾個左邊拉到 (x, y) */
@@ -1029,7 +1031,8 @@ function MatchStep({ step, done, reveal, onAnswer }: StepProps<'match'>) {
   const leftRefs = useRef<(HTMLButtonElement | null)[]>([])
   const rightRefs = useRef<(HTMLButtonElement | null)[]>([])
   const press = useRef<{ i: number; x: number; y: number; moved: boolean } | null>(null)
-  const justDragged = useRef(false)
+  /** 剛拖完線的時間：滑鼠拖完會多一下點擊要忽略；手指拖完不會有，所以只忽略 0.3 秒內的點擊 */
+  const draggedAt = useRef(0)
 
   /** 卡片邊緣的中點（相對於連連看區塊） */
   const edge = (el: HTMLElement, side: 'left' | 'right') => {
@@ -1071,6 +1074,7 @@ function MatchStep({ step, done, reveal, onAnswer }: StepProps<'match'>) {
       fx.play('wrong')
       setSlips((s) => s + 1)
       setLeftSlips((m) => ({ ...m, [from]: (m[from] ?? 0) + 1 }))
+      setLastWrong(true)
       setShake(r)
       window.setTimeout(() => setShake(null), 450)
       return
@@ -1078,6 +1082,7 @@ function MatchStep({ step, done, reveal, onAnswer }: StepProps<'match'>) {
     const next = [...matched, from]
     setLinks((m) => ({ ...m, [from]: r }))
     setSel(null)
+    setLastWrong(false)
     if (next.length < step.left.length) fx.play('drop')
     if (next.length === step.left.length) {
       onAnswer(slips === 0, slips === 0 ? '全部一次連對' : `連錯 ${slips} 次`)
@@ -1134,7 +1139,7 @@ function MatchStep({ step, done, reveal, onAnswer }: StepProps<'match'>) {
                 press.current = null
                 setDrag(null)
                 if (!p?.moved) return
-                justDragged.current = true
+                draggedAt.current = performance.now()
                 // 放開的位置在哪一張右邊的卡片上
                 const hit = document.elementFromPoint(e.clientX, e.clientY)?.closest('[data-right]')
                 if (hit) pickRight(Number(hit.getAttribute('data-right')), p.i)
@@ -1144,10 +1149,7 @@ function MatchStep({ step, done, reveal, onAnswer }: StepProps<'match'>) {
                 setDrag(null)
               }}
               onClick={() => {
-                if (justDragged.current) {
-                  justDragged.current = false
-                  return
-                }
+                if (performance.now() - draggedAt.current < 300) return
                 // 模擬考：點已經連好的左邊，就把線拿掉重連
                 if (!reveal && links[i] !== undefined) {
                   setLinks((m) => {
@@ -1156,6 +1158,7 @@ function MatchStep({ step, done, reveal, onAnswer }: StepProps<'match'>) {
                     return n
                   })
                 }
+                if (sel !== i) setLastWrong(false)
                 setSel(i)
               }}
             >
@@ -1200,7 +1203,7 @@ function MatchStep({ step, done, reveal, onAnswer }: StepProps<'match'>) {
       <p className="exam-mini-msg">
         {sel !== null && (leftSlips[sel] ?? 0) >= 2
           ? '看亮起來的那一個，連過去'
-          : slips
+          : lastWrong
             ? '連錯了，再想想看'
             : sel === null
             ? '從左邊拉一條線到右邊（也可以先點左邊，再點右邊）'
