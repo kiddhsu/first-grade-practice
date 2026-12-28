@@ -98,6 +98,8 @@ export function ExamGame({ mock = false }: { mock?: boolean }) {
   const [mockResult, setMockResult] = useState<MockResult | null>(null)
   /** 模擬考作答到一半按「回專區」：先問一下 */
   const [askLeave, setAskLeave] = useState(false)
+  /** 模擬考已經答了至少一小題（用來攔「上一頁」） */
+  const [mockStarted, setMockStarted] = useState(false)
 
   const totalCorrect = useRef(0)
   const totalSteps = useRef(0)
@@ -113,6 +115,7 @@ export function ExamGame({ mock = false }: { mock?: boolean }) {
     setQCorrect(0)
     setDoneStars(null)
     setMockResult(null)
+    setMockStarted(false)
     totalCorrect.current = 0
     totalSteps.current = 0
     records.current = []
@@ -124,6 +127,27 @@ export function ExamGame({ mock = false }: { mock?: boolean }) {
     },
     [],
   )
+
+  // 模擬考作答中按裝置的「上一頁」（含邊緣滑動）：先多放一筆同網址的歷史紀錄，
+  // 按上一頁只會退回這一筆、畫面不動，再跳出跟「← 回專區」一樣的確認
+  const guardLeave = mock && mockStarted && !mockResult
+  const guardPushed = useRef(false)
+  useEffect(() => {
+    if (!guardLeave) return
+    window.history.pushState(window.history.state, '', window.location.href)
+    guardPushed.current = true
+    const onPop = () => {
+      window.history.pushState(window.history.state, '', window.location.href)
+      setAskLeave(true)
+    }
+    window.addEventListener('popstate', onPop)
+    return () => {
+      window.removeEventListener('popstate', onPop)
+      // 交卷後還在同一頁：把多放的那筆拿掉，免得之後要多按一次上一頁
+      if (guardPushed.current && window.location.pathname.includes('/mock/')) window.history.back()
+      guardPushed.current = false
+    }
+  }, [guardLeave])
 
   if (!exam) return <ExamClosed />
   if (!isExamEventOpen(exam.event)) return <ExamClosed title={exam.event.title} />
@@ -205,6 +229,7 @@ export function ExamGame({ mock = false }: { mock?: boolean }) {
     if (mock) {
       if (ok) totalCorrect.current += 1
       records.current.push({ qNo: q.no, stepIndex: si, ok, given })
+      setMockStarted(true)
       setPhase('picked')
       timerRef.current = window.setTimeout(mockNext, 450)
       return
@@ -324,7 +349,14 @@ export function ExamGame({ mock = false }: { mock?: boolean }) {
                 <button type="button" className="btn btn-primary" autoFocus onClick={() => setAskLeave(false)}>
                   繼續考
                 </button>
-                <button type="button" className="btn btn-ghost" onClick={() => navigate(hubPath)}>
+                <button
+                  type="button"
+                  className="btn btn-ghost"
+                  onClick={() => {
+                    guardPushed.current = false
+                    navigate(hubPath, { replace: true })
+                  }}
+                >
                   離開
                 </button>
               </div>

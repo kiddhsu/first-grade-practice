@@ -122,6 +122,7 @@ export function WrongBook({ subject }: { subject: WrongSubject }) {
                 : `答對 ${r.correct} / ${r.total} 題，錯題全部清光了！`
             }
             onBack={() => navigate('/')}
+            backLabel="回首頁"
             onRetry={left > 0 ? () => setNonce((n) => n + 1) : undefined}
           />
         )
