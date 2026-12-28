@@ -68,3 +68,26 @@ export function mistakeReason(
   const dir = strokeOffsetDirection(d.drawnPath.points, median ?? [])
   return dir ? { kind: 'offset', dir } : { kind: 'other' }
 }
+
+/** 寫字格下面要一起露出來的高度：寫錯原因、按鈕 */
+const BELOW_WRITER = 110
+
+/**
+ * 把寫字格和下面的提示一起捲進畫面（橫放時格子可能在畫面下方，而格子上拖曳是寫字、不能捲動）。
+ * 已經看得到就不動；往下捲也不會把格子頂端捲出畫面。
+ */
+export function revealWriter(el: HTMLElement | null) {
+  if (!el) return
+  requestAnimationFrame(() => {
+    const r = el.getBoundingClientRect()
+    let dy = 0
+    if (r.top < 0) dy = r.top - 8
+    else {
+      const need = r.bottom + BELOW_WRITER - window.innerHeight
+      if (need > 0) dy = Math.min(need, r.top - 8)
+    }
+    if (dy === 0) return
+    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    window.scrollBy({ top: dy, behavior: reduce ? 'auto' : 'smooth' })
+  })
+}

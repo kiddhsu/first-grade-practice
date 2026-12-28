@@ -1331,7 +1331,8 @@ button.profile-name {
 }
 
 .writer-wrap {
-  width: min(300px, 100%);
+  /* 也受畫面高度限制：橫放時縮小到放得下，最小 240px */
+  width: min(300px, 100%, max(240px, 100dvh - 260px));
   margin: 0 auto;
   aspect-ratio: 1;
   border-radius: var(--radius-lg);
@@ -2110,7 +2111,7 @@ button.profile-name {
 }
 
 .exam-write .writer-wrap {
-  width: min(260px, 100%);
+  width: min(260px, 100%, max(240px, 100dvh - 260px));
 }
 
 .exam-write__hint {
@@ -3942,8 +3943,8 @@ button.coin {
   cursor: pointer;
 }
 
-/* 平板（寬 768px 以上）：放寬版面，字、選項、寫字格一起放大；手機維持原樣 */
-@media (min-width: 768px) {
+/* 平板（寬 768px、高 600px 以上；手機橫放不算）：放寬版面，字、選項、寫字格一起放大；手機維持原樣 */
+@media (min-width: 768px) and (min-height: 600px) {
   html {
     font-size: 118.75%;
   }
@@ -3959,11 +3960,11 @@ button.coin {
   }
 
   .writer-wrap {
-    width: min(420px, 100%);
+    width: min(420px, 100%, max(240px, 100dvh - 260px));
   }
 
   .exam-write .writer-wrap {
-    width: min(380px, 100%);
+    width: min(380px, 100%, max(240px, 100dvh - 260px));
   }
 
   .exam-bigchar {

@@ -5,6 +5,7 @@ import {
   HINT_REPLAY_MS,
   STROKE_HIGHLIGHT_SPEED,
   mistakeReason,
+  revealWriter,
 } from '../../lib/strokeHint'
 import { hasTwStrokes, twCharDataLoader } from '../../lib/strokeData'
 
@@ -91,6 +92,7 @@ export function WriteStep({ char, done, result, reveal, onAnswer }: WriteProps) 
       onLoadCharDataError: () => setFailed(true),
     })
     writerRef.current = writer
+    revealWriter(host)
     writer.quiz({
       showHintAfterMisses: HINT_AFTER,
       leniency: LENIENCY,

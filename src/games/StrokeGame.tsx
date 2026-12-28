@@ -16,6 +16,7 @@ import {
   HINT_REPLAY_MS,
   STROKE_HIGHLIGHT_SPEED,
   mistakeReason,
+  revealWriter,
 } from '../lib/strokeHint'
 import {
   getNextChineseLessonPath,
@@ -238,6 +239,7 @@ export function StrokeGame() {
         onLoadCharDataError: showFallback,
       })
       writerRef.current = writer
+      revealWriter(host)
       playDemoThenQuiz(writer, current, gen)
     } catch {
       showFallback()
