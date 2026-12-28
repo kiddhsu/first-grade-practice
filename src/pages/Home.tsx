@@ -126,8 +126,8 @@ export function Home() {
         </button>
       </div>
 
-      <header className="brand brand--home">
-        <p className="brand-kicker">練習簿開啟中</p>
+      {/* 標題縮成一行，讓課程卡片往上移，打開就看得到要玩的課 */}
+      <header className="home-title">
         <h1>小老師就是你</h1>
         <p>{HOME_LINE[subject]}</p>
       </header>

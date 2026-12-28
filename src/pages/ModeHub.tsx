@@ -35,7 +35,7 @@ export function ModeHub() {
     <>
       <div className="top-nav">
         <Link className="chip" to="/">
-          ← 回選單
+          ← 回首頁
         </Link>
         {nextPath && (
           <Link className="chip top-nav__end" to={nextPath}>
