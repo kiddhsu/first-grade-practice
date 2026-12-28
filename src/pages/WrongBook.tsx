@@ -124,6 +124,7 @@ export function WrongBook({ subject }: { subject: WrongSubject }) {
             onBack={() => navigate('/')}
             backLabel="回首頁"
             onRetry={left > 0 ? () => setNonce((n) => n + 1) : undefined}
+            retryFirst={left > 0}
           />
         )
       }}
