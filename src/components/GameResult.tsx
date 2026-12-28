@@ -20,6 +20,8 @@ type Props = {
   passStars?: number
   /** 這個玩法最好拿過幾顆星；已經過關就不再提示「拿到 2 顆星就過關」 */
   bestStars?: number
+  /** 直接指定「再玩一輪」是不是主要按鈕（沒有玩法過關判斷的地方用，例如期末考練習） */
+  retryFirst?: boolean
   /** 成績下方的額外內容（如「這輪我學會了」） */
   children?: ReactNode
   /** 按鈕文字（期末考用「回專區」「前往第二關」等） */
@@ -40,6 +42,7 @@ export function GameResult({
   onRetry,
   passStars,
   bestStars,
+  retryFirst,
   children,
   backLabel = '回選單',
   nextModeLabel = '前往下一個玩法',
@@ -49,7 +52,8 @@ export function GameResult({
   useRestBreakpoint()
   const { play } = useFx()
   /** 還沒過關這個玩法：主要按鈕改成「再玩一輪」，跟提示文字同一個方向 */
-  const needRetry = !!onRetry && passStars != null && (bestStars ?? stars) < passStars
+  const needRetry =
+    !!onRetry && (retryFirst ?? (passStars != null && (bestStars ?? stars) < passStars))
   // 有拿到星星才放音效
   useEffect(() => {
     if (stars > 0) play('star')

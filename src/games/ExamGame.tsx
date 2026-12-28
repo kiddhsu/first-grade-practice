@@ -300,6 +300,7 @@ export function ExamGame({ mock = false }: { mock?: boolean }) {
           setAttempt((n) => n + 1)
         }}
         retryLabel="再練一次"
+        retryFirst={doneStars < 2}
         onNextMode={nextLevel ? () => navigate(examPath(exam, `/stage/${nextLevel.level}`)) : undefined}
         nextModeLabel={nextLevel ? `前往${nextLevel.name}` : undefined}
         stageCleared={isExamAllPlayed(exam) && !nextLevel}
