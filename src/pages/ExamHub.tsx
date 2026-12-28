@@ -55,11 +55,14 @@ export function ExamHub() {
           <ExamBadge earned={badge} name={exam.badge.name} char={exam.badge.char} />
           <div>
             <strong>{exam.badge.name}</strong>
-            <p>
-              {badge
-                ? `特訓完成，${exam.subject}獎狀拿到了！`
-                : `三關模擬考都 ${EXAM_BADGE_SCORE} 分以上就能拿到（已達標 ${badgeProg.passed} / ${badgeProg.total} 關）`}
-            </p>
+            {badge ? (
+              <p>{`特訓完成，${exam.subject}獎狀拿到了！`}</p>
+            ) : (
+              <>
+                <p>{`三關模擬考都 ${EXAM_BADGE_SCORE} 分以上就能拿到`}</p>
+                <p>{`已達標 ${badgeProg.passed} / ${badgeProg.total} 關`}</p>
+              </>
+            )}
           </div>
         </div>
       </header>
@@ -69,6 +72,8 @@ export function ExamHub() {
           const p = getExamStageProgress(exam, stage.level)
           const qs = getStageQuestions(exam, stage.level)
           const mockBest = getExamMockBest(exam, stage.level)
+          // 這一關每題都練過了，才把模擬考當主要按鈕；之前先引導去練習
+          const practiced = p.done >= p.total
           return (
             <div key={stage.level} className={`exam-stage-card exam-stage-card--${stage.level}`}>
               <div className="exam-stage-card__head">
@@ -80,10 +85,16 @@ export function ExamHub() {
               <strong>{stage.title}</strong>
               <p className="card-blurb">{stage.focus}</p>
               <div className="exam-stage-card__btns">
-                <Link className="btn btn-ghost" to={examPath(exam, `/stage/${stage.level}`)}>
+                <Link
+                  className={`btn ${practiced ? 'btn-ghost' : 'btn-primary'}`}
+                  to={examPath(exam, `/stage/${stage.level}`)}
+                >
                   練習（{qs.length} 題）
                 </Link>
-                <Link className="btn btn-primary" to={examPath(exam, `/mock/${stage.level}`)}>
+                <Link
+                  className={`btn ${practiced ? 'btn-primary' : 'btn-ghost'}`}
+                  to={examPath(exam, `/mock/${stage.level}`)}
+                >
                   模擬考（{qs.length} 題）
                 </Link>
               </div>
