@@ -371,7 +371,7 @@ export function ExamGame({ mock = false }: { mock?: boolean }) {
         </p>
         <h1>{headTitle}</h1>
         {questions.length > 1 && (
-          <div className="exam-progress" aria-label={`第 ${qi + 1} 題，共 ${questions.length} 題`}>
+          <div className="exam-progress" role="img" aria-label={`第 ${qi + 1} 題，共 ${questions.length} 題`}>
             {questions.map((x, i) => (
               <span
                 key={x.no}

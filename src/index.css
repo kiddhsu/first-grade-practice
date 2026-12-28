@@ -24,7 +24,7 @@
   --ink: #2a2438;
   --chalk: #3d4f6f;
   --tint: #5b9fd9;
-  --tint-deep: #3a7eb8;
+  --tint-deep: #2f6fa6;
   --tint-soft: rgba(91, 159, 217, 0.18);
   --candy: #e85d7a;
   --candy-soft: rgba(232, 93, 122, 0.16);
@@ -804,7 +804,7 @@ button.profile-name {
   align-items: center;
   justify-content: center;
   font-weight: 800;
-  color: #7a4d00;
+  color: #5c3800;
   background: var(--sun);
 }
 
@@ -864,7 +864,7 @@ button.profile-name {
 
 .btn-sun {
   background: var(--sun);
-  color: #7a4d00;
+  color: #5c3800;
 }
 
 .btn-sun:active {
