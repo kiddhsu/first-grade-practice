@@ -29,6 +29,8 @@ type Props = {
   badgeJustEarned: boolean
   onRetry: () => void
   onBack: () => void
+  /** 這一關的練習頁；沒達標時當主要按鈕，先練再考 */
+  practicePath?: string
 }
 
 /** 模擬考：成績單＋考卷檢討（錯的題目排前面並展開） */
@@ -43,8 +45,10 @@ export function ExamMockReport({
   badgeJustEarned,
   onRetry,
   onBack,
+  practicePath,
 }: Props) {
   useRestBreakpoint()
+  const needPractice = practicePath != null && score < EXAM_BADGE_SCORE
   const rows = questions.map((q) => {
     const rs = records.filter((r) => r.qNo === q.no)
     const correct = rs.filter((r) => r.ok).length
@@ -109,9 +113,18 @@ export function ExamMockReport({
           <button type="button" className="btn btn-ghost" onClick={onBack}>
             回專區
           </button>
-          <button type="button" className="btn btn-primary" onClick={onRetry}>
+          <button
+            type="button"
+            className={`btn ${needPractice ? 'btn-ghost' : 'btn-primary'}`}
+            onClick={onRetry}
+          >
             再考一次
           </button>
+          {needPractice && (
+            <Link className="btn btn-primary exam-report__practice" to={practicePath}>
+              練習這一關
+            </Link>
+          )}
         </div>
       </div>
 

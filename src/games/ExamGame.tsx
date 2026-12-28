@@ -274,6 +274,7 @@ export function ExamGame({ mock = false }: { mock?: boolean }) {
           setAttempt((n) => n + 1)
         }}
         onBack={() => navigate(hubPath)}
+        practicePath={examPath(exam, `/stage/${stage.level}`)}
       />
     )
   }

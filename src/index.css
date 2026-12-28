@@ -3051,6 +3051,12 @@ text.exam-clock__q {
   gap: 8px;
 }
 
+/* 沒達標時的「練習這一關」：排最上面、佔滿一行 */
+.exam-report__practice {
+  grid-column: 1 / -1;
+  order: -1;
+}
+
 .exam-review-title {
   margin-top: 4px;
 }
