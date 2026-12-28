@@ -179,10 +179,14 @@ export function Home() {
             <ExamBanner key={exam.slug} exam={exam} />
           ))}
         <div
-          className={`home-actions${subject === 'taiwanese' ? ' home-actions--split' : ''}`}
+          className={`home-actions${subject === 'taiwanese' && wrongLeft > 0 ? ' home-actions--split' : ''}`}
         >
-          <Link className="review-cta" to={REVIEW_PATH[subject]}>
-            {wrongLeft > 0 ? `錯題本：還有 ${wrongLeft} 題` : '錯題本：沒有錯題'}
+          {/* 沒有錯題時只留一行淡色小字，不搶課程卡片的注意力 */}
+          <Link
+            className={`review-cta${wrongLeft > 0 ? '' : ' review-cta--empty'}`}
+            to={REVIEW_PATH[subject]}
+          >
+            {wrongLeft > 0 ? `錯題本：還有 ${wrongLeft} 題` : '錯題本：沒有錯題 ✓'}
           </Link>
           {subject === 'taiwanese' && (
             <a

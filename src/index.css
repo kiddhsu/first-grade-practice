@@ -634,6 +634,19 @@ button.profile-name {
   transform: scale(0.985);
 }
 
+/* 沒有錯題：淡色小字，排在其他按鈕後面 */
+.review-cta.review-cta--empty {
+  order: 1;
+  min-height: 40px;
+  padding: 6px 12px;
+  background: none;
+  box-shadow: none;
+  color: var(--label-secondary);
+  font-size: 0.9rem;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
 .section-label {
   margin: 8px 4px 0;
   font-family: var(--font-display);
