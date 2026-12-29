@@ -69,6 +69,12 @@ body,
   min-height: 100%;
 }
 
+/* 換題時題目卡片從右邊滑進來，會短暫超出畫面：在這層裁掉，不讓整頁能左右滑。
+   放在 html／body 會被轉交給視窗變成 hidden，仍然捲得動；clip 也不影響 sticky */
+#root {
+  overflow-x: clip;
+}
+
 body {
   margin: 0;
   min-width: 320px;
