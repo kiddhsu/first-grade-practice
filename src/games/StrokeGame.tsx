@@ -258,7 +258,7 @@ export function StrokeGame() {
   if (!lesson) {
     return (
       <div className="panel empty">
-        <p>找不到這一課</p>
+        <p>這一課找不到了。</p>
         <Link to="/">回首頁</Link>
       </div>
     )

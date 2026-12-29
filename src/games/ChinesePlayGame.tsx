@@ -27,7 +27,7 @@ export function ChinesePlayGame({ mode }: { mode: ChinesePlayMode }) {
   if (!lesson || !round) {
     return (
       <div className="panel empty">
-        <p>找不到這一課</p>
+        <p>這一課找不到了。</p>
         <Link className="btn btn-ghost" to="/">
           回首頁
         </Link>

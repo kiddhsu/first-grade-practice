@@ -31,7 +31,7 @@ export function TwPlayGame() {
   if (!lesson || !mode || !round) {
     return (
       <div className="panel empty">
-        <p>這一關找不到了。</p>
+        <p>{lesson && !mode ? '這個玩法找不到了。' : '這一課找不到了。'}</p>
         <Link className="btn btn-ghost" to="/">
           回首頁
         </Link>

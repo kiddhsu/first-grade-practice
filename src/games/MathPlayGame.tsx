@@ -67,7 +67,7 @@ export function MathPlayGame() {
   if (!unit || !mode) {
     return (
       <div className="panel empty">
-        <p>這一關找不到了。</p>
+        <p>{unit ? '這個玩法找不到了。' : '這個單元找不到了。'}</p>
         <Link className="btn btn-ghost" to="/">
           回首頁
         </Link>
