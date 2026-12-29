@@ -3,7 +3,7 @@ export function TwCharGrid({ text }: { text: string }) {
   const chars = Array.from(text)
 
   return (
-    <div className="tw-tianzi-row" aria-label={text}>
+    <div className="tw-tianzi-row" role="img" aria-label={text}>
       {chars.map((ch, i) => (
         <div key={`${ch}-${i}`} className="tw-tianzi">
           <span>{ch}</span>

@@ -213,10 +213,10 @@ export function BigChar({ char, revealed }: { char: string; revealed: boolean })
 
   if (!tw) {
     return (
-      <div className="writer-wrap exam-bigchar exam-bigchar--text" aria-label={char}>
+      <div className="writer-wrap exam-bigchar exam-bigchar--text" role="img" aria-label={char}>
         {char}
       </div>
     )
   }
-  return <div className="writer-wrap exam-bigchar" ref={hostRef} aria-label={char} />
+  return <div className="writer-wrap exam-bigchar" ref={hostRef} role="img" aria-label={char} />
 }

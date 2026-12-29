@@ -55,7 +55,7 @@ export function StarRow({ stars, className = 'stars result-stars' }: { stars: nu
   const shine = !reduce
   const lastPop = 0.15 + 2 * 0.18
   return (
-    <div className={className} style={{ position: 'relative' }} aria-label={`${stars} 顆星`}>
+    <div className={className} style={{ position: 'relative' }} role="img" aria-label={`${stars} 顆星`}>
       {Array.from({ length: 3 }, (_, i) => {
         const on = i < stars
         const pop = 0.15 + i * 0.18

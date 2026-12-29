@@ -116,7 +116,12 @@ function BarRows({
           <div key={b.label} className="play-bars__row">
             <span className="play-bars__label">{b.label}</span>
             {onTap ? (
-              <button type="button" className="play-bars__track play-bars__track--tap" onClick={() => onTap(i)}>
+              <button
+                type="button"
+                className="play-bars__track play-bars__track--tap"
+                onClick={() => onTap(i)}
+                aria-label={off ? `把${b.label}推到起點` : `${b.label}，已經在起點`}
+              >
                 {bar}
               </button>
             ) : (
@@ -146,7 +151,7 @@ function TenFrames({ a, b, crossed }: { a: number; b: number; crossed: number })
   const filled = a + b
   const boards = Math.max(1, Math.ceil(filled / 10))
   return (
-    <div className="play-frames" aria-label={`十格板：${a}${b ? ` 和 ${b}` : ''}`}>
+    <div className="play-frames" role="img" aria-label={`十格板：${a}${b ? ` 和 ${b}` : ''}`}>
       {Array.from({ length: boards }, (_, f) => (
         <div key={f} className="play-frame">
           {Array.from({ length: 10 }, (_, c) => {
@@ -240,7 +245,7 @@ export function ExamVisualView({ visual, revealed = false }: { visual: ExamVisua
   }
   if (visual.type === 'coins') {
     return (
-      <div className="math-coins" aria-label="硬幣">
+      <div className="math-coins" role="img" aria-label={`硬幣：${visual.coins.map((c) => `${c} 元`).join('、')}`}>
         {visual.coins.map((c, i) => (
           <span key={i} className={`coin coin--${c}`}>
             {c}
@@ -320,7 +325,7 @@ export function ExamVisualView({ visual, revealed = false }: { visual: ExamVisua
       <div className="play-groups">
         {visual.groups.map((g, i) => (
           <div key={i} className="play-groups__pile">
-            <div className="play-groups__items" aria-label={`${g.count} 個`}>
+            <div className="play-groups__items" role="img" aria-label={`${g.count} 個`}>
               {g.count === 0 ? (
                 <span className="play-groups__empty">空空的</span>
               ) : (
@@ -383,7 +388,14 @@ function StarRows({
           .join(' ')
         const content = Array.from({ length: n }, (_, i) => <span key={i}>☆</span>)
         return onTapRow ? (
-          <button key={r} type="button" className={cls} onClick={() => onTapRow(r)}>
+          <button
+            key={r}
+            type="button"
+            className={cls}
+            onClick={() => onTapRow(r)}
+            aria-label={`第 ${r + 1} 排，${n} 個`}
+            aria-pressed={circled.includes(r)}
+          >
             {content}
           </button>
         ) : (
@@ -475,6 +487,9 @@ function NumberStep({ step, done, result, onAnswer }: StepProps<'number'>) {
 
 type Slots = [string, string, string, string]
 
+/** 列算式四個空格給螢幕閱讀器的名稱 */
+const SLOT_NAMES = ['第一個數', '加號或減號', '第二個數', '答案']
+
 function EquationStep({ step, done, result, onAnswer }: StepProps<'equation'>) {
   const [slots, setSlots] = useState<Slots>(['', '', '', ''])
   const [focus, setFocus] = useState(0)
@@ -552,6 +567,9 @@ function EquationStep({ step, done, result, onAnswer }: StepProps<'equation'>) {
       .filter(Boolean)
       .join(' ')
 
+  const slotLabel = (i: number) =>
+    `${SLOT_NAMES[i]}${slots[i] ? `：${slots[i]}` : '，還沒填'}`
+
   return (
     <div className="exam-input">
       <div className="exam-answer-line exam-equation">
@@ -563,6 +581,7 @@ function EquationStep({ step, done, result, onAnswer }: StepProps<'equation'>) {
             className={slotCls(i)}
             disabled={done}
             onClick={() => setFocus(i)}
+            aria-label={slotLabel(i)}
           >
             {slots[i] || '\u00a0'}
           </button>
@@ -573,6 +592,7 @@ function EquationStep({ step, done, result, onAnswer }: StepProps<'equation'>) {
           className={slotCls(3)}
           disabled={done}
           onClick={() => setFocus(3)}
+          aria-label={slotLabel(3)}
         >
           {slots[3] || '\u00a0'}
         </button>
@@ -812,7 +832,7 @@ function TakeAwayStep({ step, done, result, onAnswer }: StepProps<'takeAway'>) {
     setCrossed((cs) => (cs.includes(i) ? cs.filter((x) => x !== i) : [...cs, i]))
   return (
     <div className="exam-input">
-      <div className="play-take" aria-label={`一共 ${step.total} 個，${verb} ${crossed.length} 個`}>
+      <div className="play-take" role="group" aria-label={`一共 ${step.total} 個，${verb} ${crossed.length} 個`}>
         {Array.from({ length: step.total }, (_, i) => {
           const on = crossed.includes(i)
           return (

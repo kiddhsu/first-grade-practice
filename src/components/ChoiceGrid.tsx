@@ -29,7 +29,7 @@ function renderChoiceLabel(label: string): ReactNode {
   const chars = [...label]
   if (chars.length >= 4 && chars.every(isEmojiChar)) {
     return (
-      <span className="choice__emoji-grid" aria-label={`${chars.length} 個`}>
+      <span className="choice__emoji-grid" role="img" aria-label={`${chars.length} 個`}>
         {chars.map((ch, i) => (
           <span key={`${ch}-${i}`} className="choice__emoji-cell">
             {ch}
