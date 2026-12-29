@@ -167,7 +167,7 @@ export function ExamGame({ mock = false }: { mock?: boolean }) {
   if (!q || (level != null && !stage) || (mock && level == null)) {
     return (
       <div className="panel empty">
-        <p>這一題找不到了。</p>
+        <p>{level != null && !stage ? '這一關找不到了。' : '這一題找不到了。'}</p>
         <Link className="btn btn-ghost" to={hubPath}>
           回期末考專區
         </Link>
