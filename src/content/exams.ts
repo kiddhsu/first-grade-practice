@@ -2,7 +2,7 @@
  * 期末考清單：新增一份考試就在 EXAMS 加一筆
  * 網址：/exam/<slug>、/exam/<slug>/stage/:level、/exam/<slug>/q/:no、/exam/<slug>/mock/:level
  */
-import { isExamEventOpen } from './exam/event'
+import { examEventPhase } from './exam/event'
 import type { ExamDef } from './exam/types'
 import { chineseFinalExam } from './exam-g1-chinese-final'
 import { mathFinalExam } from './exam-g1-math-final'
@@ -16,9 +16,12 @@ export function getExam(slug: string | undefined) {
   return EXAMS.find((e) => e.slug === slug)
 }
 
-/** 目前開放中的期末考 */
-export function openExams(now = Date.now()) {
-  return EXAMS.filter((e) => isExamEventOpen(e.event, now))
+/** 首頁要放的期末考：開放練習中，或結束後的成果期間 */
+export function homeExams(now = Date.now()) {
+  return EXAMS.filter((e) => {
+    const phase = examEventPhase(e.event, now)
+    return phase === 'open' || phase === 'results'
+  })
 }
 
 export function getExamStage(exam: ExamDef, level: number) {

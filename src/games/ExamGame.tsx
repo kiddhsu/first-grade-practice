@@ -13,7 +13,7 @@ import {
   examAnswerText,
   sameEquation,
 } from '../components/exam/ExamSteps'
-import { isExamEventOpen } from '../content/exam/event'
+import { examEventPhase } from '../content/exam/event'
 import { stepsFor, type ExamQuestion, type ExamStep } from '../content/exam/types'
 import {
   examPath,
@@ -150,7 +150,15 @@ export function ExamGame({ mock = false }: { mock?: boolean }) {
   }, [guardLeave])
 
   if (!exam) return <ExamClosed />
-  if (!isExamEventOpen(exam.event)) return <ExamClosed title={exam.event.title} />
+  const eventPhase = examEventPhase(exam.event)
+  if (eventPhase !== 'open')
+    return (
+      <ExamClosed
+        title={exam.event.title}
+        phase={eventPhase}
+        hubPath={eventPhase === 'results' ? examPath(exam) : undefined}
+      />
+    )
 
   const hubPath = examPath(exam)
   const stage = level != null ? getExamStage(exam, level) : null

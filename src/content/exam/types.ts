@@ -234,8 +234,10 @@ export type ExamEvent = {
   range: string
   /** 開放練習 */
   startsAt: string
-  /** 最後練習日當天結束，之後專區關閉 */
+  /** 最後練習日當天結束，之後不能再練習 */
   endsAt: string
+  /** 結束後保留唯讀成果頁（獎狀、最高分、星星）到這個時間，之後首頁與專區都收起來 */
+  resultsUntil: string
   /** 考試第一天，首頁與專區以它倒數 */
   examAt: string
 }

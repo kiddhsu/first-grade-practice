@@ -8,9 +8,9 @@ import { ModeProgress } from '../components/ModeProgress'
 import { TwLessonProgress } from '../components/TwLessonProgress'
 import { useVersionPeek } from '../components/VersionPeek'
 import { useAuthProfile } from '../context/AuthProfileContext'
-import { examCountdownLabel } from '../content/exam/event'
+import { examCountdownLabel, examEventPhase } from '../content/exam/event'
 import type { ExamDef } from '../content/exam/types'
-import { examPath, openExams } from '../content/exams'
+import { examPath, homeExams } from '../content/exams'
 import { ExamBadge } from '../components/exam/ExamBadge'
 import { getExamOverall, hasExamBadge } from '../lib/examProgress'
 import { lessons } from '../content/grade1-vol1'
@@ -176,7 +176,7 @@ export function Home() {
 
       <div className="home-deck" key={subject}>
         {/* 只放這一科的期末考（閩南語沒有期末考） */}
-        {openExams()
+        {homeExams()
           .filter((exam) => exam.slug === EXAM_SLUG[subject])
           .map((exam) => (
             <ExamBanner key={exam.slug} exam={exam} />
@@ -304,19 +304,20 @@ export function Home() {
   )
 }
 
-/** 期間限定：期末考祕密特訓入口（活動期間才出現） */
+/** 期間限定：期末考祕密特訓入口（活動期間與結束後的成果期間才出現） */
 function ExamBanner({ exam }: { exam: ExamDef }) {
   const { event } = exam
   const { done, total } = getExamOverall(exam)
   const badge = hasExamBadge(exam)
+  const ended = examEventPhase(event) === 'results'
   return (
     <Link className={`exam-banner${badge ? ' exam-banner--badge' : ''}`} to={examPath(exam)}>
       <span className="exam-banner__ribbon">
-        {event.kicker}・{examCountdownLabel(event)}
+        {ended ? '特訓結束了，辛苦了！' : `${event.kicker}・${examCountdownLabel(event)}`}
       </span>
       <strong className="exam-banner__title">{event.title}</strong>
       <span className="exam-banner__sub">
-        {event.subtitle}・已練 {done} / {total} 題
+        {ended ? `看看你的成果・已練 ${done} / ${total} 題` : `${event.subtitle}・已練 ${done} / ${total} 題`}
       </span>
       {badge ? (
         <span className="exam-banner__go exam-banner__go--badge">

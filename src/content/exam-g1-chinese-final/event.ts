@@ -12,5 +12,6 @@ export const EXAM_EVENT: ExamEvent = {
   range: '第 1 課〈拍拍手〉～ 第 6 課〈小路〉＋ 閱讀階梯',
   startsAt: '2026-12-01T00:00:00+08:00',
   endsAt: '2027-01-06T23:59:59+08:00',
+  resultsUntil: '2027-02-10T23:59:59+08:00',
   examAt: '2027-01-07T00:00:00+08:00',
 }

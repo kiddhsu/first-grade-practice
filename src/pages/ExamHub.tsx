@@ -3,8 +3,8 @@ import { ExamBadge } from '../components/exam/ExamBadge'
 import { ExamClosed } from '../components/exam/ExamClosed'
 import {
   examCountdownLabel,
+  examEventPhase,
   examLastDayLabel,
-  isExamEventOpen,
 } from '../content/exam/event'
 import { examPath, getExam, getStageQuestions } from '../content/exams'
 import {
@@ -21,7 +21,10 @@ export function ExamHub() {
   const exam = getExam(examId)
   if (!exam) return <ExamClosed />
   const { event } = exam
-  if (!isExamEventOpen(event)) return <ExamClosed title={event.title} />
+  const phase = examEventPhase(event)
+  if (phase === 'before' || phase === 'over') return <ExamClosed title={event.title} phase={phase} />
+  // 結束後只看成果：獎狀、最高分、星星，不能再練習
+  const ended = phase === 'results'
 
   const overall = getExamOverall(exam)
   const badge = hasExamBadge(exam)
@@ -37,7 +40,7 @@ export function ExamHub() {
 
       <header className="exam-hero">
         <span className="exam-hero__ribbon">
-          {examCountdownLabel(event)}・練到 {examLastDayLabel(event)}
+          {ended ? '特訓結束了，辛苦了！' : `${examCountdownLabel(event)}・練到 ${examLastDayLabel(event)}`}
         </span>
         <h1>{event.title}</h1>
         <p className="exam-hero__sub">{event.subtitle}</p>
@@ -57,6 +60,11 @@ export function ExamHub() {
             <strong>{exam.badge.name}</strong>
             {badge ? (
               <p>{`特訓完成，${exam.subject}獎狀拿到了！`}</p>
+            ) : ended ? (
+              <>
+                <p>{`這次模擬考達標 ${badgeProg.passed} / ${badgeProg.total} 關`}</p>
+                <p>{`三關都 ${EXAM_BADGE_SCORE} 分以上才能拿到獎狀`}</p>
+              </>
             ) : (
               <>
                 <p>{`三關模擬考都 ${EXAM_BADGE_SCORE} 分以上就能拿到`}</p>
@@ -84,6 +92,7 @@ export function ExamHub() {
               </div>
               <strong>{stage.title}</strong>
               <p className="card-blurb">{stage.focus}</p>
+              {!ended && (
               <div className="exam-stage-card__btns">
                 <Link
                   className={`btn ${practiced ? 'btn-ghost' : 'btn-primary'}`}
@@ -98,26 +107,32 @@ export function ExamHub() {
                   模擬考（{qs.length} 題）
                 </Link>
               </div>
+              )}
               <p className={`exam-stage-card__mock${mockBest != null && mockBest >= EXAM_BADGE_SCORE ? ' is-pass' : ''}`}>
                 {mockBest == null
                   ? '模擬考：還沒考過'
                   : `模擬考最高分 ${mockBest} 分${mockBest >= EXAM_BADGE_SCORE ? '　✓ 達標' : ''}`}
               </p>
-              <p className="muted exam-stage-card__hint">或點題號單題練習：</p>
+              <p className="muted exam-stage-card__hint">{ended ? '每一題的星星：' : '或點題號單題練習：'}</p>
               <div className="exam-qchips">
                 {qs.map((q) => {
                   const st = p.questions.find((x) => x.no === q.no)
-                  return (
-                    <Link
-                      key={q.no}
-                      to={examPath(exam, `/q/${q.no}`)}
-                      className={`exam-qchip${st?.played ? ' exam-qchip--played' : ''}${st?.stars === 3 ? ' exam-qchip--perfect' : ''}`}
-                      title={q.title}
-                    >
+                  const cls = `exam-qchip${st?.played ? ' exam-qchip--played' : ''}${st?.stars === 3 ? ' exam-qchip--perfect' : ''}${ended ? ' exam-qchip--static' : ''}`
+                  const inner = (
+                    <>
                       <span className="exam-qchip__no">{q.no}</span>
                       <span className="exam-qchip__stars">
                         {st?.played ? '★'.repeat(st.stars) + '☆'.repeat(3 - st.stars) : '—'}
                       </span>
+                    </>
+                  )
+                  return ended ? (
+                    <span key={q.no} className={cls} title={q.title}>
+                      {inner}
+                    </span>
+                  ) : (
+                    <Link key={q.no} to={examPath(exam, `/q/${q.no}`)} className={cls} title={q.title}>
+                      {inner}
                     </Link>
                   )
                 })}

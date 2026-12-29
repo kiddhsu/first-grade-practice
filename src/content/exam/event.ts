@@ -12,6 +12,16 @@ export function isExamEventOpen(event: ExamEvent, now = Date.now()) {
   return now >= Date.parse(event.startsAt) && now <= Date.parse(event.endsAt)
 }
 
+/** before 還沒開始、open 開放練習、results 結束後只看成果、over 完全收起來 */
+export type ExamPhase = 'before' | 'open' | 'results' | 'over'
+
+export function examEventPhase(event: ExamEvent, now = Date.now()): ExamPhase {
+  if (now < Date.parse(event.startsAt)) return 'before'
+  if (now <= Date.parse(event.endsAt)) return 'open'
+  if (now <= Date.parse(event.resultsUntil)) return 'results'
+  return 'over'
+}
+
 /** 距離考試還有幾個日曆日（12/22 → 1/7 為 16；最後練習日 1/6 為 1） */
 export function examDaysToExam(event: ExamEvent, now = Date.now()) {
   return Math.max(0, twDayIndex(Date.parse(event.examAt)) - twDayIndex(now))

@@ -1990,6 +1990,17 @@ button.profile-name {
   transform: scale(0.95);
 }
 
+.exam-qchip--static:active {
+  transform: none;
+}
+
+.exam-closed__btns {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
 .exam-qchip__no {
   font-family: var(--font-display);
   font-weight: 900;
