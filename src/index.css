@@ -3215,7 +3215,7 @@ text.exam-clock__q {
 .play-groups__empty {
   font-size: 0.95rem;
   font-weight: 700;
-  color: var(--label-tertiary);
+  color: var(--label-secondary);
 }
 
 .play-groups__label {
