@@ -169,6 +169,50 @@ async function act(P) {
     await P.locator('.exam-submit').click().catch(() => {})
     return '標點'
   }
+  // 撥時鐘：有長短針可選時兩根都撥，再按「撥好了」；只有數字時點一個
+  if (await vis('.exam-clock__num--tap')) {
+    const nums = P.locator('.exam-clock__num--tap')
+    const hands = P.locator('.play-hands__btn:not([disabled])')
+    if (await hands.count()) {
+      await hands.nth(0).click()
+      await nums.nth(0).click({ timeout: 3000 }).catch(() => {})
+      if ((await hands.count()) > 1) {
+        await hands.nth(1).click()
+        await nums.nth(11).click({ timeout: 3000 }).catch(() => {})
+      }
+    } else {
+      await nums.first().click({ timeout: 3000 }).catch(() => {})
+    }
+    await P.locator('.exam-submit:not([disabled])').first().click({ timeout: 1000 }).catch(() => {})
+    return '撥時鐘'
+  }
+  // 圈十個一排：每次圈一排還沒圈、滿 10 個的（再點同一排會取消）
+  if (await vis('.exam-stars__row--tap')) {
+    const rows = P.locator('.exam-stars__row--tap:not(.exam-stars__row--circled)')
+    const n = await rows.count()
+    for (let i = 0; i < n; i++) {
+      if ((await rows.nth(i).locator('span').count()) === 10) {
+        await rows.nth(i).click()
+        return '圈一排'
+      }
+    }
+  }
+  // 付錢：盤子是空的才從錢包拿一枚，再按「付好了」（點盤子裡的錢會拿回去）
+  if (await vis('.play-pay__purse')) {
+    if (!(await P.locator('.play-pay__tray .coin').count())) {
+      await P.locator('.play-pay__purse .coin:not([disabled])').first().click({ timeout: 3000 }).catch(() => {})
+    }
+    await P.locator('.exam-submit:not([disabled])').first().click({ timeout: 1000 }).catch(() => {})
+    return '付錢'
+  }
+  // 劃掉／點數：還沒選任何一個時點第一個，再按「劃好了」（不要重複點同一個，會取消）
+  if (await vis('.play-take__item:not([disabled])')) {
+    if (!(await P.locator('.play-take__item[aria-pressed="true"]').count())) {
+      await P.locator('.play-take__item:not([disabled])').first().click()
+    }
+    await P.locator('.exam-submit:not([disabled])').first().click({ timeout: 1000 }).catch(() => {})
+    return '劃掉'
+  }
   if (await vis('.play-hands__btn:not([disabled])')) {
     await P.locator('.play-hands__btn:not([disabled])').first().click()
     return '點第一個'
